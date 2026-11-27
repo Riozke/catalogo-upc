@@ -27,6 +27,9 @@ db-reset: ## Drop the database volume and start from scratch
 migrate: ## Run pending TypeORM migrations (needs make db-up)
 	npm run migrate -w api
 
+load: ## Load data/productos.csv into the database (needs make db-up and make migrate)
+	npm run load -w api
+
 migration-generate: ## Generate a migration from entity changes: make migration-generate NAME=CreateCatalog
 	@test -n "$(NAME)" || { echo "usage: make migration-generate NAME=<PascalCaseName>"; exit 2; }
 	npm run migration:generate -w api -- src/db/migrations/$(NAME)
@@ -102,7 +105,7 @@ check-web: ## Frontend gate for a web task: lint + typecheck + build (web/)
 check: doctor spec-check lint typecheck test ## Full verification (done gate)
 	@echo "✔ check OK"
 
-.PHONY: help env setup db-up db-down db-reset migrate migration-generate \
+.PHONY: help env setup db-up db-down db-reset migrate load migration-generate \
         migration-revert dev-api dev-web dev build lint \
         typecheck test check-api check-web harness-selftest branch spec-new spec-check spec-intake \
         doctor check

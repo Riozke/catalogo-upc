@@ -3,6 +3,26 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — How the load runs (HU-BE-01 F12)
+
+- **Decision:** `npm run load -w api` (`make load`) builds the project, then runs `api/src/load/load.command.js`. `runLoad` validates the whole file first, then does everything in one transaction: categories, subcategories, and products are inserted with `ON CONFLICT DO NOTHING`; every source line is upserted into `product_import_rows` by line; missing seed users are created. The first summary line counts what this run created; two closing lines give the skipped rows and the catalog totals. A SubCategory already in the database keeps its Category: a row that pairs it with another one is rejected. The staging row of a re-run reflects the latest run, so rows loaded on the first run read `existing` afterwards.
+- **Why:** one transaction means a failure (for example a missing seed password) leaves nothing half loaded. Counting what the run created makes idempotency visible (`products=0` on a re-run) while the totals line shows the catalog is intact. Checking existing parents keeps BR-CAT-003 true across runs, not only inside one file. The load is tested against a throwaway database so it can never touch the developer's data.
+
+## 2026-11-27 — Physical schema of the catalog (HU-BE-01 F10)
+
+- **Decision:** five tables in one migration (`CreateCatalog`). `categories` and `subcategories` carry a unique `code` and a nullable `name`. `products` stores `upc_code char(12)` behind a unique index and `CHECK (upc_code ~ '^[0-9]{12}$')`, `CHECK (updated_date >= date_added)`, a non-unique `source_id`, `timestamptz` dates, and a NOT NULL `subcategory_id`; a product has no Category column, its Category is reached through its SubCategory. Foreign keys are `ON DELETE RESTRICT`. `users` has `username` (unique), `password_hash`, and a `role` CHECK for `admin` / `manager`. `product_import_rows` keeps one row per file line (unique `line`) with `raw_text`, `source_id`, `status` (`loaded`, `existing`, `duplicate`, `rejected`), and `reason`. Ids are identity columns.
+- **Why:** deriving the Category from the SubCategory makes "the SubCategory belongs to the given Category" true by construction. Unique `line` lets the load upsert its staging rows on a re-run so they do not multiply, which keeps AC5. `existing` marks valid rows whose UPC was already in the catalog (insert-or-skip, Q-5). The schema tests use raw SQL inside rolled-back transactions because Node cannot load the `.ts` entity and migration globs under Vitest.
+
+## 2026-11-27 — Local database on port 5433
+
+- **Decision:** on this machine `.env` (git-ignored) sets `POSTGRES_PORT=5433` and the matching `DATABASE_URL`; `docker-compose.yml` and `.env.example` keep 5432.
+- **Why:** port 5432 is held by another project's container. The compose file already reads `POSTGRES_PORT`, so nothing tracked had to change; a clean clone still defaults to 5432.
+
+## 2026-11-27 — CSV row classification rules (HU-BE-01 F11)
+
+- **Decision:** `api/src/load/row-validator.ts` classifies each CSV row as `valid`, `duplicate`, or `rejected` before anything is written. A SubCategory's parent Category is the one on the first fully valid row that uses it; a later row that pairs it with another Category is rejected (Id 112). "Identical" duplicate rows must match on all nine normalized columns; the same UPC with any difference is a conflict and the later row is rejected. A row with several problems lists all of them in its reason. A quoting error in one record rejects that record; an unterminated quote or a wrong header fails the whole file (exit code 1 in the contract). `AddedBy` and `ModifiedBy` are optional (empty becomes null) because no rule requires them.
+- **Why:** the CSV has no Category-to-SubCategory table, so "first valid row wins" mirrors the first-UPC-wins rule of Q-5 without guessing a code format. Rejecting instead of repairing follows Q-4 (no guessing at corrupted data), and listing every reason lets the business fix the source file in one pass.
+
 ## 2026-11-27 — TypeORM with PostgreSQL; migrations run from the compiled build
 
 - **Decision:** TypeORM 1.x via `@nestjs/typeorm` and the `pg` driver. One options builder (`api/src/db/typeorm.options.ts`) feeds both the Nest `DatabaseModule` (`autoLoadEntities`) and the CLI data source (`api/src/db/data-source.ts`). `synchronize` is off; the CLI runs against `dist/db/data-source.js` after `nest build`. The API's `config.ts` loads the root `.env` with `process.loadEnvFile`.

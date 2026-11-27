@@ -1,13 +1,13 @@
 # Project Progress
 
 ## Current status
-- Phase: HU-01 groundwork. TypeORM + PostgreSQL wired in `api/` (F14 passing) on branch `feature/HU-01-typeorm-setup`.
+- HU-BE-01 (catalog structure and initial CSV load) is complete: F10–F14 passing, spec `done`, JOURNAL entry written. The work is on `feature/HU-BE-01-initial-load`, not merged to `main` yet.
 - Active feature: none.
+- Local database runs on port 5433 through the git-ignored `.env`, which also holds the seed passwords (copied from `.env.example`).
 
 ## Blocked
-- HU-01 … HU-04 specs are `draft`: waiting for the human to answer their open questions and accept them (HU-01 Q-1 is effectively decided: TypeORM — the human records the Answer).
+- Nothing. The repo has no git remote yet; the public repository still has to be created and pushed.
 
 ## Next steps
-1. Human: answer and accept `specs/HU-01.md`, then `make spec-intake SPEC=specs/HU-01.md`.
-2. Execute HU-01 tasks (F10 → F11 → F12 → F13) on this branch, then merge it to `main` with `--no-ff`.
-3. Then HU-03 → HU-02 → HU-04 (`docs/task-intake.md`). Push the repo to a public remote early.
+1. Merge `feature/HU-BE-01-initial-load` into `main` with `--no-ff` (`docs/git-workflow.md`) and push once the remote exists.
+2. HU-BE-03 (auth with JWT and roles): answer and accept `specs/HU-BE-03.md`, then `make spec-intake`. After it, HU-FE-03 → HU-BE-02 → HU-FE-02 → HU-BE-04 → HU-FE-04 (`docs/task-intake.md`).
