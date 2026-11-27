@@ -368,7 +368,7 @@
       "layer": "api",
       "behavior": "A role matrix e2e proves that manager and admin read identical bodies, that every manager write answers 403 before validation and lookup and changes no data, that no token answers 401, and that the PDF delete link answers 404 (AC1-AC5).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- roles",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F22"
       ],
