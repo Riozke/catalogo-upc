@@ -405,13 +405,13 @@
       "layer": "web",
       "behavior": "A single canWrite rule, unit tested, drives every write control: managers see the list and the detail with every field and no New, Edit, or Delete (AC1, AC2, AC4, AC5).",
       "verification": "make check-web && ! grep -rnE 'role ?={2,3} ?\"admin\"' web/src/app web/src/components",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F40",
         "F26",
         "F27"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `web/src/lib/permissions.ts` exports `canWrite(user)` (true only for `admin`); `permissions.test.ts` has 5 cases (admin, manager, no user, unknown roles incl. Admin / superadmin / empty, missing role). The list, the detail page, and `AdminOnly` use it; no inline role comparison is left in `web/src/app` or `web/src/components`. `make check-web` passes (51 tests) and the grep in the verification finds nothing. Mutation check: `canWrite` returning true failed 4 of the 5 tests, then reverted. `AdminOnly` was switched here instead of F42 because the F41 grep covers `web/src/components`. Not exercised in a browser yet (F45)."
     },
     {
       "id": "F42",

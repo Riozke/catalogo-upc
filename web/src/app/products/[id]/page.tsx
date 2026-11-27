@@ -10,6 +10,7 @@ import { getProduct } from "../../../lib/api/products";
 import type { Product } from "../../../lib/api/types";
 import { setFlash } from "../../../lib/flash";
 import { formatUtc } from "../../../lib/format-date";
+import { canWrite } from "../../../lib/permissions";
 import { useSession } from "../../../lib/use-session";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -70,7 +71,7 @@ function ProductDetail() {
         <>
           <div className="flex flex-wrap items-center gap-4">
             <h1 className="text-2xl font-semibold">{product.upcDescription}</h1>
-            {user?.role === "admin" && (
+            {canWrite(user) && (
               <Link
                 href={`/products/${product.id}/edit`}
                 className="rounded border border-current/30 px-3 py-1 text-sm"
@@ -78,7 +79,7 @@ function ProductDetail() {
                 Edit
               </Link>
             )}
-            {user?.role === "admin" && (
+            {canWrite(user) && (
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
