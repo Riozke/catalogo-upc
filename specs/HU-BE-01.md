@@ -150,7 +150,11 @@ other stories rely on is the **schema** and the **command output**:
 - `npm run migrate -w api` creates the tables; `npm run load -w api` loads the CSV.
 - Load output (stdout, exit code 0 even when rows are rejected):
   `Load finished: categories=N subcategories=N products=N rejected=N warnings=N`,
-  followed by one line per rejected row: `line L (Id X): reason`.
+  followed by one line per rejected row: `line L (Id X): reason`, then two
+  closing lines: `Skipped: products already in the catalog=N identical duplicate rows=N`
+  and `Catalog totals: categories=N subcategories=N products=N users=N (users created=N)`.
+  The counts on the first line are what this run created; the totals line
+  shows what the catalog holds, so a re-run reads `products=0` and unchanged totals.
 - Exit code 1 only when the file cannot be read, the database is unreachable, or a seed user must be created and its password variable is not set.
 - Rows whose UPC already exists in the database are skipped silently on a re-run: they are not rejected and not updated.
 - Data exposed later through the HU-BE-02 contract: products keyed by `id`
