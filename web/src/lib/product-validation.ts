@@ -45,3 +45,21 @@ export function findDuplicateUpc(
 export function duplicateUpcMessage(upcCode: string): string {
   return `UPC code ${upcCode} already exists`;
 }
+
+const FIELDS: ProductField[] = ["upcCode", "upcDescription", "categoryCode", "subCategoryCode"];
+
+/**
+ * Splits the text of an API 400 (messages joined by ", ") back onto the fields
+ * they name, so the form shows each one under its input. Messages that name no
+ * field come back in `general`.
+ */
+export function fieldErrorsFromApi(message: string): { fields: ProductErrors; general: string[] } {
+  const fields: ProductErrors = {};
+  const general: string[] = [];
+  for (const part of message.split(", ")) {
+    const field = FIELDS.find((name) => part.startsWith(name));
+    if (field && !fields[field]) fields[field] = part;
+    else if (!field) general.push(part);
+  }
+  return { fields, general };
+}

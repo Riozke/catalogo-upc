@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DESCRIPTION_MAX_LENGTH,
   duplicateUpcMessage,
+  fieldErrorsFromApi,
   findDuplicateUpc,
   toProductInput,
   validateProduct,
@@ -102,5 +103,29 @@ describe("findDuplicateUpc", () => {
 
   it("words the message like the API's 409", () => {
     expect(duplicateUpcMessage("778100434956")).toBe("UPC code 778100434956 already exists");
+  });
+});
+
+describe("fieldErrorsFromApi", () => {
+  it("puts each API message under the field it names", () => {
+    const { fields, general } = fieldErrorsFromApi(
+      "upcCode must be exactly 12 digits, upcDescription should not be empty",
+    );
+    expect(fields).toEqual({
+      upcCode: "upcCode must be exactly 12 digits",
+      upcDescription: "upcDescription should not be empty",
+    });
+    expect(general).toEqual([]);
+  });
+
+  it("maps a category mismatch to the subCategoryCode field", () => {
+    const { fields } = fieldErrorsFromApi("subCategoryCode LAC-LEC does not belong to category BEB");
+    expect(fields.subCategoryCode).toBe("subCategoryCode LAC-LEC does not belong to category BEB");
+  });
+
+  it("keeps messages that name no field as general", () => {
+    const { fields, general } = fieldErrorsFromApi("Something odd");
+    expect(fields).toEqual({});
+    expect(general).toEqual(["Something odd"]);
   });
 });
