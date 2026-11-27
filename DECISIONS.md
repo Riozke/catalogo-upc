@@ -3,6 +3,41 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — Usernames are lowercase, opaque logins (HU-BE-03 Q-7)
+
+- **Decision:** the login field stays named `username` but is any non-empty string, trimmed and lowercased on login and on reset. A migration adds `CHECK (username = lower(username))`; the seed users were already lowercase.
+- **Why:** the PDF calls it `username` while the values are emails; tying the logic to email format adds nothing. Normalizing once, with a constraint behind it, prevents `Admin@x` and `admin@x` from coexisting.
+
+## 2026-11-27 — CORS only for the `WEB_ORIGINS` list (HU-BE-03 Q-6)
+
+- **Decision:** the API allows only the origins in the comma-separated `WEB_ORIGINS` (trimmed, blanks ignored, default `http://localhost:3001`), instead of every origin as the PDF says.
+- **Why:** defense in depth; several origins can be listed for local, evaluation, and deployed front ends. CORS is a browser-side restriction only: the JWT guard remains the access control.
+
+## 2026-11-27 — One generic login error, with a dummy password comparison (HU-BE-03 Q-5)
+
+- **Decision:** a failed login always answers 401 `Invalid username or password`, and an unknown user still costs a bcrypt comparison against a dummy hash. The PDF asks for a message that says which of the two is wrong.
+- **Why:** distinct messages let anyone list valid usernames; the dummy comparison keeps the response time of an unknown user close to a wrong password. The front end shows the generic message.
+
+## 2026-11-27 — Passwords stay bcrypt hashes; support resets them (HU-BE-03 Q-4)
+
+- **Decision:** passwords are never stored in plain text or reversibly. Support restores access with `npm run user:reset-password -w api -- --username … --password …`, which stores a new bcrypt hash, instead of reading the old password from the database as the PDF asks. A password starting with a dash is given as `--password=<value>`.
+- **Why:** plain-text or reversible storage exposes every account to anyone with database access or a backup, and it would undo the bcrypt seed of HU-BE-01. Support's real need is regaining access, which a reset covers. Typing a password on the command line leaves it in shell history; the README says so.
+
+## 2026-11-27 — Tokens expire after `JWT_EXPIRES_IN`, default 1 hour (HU-BE-03 Q-3)
+
+- **Decision:** access tokens expire (default `1h`, configurable); there are no refresh tokens. The PDF asks for tokens that never expire. On a 401 the web app clears the session and returns to login (HU-FE-03).
+- **Why:** a stateless token that never expires cannot be revoked and works forever if stolen. A refresh flow is out of scope for the first version; re-login after the expiry is the accepted cost.
+
+## 2026-11-27 — The JWT secret lives only in the API (HU-BE-03 Q-2)
+
+- **Decision:** `JWT_SECRET` is read only by the API (`api/src/config.ts`); the API signs and verifies with it, pins HS256, and ignores `X-Jwt-Secret`. Nothing secret goes into `NEXT_PUBLIC_*`, and the front end only stores the token it receives. The API refuses to start without the secret (checked when `AuthModule` starts, so `make load` and `make migrate` still run without it).
+- **Why:** the PDF has the front end choose the signing secret and the API trust it, so anyone could mint an admin token with a secret of their own. Keeping the secret server-side is the only way the signature proves anything.
+
+## 2026-11-27 — Login is `POST /auth/login` only (HU-BE-03 Q-1)
+
+- **Decision:** login takes a JSON body on `POST /auth/login`. The PDF's `GET /auth/login?username=…&password=…` is not offered (it answers 404), and the front end uses POST exclusively.
+- **Why:** credentials in a URL are exposed in server logs, browser history, and proxy logs. Security takes priority over literal compliance with an insecure contract; the deviation is listed in the README.
+
 ## 2026-11-27 — How the load runs (HU-BE-01 F12)
 
 - **Decision:** `npm run load -w api` (`make load`) builds the project, then runs `api/src/load/load.command.js`. `runLoad` validates the whole file first, then does everything in one transaction: categories, subcategories, and products are inserted with `ON CONFLICT DO NOTHING`; every source line is upserted into `product_import_rows` by line; missing seed users are created. The first summary line counts what this run created; two closing lines give the skipped rows and the catalog totals. A SubCategory already in the database keeps its Category: a row that pairs it with another one is rejected. The staging row of a re-run reflects the latest run, so rows loaded on the first run read `existing` afterwards.

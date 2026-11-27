@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-BE-03 — Authentication with JWT and roles (F30, F31, F34, F35, F36)
+- Spec: `specs/HU-BE-03.md` (done). Features: F35, F30, F31, F36, F34 → passing.
+- Verification: F35 `make check-api && make db-up && npm run test:e2e -w api -- schema` (21 checks on a throwaway database); F30 `make check-api` (login service, DTO, username normalization); F31 and F36 `make check-api && make db-up && npm run test:e2e -w api -- auth` (17 checks: login, 401 and 403 cases, CORS, reset command); F34 README and `.env.example` greps. `make check` OK. Mutation checks (drop the HS256 pin, disable the role check, open CORS, store the plain password) each failed the matching tests. Real runs against the dev database: login, a protected route with and without a token, CORS preflights, and the reset command on a temporary user.
+- Commits: 689b252 (F35); b52e6bc (F30); baa8d37, ce37798 (F31); 4aaac24, 5dac82a (F36); 81fd6ae, b91ad2a, 1ae76ae (F34), on `feature/HU-BE-03-auth`.
+- Notes: all seven open questions were answered by the developer and six PDF mechanisms were deliberately replaced for security (POST login, API-only secret, expiring tokens, bcrypt plus a reset command, one generic 401, `WEB_ORIGINS`); each is in `DECISIONS.md`, `docs/business-rules.md` (BR-AUTH-001 to 006) and the README. The e2e uses a probe controller because the product endpoints arrive with HU-BE-02, which must add `@Roles('admin')` to its write routes. The schema e2e now builds its own throwaway database. `api/test/app.e2e-spec.ts` already failed on `main` (Vitest cannot load the migration `.ts` glob through `AppModule`) and is still open. HU-FE-03 must apply the consequences listed in the spec: POST only, no `X-Jwt-Secret`, Bearer header, generic 401 message at login, session cleared on any other 401.
+
 ## 2026-11-27 — HU-BE-01 — Catalog structure and initial CSV load (F10–F13)
 - Spec: `specs/HU-BE-01.md` (done). Features: F10, F11, F12, F13 → passing (F14 earlier).
 - Verification: F10 `make db-up && npm run migrate -w api && npm run test:e2e -w api -- schema` (19 checks); F11 `npm test -w api -- src/load` (48 tests over the parser and validator, including the real CSV); F12 `npm run test:e2e -w api -- load` (13 checks on a throwaway database); F13 README greps. `make check` OK. Real run: 107 products, 5 categories, 17 subcategories, 2 users, 12 rows rejected; a second run creates nothing.

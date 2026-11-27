@@ -110,6 +110,67 @@
         "F12"
       ],
       "evidence": "2026-11-27: verification passed — the README documents npm run migrate, npm run load, and both SEED_* variables (environment table); .env.example lists them. The documented flow was run from an empty database (make db-up, make migrate, make load, make load again): 107 products, then products=0 with unchanged totals. make check OK. Commit 05a4892."
+    },
+    {
+      "id": "F35",
+      "story": "HU-BE-03",
+      "layer": "api",
+      "behavior": "Username normalization: migration adds CHECK (username = lower(username)) on users, and the seed lowercases its usernames (AC6).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- schema",
+      "state": "passing",
+      "depends_on": [
+        "F12"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (57 unit tests) and the schema e2e passes 21 checks on a throwaway database, including the new rejection of Admin@Prueba.Local and acceptance of a lowercase username. The UsernameLowercase migration was applied to the dev database (existing seed users already lowercase). The seed usernames are guarded by a unit test. The schema e2e now builds its own throwaway database because the loaded dev catalog broke 13 of its fixtures. Commit 689b252."
+    },
+    {
+      "id": "F30",
+      "story": "HU-BE-03",
+      "layer": "api",
+      "behavior": "POST /auth/login per the contract: trims and lowercases the username, issues an HS256 JWT with the user's role and JWT_EXPIRES_IN expiry signed with the API-side JWT_SECRET; unknown user and wrong password both get the same 401 with a dummy bcrypt compare (AC1, AC2).",
+      "verification": "make check-api",
+      "state": "passing",
+      "depends_on": [
+        "F35"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (66 unit tests, 9 new: HS256 header and claims, configured expiry, wrong-secret rejection, username trim and lowercase, identical generic 401 for wrong password and unknown user, bcrypt compare still runs for an unknown user, DTO validation). Smoke test against the dev database: POST /auth/login with a mixed-case username returns 200 and a token with alg HS256 and exp-iat of 3600; wrong password and unknown user both return 401 Invalid username or password; empty body returns 400; GET /auth/login returns 404. Commit b52e6bc."
+    },
+    {
+      "id": "F31",
+      "story": "HU-BE-03",
+      "layer": "api",
+      "behavior": "Global JWT guard (401, HS256 only, X-Jwt-Secret ignored) and role guard (403), with CORS restricted to WEB_ORIGINS (AC3, AC4, AC5).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
+      "state": "passing",
+      "depends_on": [
+        "F30"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (84 unit tests; 18 new for the guards and origin parsing) and the auth e2e passes 13 checks on a throwaway database with a probe controller: valid login, case-insensitive username, identical 401 for wrong password and unknown user, 400, no GET login; 401 without a token and for malformed, forged, expired and HS512 tokens; X-Jwt-Secret ignored; manager reads (200) and gets 403 on write, admin writes (201); CORS allows both WEB_ORIGINS entries and sends no header to another origin. Mutation checks (removing the HS256 pin, disabling the role check, opening CORS to any origin) each made one e2e test fail. Smoke test of the built app: GET / is 401 without a token and 200 with one. Commits baa8d37, ce37798."
+    },
+    {
+      "id": "F36",
+      "story": "HU-BE-03",
+      "layer": "api",
+      "behavior": "user:reset-password command: sets a new bcrypt hash for an existing username and fails clearly for an unknown one (AC7).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
+      "state": "passing",
+      "depends_on": [
+        "F35"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (96 unit tests; 12 new for the argument parsing) and the auth e2e passes 17 checks, 4 new: the user logs in with the new password and not the old one, the stored value is a bcrypt hash and never the plain password, the username is found whatever its case, and an unknown user fails clearly and changes nobody. A mutation check (storing the plain password) made 3 of them fail. Real run against the dev database with a temporary user: npm run user:reset-password -w api -- --username ' TMP-Reset@Prueba.local' --password … printed Password updated for tmp-reset@prueba.local, stored a 60-character $2b$10$ hash, and left the admin and manager hashes untouched; the temporary user was deleted afterwards. An unknown user or a missing argument exits 1 with a usage line. A password that starts with a dash needs the --password=<value> form (Node argument parser). Commits 4aaac24, 5dac82a."
+    },
+    {
+      "id": "F34",
+      "story": "HU-BE-03",
+      "layer": "repo",
+      "behavior": "README, .env.example, business rules, and DECISIONS document the test credentials, a curl login example, the new variables, the reset command, and the PDF deviations (AC8).",
+      "verification": "grep -q 'admin@prueba.local' README.md && grep -q 'auth/login' README.md && grep -q user:reset-password README.md && grep -q WEB_ORIGINS README.md && grep -q JWT_SECRET .env.example && grep -q WEB_ORIGINS .env.example",
+      "state": "passing",
+      "depends_on": [
+        "F31",
+        "F36"
+      ],
+      "evidence": "2026-11-27: verification passed — README has the Authentication section (login curl, protected call, errors, reset command, the six PDF deviations), the Test credentials table and the user:reset-password command; .env.example documents JWT_SECRET, JWT_EXPIRES_IN and WEB_ORIGINS; the README env table lists them. Business rules BR-AUTH-001 to 006 and seven DECISIONS entries written. make check OK. Commits 81fd6ae, b91ad2a, 1ae76ae."
     }
   ]
 }

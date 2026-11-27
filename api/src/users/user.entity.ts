@@ -4,6 +4,8 @@ export type UserRole = 'admin' | 'manager';
 
 @Entity({ name: 'users' })
 @Check('CHK_users_role', `"role" IN ('admin', 'manager')`)
+// Usernames are case-insensitive logins stored lowercase (HU-BE-03 Q-7).
+@Check('CHK_users_username_lowercase', `"username" = lower("username")`)
 export class User {
   @PrimaryGeneratedColumn('identity')
   id!: number;
