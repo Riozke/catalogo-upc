@@ -112,3 +112,13 @@ Please make the following updates:
 Do not change the decisions recorded in the Answer fields.
 
 Once the plan is updated, I'll review it before accepting the spec and running the intake.
+
+## Prompt 16
+
+Please complete Q-3 through Q-7 in the spec first, making sure all answers are properly recorded and no questions remain pending.
+
+Once that's done, proceed with creating the feature branch using git switch -c feature/HU-BE-01-initial-load, since the standard branch command is blocked by the uncommitted spec changes.
+
+Then run make spec-intake and verify that the generated tasks and spec are correctly registered.
+
+Please don't use --no-verify or bypass any other harness protections.
