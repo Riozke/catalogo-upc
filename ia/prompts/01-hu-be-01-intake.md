@@ -130,3 +130,7 @@ Yes, commit it with that message
 ## Prompt 18
 
 Activate F11 and start building it
+
+## Prompt 19
+
+Continue with the next step
