@@ -8,6 +8,7 @@ import { ApiError } from "../../../lib/api/client";
 import { getProduct } from "../../../lib/api/products";
 import type { Product } from "../../../lib/api/types";
 import { formatUtc } from "../../../lib/format-date";
+import { useSession } from "../../../lib/use-session";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -20,6 +21,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function ProductDetail() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useSession();
   const [loaded, setLoaded] = useState<{ id: string; product: Product } | null>(null);
   const [failed, setFailed] = useState<{ id: string; error: ApiError | null } | null>(null);
 
@@ -62,7 +64,17 @@ function ProductDetail() {
 
       {product && (
         <>
-          <h1 className="text-2xl font-semibold">{product.upcDescription}</h1>
+          <div className="flex flex-wrap items-center gap-4">
+            <h1 className="text-2xl font-semibold">{product.upcDescription}</h1>
+            {user?.role === "admin" && (
+              <Link
+                href={`/products/${product.id}/edit`}
+                className="rounded border border-current/30 px-3 py-1 text-sm"
+              >
+                Edit
+              </Link>
+            )}
+          </div>
           <dl className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Id">{product.id}</Field>
             <Field label="UpcCode">

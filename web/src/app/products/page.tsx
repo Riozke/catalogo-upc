@@ -6,7 +6,9 @@ import { AuthGate } from "../../components/auth-gate";
 import { ApiError } from "../../lib/api/client";
 import { listProducts } from "../../lib/api/products";
 import type { Product } from "../../lib/api/types";
+import { clearFlash, peekFlash } from "../../lib/flash";
 import { formatUtc } from "../../lib/format-date";
+import { useSession } from "../../lib/use-session";
 import { filterProducts, nextSort, sortProducts } from "../../lib/product-table";
 import type { Sort, SortKey } from "../../lib/product-table";
 
@@ -23,13 +25,21 @@ function ProductsTable() {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const { user } = useSession();
+  const isAdmin = user?.role === "admin";
   const [sort, setSort] = useState<Sort>({ key: "upcDescription", direction: "asc" });
 
   useEffect(() => {
+    // The confirmation left by the form after a save (AC7), shown with the list.
+    const flash = peekFlash();
     let active = true;
     listProducts()
       .then((loaded) => {
-        if (active) setProducts(loaded);
+        if (!active) return;
+        setProducts(loaded);
+        setNotice(flash);
+        clearFlash();
       })
       .catch((caught: unknown) => {
         if (active) setError(caught instanceof ApiError ? caught.message : "Something went wrong. Try again.");
@@ -48,6 +58,11 @@ function ProductsTable() {
     <main className="flex flex-1 flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Products</h1>
+        {isAdmin && (
+          <Link href="/products/new" className="rounded bg-foreground px-3 py-2 text-sm text-background">
+            New product
+          </Link>
+        )}
         <input
           type="search"
           aria-label="Search products"
@@ -58,6 +73,11 @@ function ProductsTable() {
         />
       </div>
 
+      {notice && (
+        <p role="status" className="text-sm text-green-600">
+          {notice}
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
@@ -93,6 +113,7 @@ function ProductsTable() {
                       </button>
                     </th>
                   ))}
+                  {isAdmin && <th scope="col" className="px-3 py-2 font-medium" />}
                 </tr>
               </thead>
               <tbody>
@@ -108,11 +129,18 @@ function ProductsTable() {
                     <td className="px-3 py-2">{product.subCategoryCode}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.dateAdded)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.updatedDate)}</td>
+                    {isAdmin && (
+                      <td className="px-3 py-2">
+                        <Link href={`/products/${product.id}/edit`} className="underline-offset-4 hover:underline">
+                          Edit
+                        </Link>
+                      </td>
+                    )}
                   </tr>
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={COLUMNS.length} className="px-3 py-6 text-center opacity-70">
+                    <td colSpan={COLUMNS.length + (isAdmin ? 1 : 0)} className="px-3 py-6 text-center opacity-70">
                       No products match your search.
                     </td>
                   </tr>
