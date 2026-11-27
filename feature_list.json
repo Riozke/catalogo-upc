@@ -165,12 +165,12 @@
       "layer": "repo",
       "behavior": "README, .env.example, business rules, and DECISIONS document the test credentials, a curl login example, the new variables, the reset command, and the PDF deviations (AC8).",
       "verification": "grep -q 'admin@prueba.local' README.md && grep -q 'auth/login' README.md && grep -q user:reset-password README.md && grep -q WEB_ORIGINS README.md && grep -q JWT_SECRET .env.example && grep -q WEB_ORIGINS .env.example",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F31",
         "F36"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — README has the Authentication section (login curl, protected call, errors, reset command, the six PDF deviations), the Test credentials table and the user:reset-password command; .env.example documents JWT_SECRET, JWT_EXPIRES_IN and WEB_ORIGINS; the README env table lists them. Business rules BR-AUTH-001 to 006 and seven DECISIONS entries written. make check OK. Commits 81fd6ae, b91ad2a, 1ae76ae."
     }
   ]
 }

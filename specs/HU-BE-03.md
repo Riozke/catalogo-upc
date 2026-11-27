@@ -4,7 +4,7 @@
 
 # SPEC HU-BE-03 — Authentication with JWT and roles (backend)
 
-Status: in-progress
+Status: done
 Story: HU-BE-03
 Layer: api
 Sibling: HU-FE-03
@@ -129,14 +129,14 @@ login and logout screens are the sibling card HU-FE-03.
     Please verify HU-BE-01's existing username storage and add any necessary normalization or migration if needed. Keep the login field named username as specified in the PDF.
 
 ## Acceptance criteria
-- [ ] AC1: Given valid credentials, When I `POST /auth/login`, Then I receive `{ accessToken }`, an HS256 JWT signed with the API's `JWT_SECRET`, carrying my role and expiring after `JWT_EXPIRES_IN` (default `1h`) (Q-1, Q-2, Q-3).
-- [ ] AC2: Given an unknown username or a wrong password, Then the API answers 401 `Invalid username or password` in both cases, doing a bcrypt comparison either way (Q-5).
-- [ ] AC3: A request to products or categories without a token, or with an invalid, expired, forged, or non-HS256 token, answers 401. `X-Jwt-Secret` is ignored (Q-2).
-- [ ] AC4: A `manager` token that creates, edits, or deletes a product gets 403.
-- [ ] AC5: Only origins listed in `WEB_ORIGINS` pass CORS (Q-6).
-- [ ] AC6: `username` is trimmed and lowercased on login, in the seed, and in the reset command; the database rejects a non-lowercase username (Q-7).
-- [ ] AC7: `npm run user:reset-password -w api -- --username … --password …` stores a new bcrypt hash for an existing user and fails clearly for an unknown one (Q-4).
-- [ ] AC8: The README lists the test credentials, a `curl` login example, the new variables, and the deviations from the PDF.
+- [x] AC1: Given valid credentials, When I `POST /auth/login`, Then I receive `{ accessToken }`, an HS256 JWT signed with the API's `JWT_SECRET`, carrying my role and expiring after `JWT_EXPIRES_IN` (default `1h`) (Q-1, Q-2, Q-3).
+- [x] AC2: Given an unknown username or a wrong password, Then the API answers 401 `Invalid username or password` in both cases, doing a bcrypt comparison either way (Q-5).
+- [x] AC3: A request to products or categories without a token, or with an invalid, expired, forged, or non-HS256 token, answers 401. `X-Jwt-Secret` is ignored (Q-2).
+- [x] AC4: A `manager` token that creates, edits, or deletes a product gets 403.
+- [x] AC5: Only origins listed in `WEB_ORIGINS` pass CORS (Q-6).
+- [x] AC6: `username` is trimmed and lowercased on login, in the seed, and in the reset command; the database rejects a non-lowercase username (Q-7).
+- [x] AC7: `npm run user:reset-password -w api -- --username … --password …` stores a new bcrypt hash for an existing user and fails clearly for an unknown one (Q-4).
+- [x] AC8: The README lists the test credentials, a `curl` login example, the new variables, and the deviations from the PDF.
 
 ## Technical plan
 - `api/src/config.ts`: `jwtSecret` (required: the API refuses to start without it), `jwtExpiresIn` (default `1h`), `webOrigins` (`WEB_ORIGINS` split on commas, trimmed, empties dropped; default `http://localhost:3001`). `.env.example` documents all three.
