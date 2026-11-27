@@ -34,12 +34,34 @@
 - Notes: rows that break BR-CAT-001/002/003 or BR-DATE-001 are not promoted but are never lost: they are stored with their reason and listed in the load summary so the source can be corrected and reprocessed (HU-BE-01 Q-4, Q-5).
 
 ### BR-AUTH-001 — Product and category endpoints require a valid token (401 otherwise)
-- Enforced by: pending (HU-03)
-- Since: pending
+- Enforced by: global `JwtAuthGuard` (`api/src/auth/jwt-auth.guard.ts`): every route needs `Authorization: Bearer <token>` unless it is marked `@Public()` (only `POST /auth/login`); `api/test/auth.e2e-spec.ts` covers missing, malformed, forged, expired, and HS512 tokens
+- Since: 2026-11-27 (HU-BE-03 F31)
+- Notes: the guard protects every route by default, so the product and category endpoints of HU-BE-02 are covered without extra code. The token is checked only with the API's own `JWT_SECRET` and only as HS256; `X-Jwt-Secret` is never read (HU-BE-03 Q-2).
 
 ### BR-AUTH-002 — Role `admin` can read, create, edit, and delete products; role `manager` can only read (403 on writes)
-- Enforced by: pending (HU-03 / HU-04) — enforced in the API, not only in the UI
-- Since: pending
+- Enforced by: `RolesGuard` + `@Roles('admin')` (`api/src/auth/roles.guard.ts`), proven in `api/test/auth.e2e-spec.ts` with a probe controller; the product write endpoints must carry `@Roles('admin')` (pending HU-BE-02 / HU-BE-04) — enforced in the API, not only in the UI
+- Since: 2026-11-27 (HU-BE-03 F31); per-endpoint use pending
+- Notes: a route without `@Roles` is open to any logged-in user.
+
+### BR-AUTH-003 — Access tokens are HS256 JWTs signed with the API's secret and expire
+- Enforced by: `api/src/auth/auth.module.ts` (algorithm pinned on sign and verify, secret from `JWT_SECRET`, expiry from `JWT_EXPIRES_IN`, default `1h`); `api/src/auth/auth.service.spec.ts`
+- Since: 2026-11-27 (HU-BE-03 F30)
+- Notes: deliberate deviation from the PDF, which has the front end choose the signing secret and tokens that never expire (HU-BE-03 Q-2, Q-3). No refresh tokens. The API refuses to start without `JWT_SECRET`.
+
+### BR-AUTH-004 — A failed login never says whether the user exists
+- Enforced by: `AuthService.login` (`api/src/auth/auth.service.ts`): one 401 message, `Invalid username or password`, and a bcrypt comparison against a dummy hash for an unknown user
+- Since: 2026-11-27 (HU-BE-03 F30)
+- Notes: deliberate deviation from the PDF (HU-BE-03 Q-5). Login is `POST /auth/login` with a JSON body; there is no GET login because credentials in a URL leak through logs and history (Q-1).
+
+### BR-AUTH-005 — Usernames are case-insensitive and stored lowercase
+- Enforced by: `normalizeUsername` (`api/src/auth/username.ts`) on login and on reset; schema CHECK `CHK_users_username_lowercase` (migration `UsernameLowercase`); `api/test/schema.e2e-spec.ts`
+- Since: 2026-11-27 (HU-BE-03 F35)
+- Notes: the username is an opaque non-empty string, not validated as an email (HU-BE-03 Q-7).
+
+### BR-AUTH-006 — Passwords exist only as bcrypt hashes; support resets them, never reads them
+- Enforced by: `hashPassword` (`api/src/auth/password.ts`) used by the seed and by `npm run user:reset-password -w api`; `api/test/auth.e2e-spec.ts` (stored value is a bcrypt hash)
+- Since: 2026-11-27 (HU-BE-01 seed; reset command HU-BE-03 F36)
+- Notes: deliberate deviation from the PDF, which asks for passwords readable from the database (HU-BE-03 Q-4). Support restores access by setting a new password.
 
 ### BR-DATE-001 — Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:mm:ssZ`) in and out of the API
 - Enforced by: CSV row validator `api/src/load/row-validator.ts` (HU-BE-01); schema CHECK and API pending (HU-BE-01 F10 / HU-02)
