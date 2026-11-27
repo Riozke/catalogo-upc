@@ -93,3 +93,7 @@ Yes, do the spec rewrite and show me the diff
 ## Prompt 12
 
 I accepted the spec, run the intake and start F35
+
+## Prompt 13
+
+Start with F30
