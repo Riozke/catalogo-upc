@@ -216,12 +216,12 @@
       "layer": "repo",
       "behavior": "README and DECISIONS document the localStorage XSS trade-off, the 1h expiry, and the no-raw-HTML rule (AC9, Q-1).",
       "verification": "grep -qi localStorage README.md && grep -qi 'localStorage' DECISIONS.md && grep -q dangerouslySetInnerHTML README.md && grep -q dangerouslySetInnerHTML DECISIONS.md",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F32",
         "F37"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: the verification greps pass (localStorage and dangerouslySetInnerHTML in README.md and DECISIONS.md); `make doctor` OK."
     }
   ]
 }

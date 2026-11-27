@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — The web app keeps the token in `localStorage` (HU-FE-03 Q-1)
+
+- **Decision:** the access token is stored in `localStorage`, as the PDF asks. The risk (any XSS can read it) is mitigated by the 1-hour expiry (HU-BE-03 Q-3) and by never rendering raw HTML: `react/no-danger` is an ESLint error and `dangerouslySetInnerHTML` is absent from `web/src`.
+- **Why:** it complies with the PDF (AC4) and is the simplest option. An httpOnly cookie would hide the token from scripts but needs a Next.js proxy that turns the cookie into `Authorization: Bearer` (or a changed API contract) plus CSRF handling, which reopens a finished backend card for a one-day assessment.
+
 ## 2026-11-27 — Usernames are lowercase, opaque logins (HU-BE-03 Q-7)
 
 - **Decision:** the login field stays named `username` but is any non-empty string, trimmed and lowercased on login and on reset. A migration adds `CHECK (username = lower(username))`; the seed users were already lowercase.

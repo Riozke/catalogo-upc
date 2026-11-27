@@ -162,6 +162,23 @@ The web app (HU-FE-03) follows the same contract: it calls `POST` only, never
 sends `X-Jwt-Secret`, sends the token in `Authorization: Bearer`, and returns
 to the login screen on a 401.
 
+### Session storage in the web app (XSS trade-off)
+
+The PDF asks for the token to be kept in `localStorage`, so the web app does
+that (`web/src/lib/session.ts`). Any script that runs on the page can read
+`localStorage`, so a cross-site scripting (XSS) flaw would expose the token.
+The risk is reduced, not removed:
+
+- The token expires after `JWT_EXPIRES_IN` (default `1h`) and there are no
+  refresh tokens, so a stolen token stops working within the hour.
+- The web app never renders raw HTML: ESLint's `react/no-danger` is an error
+  and `dangerouslySetInnerHTML` appears nowhere in `web/src`.
+- The API validates every token itself; the web app only decodes it to show
+  the username and role.
+
+An httpOnly cookie would be stronger but needs a Next.js proxy and CSRF
+handling, and goes against the PDF (`DECISIONS.md`, HU-FE-03 Q-1).
+
 ## Test credentials
 
 The load creates two users with the passwords of `SEED_ADMIN_PASSWORD` and
