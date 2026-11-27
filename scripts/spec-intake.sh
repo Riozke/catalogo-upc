@@ -37,10 +37,10 @@ for (const t of tasks) {
   }
 }
 for (const t of tasks) {
-  fl.features.push({ id: t.id, story: t.story, behavior: t.behavior,
+  fl.features.push({ id: t.id, story: t.story, layer: t.layer, behavior: t.behavior,
     verification: t.verification, state: 'not_started',
     depends_on: t.depends_on, evidence: null });
-  console.log(`  + ${t.id} (${t.story}) → feature_list.json`);
+  console.log(`  + ${t.id} (${t.story}, ${t.layer}) → feature_list.json`);
 }
 fl.updated_at = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(flFile, JSON.stringify(fl, null, 2) + '\n');

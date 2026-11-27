@@ -61,6 +61,7 @@ harness-selftest: ## Self-tests of the harness scripts (temp git repos, no netwo
 	@bash scripts/spec-intake.sh --self-test
 	@bash scripts/spec-branch.sh --self-test
 	@bash scripts/story-ref.sh --self-test
+	@bash scripts/layer-guard.sh --self-test
 
 branch: ## Create/switch the branch for a story: make branch KEY=HU-01 [SLUG=initial-load] [TYPE=feature|fix|chore]
 	@test -n "$(KEY)" || { echo "usage: make branch KEY=<KEY> [SLUG=short-desc]"; exit 2; }
@@ -83,10 +84,21 @@ spec-intake: ## Gate: insert an ACCEPTED spec's tasks into feature_list.json (SP
 doctor: ## Validate harness structure and tooling
 	@bash scripts/doctor.sh
 
+check-api: ## Backend gate for an api task: lint + typecheck + unit tests + build (api/)
+	npm run lint -w api
+	npm run typecheck -w api
+	npm test -w api
+	npm run build -w api
+
+check-web: ## Frontend gate for a web task: lint + typecheck + build (web/)
+	npm run lint -w web
+	npm run typecheck -w web
+	npm run build -w web
+
 check: doctor spec-check lint typecheck test ## Full verification (done gate)
 	@echo "✔ check OK"
 
 .PHONY: help env setup db-up db-down db-reset migrate migration-generate \
         migration-revert dev-api dev-web dev build lint \
-        typecheck test harness-selftest branch spec-new spec-check spec-intake \
+        typecheck test check-api check-web harness-selftest branch spec-new spec-check spec-intake \
         doctor check
