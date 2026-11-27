@@ -20,3 +20,8 @@ export function createProduct(input: ProductInput): Promise<Product> {
 export function updateProduct(id: number, input: ProductInput): Promise<Product> {
   return apiFetch<Product>(`/products/${id}`, { method: "PUT", body: JSON.stringify(input) });
 }
+
+/** `DELETE /products/:id` answers 204; 404 when the product is already gone. */
+export function deleteProduct(id: number): Promise<void> {
+  return apiFetch<void>(`/products/${id}`, { method: "DELETE" });
+}
