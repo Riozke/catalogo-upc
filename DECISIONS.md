@@ -3,6 +3,56 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — Small rules added while building the write endpoints (HU-BE-02 F22)
+
+- **Decision:** a `PATCH` with no editable field answers 400 `at least one editable field is required`; an update never sets `updatedDate` before `dateAdded` (it uses the later of the clock and `dateAdded`); the 255-character limit applies to the submitted description, and the service then trims it; ids beyond the integer range answer 404 and malformed ids 400.
+- **Why:** none of these is in the PDF or in the answers, so they are recorded as the agent's choices for the developer to overrule. An empty `PATCH` would only bump the audit fields; a product loaded from the CSV can carry a date ahead of the server clock, and the schema CHECK would turn the update into a 500; a number outside `integer` would make PostgreSQL raise an overflow error instead of a clear 404.
+
+## 2026-11-27 — Delete is permanent; the CSV can recreate a deleted product (HU-BE-02 Q-9)
+
+- **Decision:** `DELETE /products/:id` removes the row for good. `make load` keeps its insert-or-skip-by-UPC behavior (BR-LOAD-001), so a product that was deleted but is still in the CSV comes back on the next load. The README and BR-LOAD-001 say so.
+- **Why:** the CSV is the official source (BR-LOAD-002). Soft delete or a tombstone table would add a column or a table, change every query, and reopen the finished HU-BE-01 scope for a rule nobody asked for.
+
+## 2026-11-27 — `upcDescription` is required (HU-BE-02 Q-8)
+
+- **Decision:** `upcDescription` is required on create and update: not blank after trimming, at most 255 characters, 400 naming the field. The PDF lists only `upcCode`, `categoryCode`, and `subCategoryCode` as required. On `PATCH` it may be omitted, but when sent it must still be valid.
+- **Why:** `products.upc_description` is `NOT NULL` and the CSV load already rejects an empty description, so the API would otherwise store a value the load refuses. It adds one required field beyond the PDF and avoids a schema change.
+
+## 2026-11-27 — The product list is not paginated (HU-BE-02 Q-7)
+
+- **Decision:** `GET /products` returns the whole catalog in one response, ordered by `id`; sorting and searching are client-side.
+- **Why:** about 120 products, the story asks for all of them, and the form's duplicate pre-check needs the full list. Pagination would add a second response shape for no gain; revisit if the catalog reaches thousands of rows.
+
+## 2026-11-27 — Both `PUT` and `PATCH` update a product (HU-BE-02 Q-6)
+
+- **Decision:** `PUT /products/:id` replaces the editable fields (all four required); `PATCH /products/:id` takes any subset and keeps the rest. Both end in one `update` that validates the Category/SubCategory pair against the merged state, including the stored values.
+- **Why:** the PDF says "PUT / PATCH", so both readings are served with clear semantics. Checking the merged state means a `PATCH` that changes only the category cannot leave a SubCategory in another Category (BR-CAT-003).
+
+## 2026-11-27 — Unexpected errors answer a generic 500 with an `errorId` (HU-BE-02 Q-5)
+
+- **Decision:** a global `UnexpectedErrorFilter` answers `{ statusCode: 500, message: "Unexpected error", errorId }` and logs the request, the error message, the SQLSTATE code and detail, and the stack under the same `errorId`. Deliberate HTTP errors keep their own bodies. Request bodies and SQL parameters are never logged. The PDF asks for the full technical message and detail in the response.
+- **Why:** messages, SQL, and stack traces reveal the database structure to any caller. The `errorId` gives support what it needs (find the log line) without exposing it. A real PostgreSQL failure is covered by an e2e test.
+
+## 2026-11-27 — The unique index decides duplicate UPCs (HU-BE-02 Q-4)
+
+- **Decision:** `UQ_products_upc_code` is the single authority. The API catches PostgreSQL error 23505 on that index and answers 409 `UPC code … already exists`, on create and on update to another product's UPC. The web form may pre-check the list it loaded, only as a hint.
+- **Why:** checking the list and then writing races with concurrent requests, and the database error would surface as a misleading 500. Six parallel creates of one UPC give one 201 and five 409 in the e2e.
+
+## 2026-11-27 — The server sets the audit fields (HU-BE-02 Q-3)
+
+- **Decision:** on create `dateAdded` and `updatedDate` are the server's UTC clock and `addedBy` / `modifiedBy` the token's username; on update only `updatedDate` and `modifiedBy` change. The DTOs do not declare these fields, so values sent by the client are ignored, not rejected. The form shows them read-only. The PDF has the form send all four.
+- **Why:** a client-supplied audit trail can be forged: any admin could attribute a change to someone else or backdate it. The server is the only party that knows the time and, through the token, the user.
+
+## 2026-11-27 — Delete is `DELETE /products/:id`, never a GET (HU-BE-02 Q-2)
+
+- **Decision:** `DELETE /products/:id` answers 204 with no body, called from a button after a confirmation. `GET /products/:id/delete` does not exist (404). The PDF deletes from a table link with a GET.
+- **Why:** a GET that changes data can be fired by link prefetching, crawlers, or a cross-site link. `DELETE` has the right semantics, and the HU-FE-02 delete task already assumes a button.
+
+## 2026-11-27 — The token travels only in `Authorization: Bearer` (HU-BE-02 Q-1)
+
+- **Decision:** every product and category route, reads and writes, takes the token from `Authorization: Bearer`. A `token` field in the body is ignored (the global `ValidationPipe` uses `whitelist`) and never read: a write with the token only in the body answers 401. The PDF puts the token in the body for create, edit, and delete.
+- **Why:** one transport lets the single global `JwtAuthGuard` protect everything, matches the HU-BE-03 contract and the HU-FE-03 API client, and keeps the token out of request-body logs.
+
 ## 2026-11-27 — The web app keeps the token in `localStorage` (HU-FE-03 Q-1)
 
 - **Decision:** the access token is stored in `localStorage`, as the PDF asks. The risk (any XSS can read it) is mitigated by the 1-hour expiry (HU-BE-03 Q-3) and by never rendering raw HTML: `react/no-danger` is an ESLint error and `dangerouslySetInnerHTML` is absent from `web/src`.

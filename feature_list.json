@@ -222,6 +222,66 @@
         "F37"
       ],
       "evidence": "2026-11-27: the verification greps pass (localStorage and dangerouslySetInnerHTML in README.md and DECISIONS.md); `make doctor` OK."
+    },
+    {
+      "id": "F20",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Read-only category and subcategory endpoints per the contract, with 401 without a token and 404 for an unknown Category (AC7, AC8).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
+      "state": "passing",
+      "depends_on": [
+        "F31"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK, npm run test:e2e -w api -- catalog-read 8/8 on a throwaway database: categories and subcategories ordered by code, a Category without SubCategories gives [], an unknown Category gives 404 \"Category XXX not found\", a manager reads (200), no token gives 401. Mutation check (drop the ordering and the category filter) failed 3 cases. make check OK. Commit 61dd869."
+    },
+    {
+      "id": "F21",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Products read endpoints per the contract: list ordered by id and detail, 400 for a malformed id, 404 for an unknown id, UTC ISO 8601 dates without milliseconds, 401 without a token, 200 for a manager (AC1, AC2, AC6, AC8).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
+      "state": "passing",
+      "depends_on": [
+        "F20"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (115 unit tests), npm run test:e2e -w api -- catalog-read 22/22 on a throwaway database. The e2e covers the list ordered by id with the contract shape, dates as UTC ISO 8601 without milliseconds (the seed has .789), leading zeros kept, detail, 404 \"Product 999999 not found\", 404 (not 500) for an id beyond the integer range, 400 for abc / 0 / -3 / 1.5, a manager reads (200), no token gives 401. Mutation checks (loose id parsing, no integer-range guard, keeping milliseconds, no ORDER BY) each failed tests; the ORDER BY one first survived the e2e (a small joined query returns id order anyway), so a service unit test now asserts the ordering. make check OK. Commits 4bcab7e, cf51222."
+    },
+    {
+      "id": "F22",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Products write endpoints per the contract: create, update (PUT and PATCH), delete with 400 (required fields, UPC format, unknown or mismatched Category and SubCategory), 404, 409 on a duplicate UPC even under parallel creates, server-side audit fields, admin-only with 401 and 403 checks that leave the data unchanged (AC2-AC6, AC8).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- products-write",
+      "state": "passing",
+      "depends_on": [
+        "F21"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (140 unit tests), npm run test:e2e -w api -- products-write 52/52 on a throwaway database. Covers POST 201 with server-set audit fields (client dateAdded/addedBy/token ignored, the token in the body alone gives 401), each required field named in a 400, UPC format, blank and 256-character descriptions, unknown category / subcategory and a mismatched pair (400, nothing saved), 409 for an existing UPC and exactly one 201 + five 409 for six parallel creates; PUT replacing the editable fields and touching only updatedDate/modifiedBy, a product keeping its own UPC, 409 for another product UPC, updatedDate never before dateAdded for a product dated 2999; PATCH with a partial body, the pair checked against the merged state, an empty body gives 400; DELETE 204 then 404, no GET /products/:id/delete route; 404 for unknown and out-of-range ids, 400 for malformed ids; manager 403 with the data unchanged and no token 401 on every write. Six mutation checks (no @Roles on POST, no 23505 translation, no date floor, no pair check, PATCH ignoring the stored subcategory, delete without the 404) each failed tests. make check OK; the only failing e2e file is the known app.e2e-spec.ts. Commits 6531153, 6bd56d9, b62f250."
+    },
+    {
+      "id": "F23",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Global exception filter: an unexpected error answers the 500 shape of the contract with an errorId and logs the detail server-side under the same id; HTTP exceptions keep their own shape (AC9).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- errors",
+      "state": "passing",
+      "depends_on": [
+        "F22"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (153 unit tests), npm run test:e2e -w api -- errors 5/5 on a throwaway database. A thrown error and a real PostgreSQL failure (a 70-character username overflowing products.added_by on POST) both answer exactly {statusCode: 500, message: \"Unexpected error\", errorId: uuid} with no SQL, column name, message or stack in the body; the log line carries the same errorId, the request line and the technical detail (message, SQLSTATE code, detail), and nothing is saved; two failures get different ids; 400, 401 and 404 keep their own bodies and are not logged. A unit test checks that AppModule registers the filter. Four mutation checks (HTTP exceptions turned into 500, message leaked, nothing logged, filter missing from AppModule) each failed tests; the first no-logging mutation was a syntax error and was redone. make check OK; the only failing e2e file is the known app.e2e-spec.ts. Commit 8db7e3e."
+    },
+    {
+      "id": "F28",
+      "story": "HU-BE-02",
+      "layer": "repo",
+      "behavior": "README, business rules, and DECISIONS document the products and categories endpoints, the PDF deviations (token transport, delete method, audit fields, duplicate check, error detail), that a deleted product is recreated by the next make load if it is still in the CSV (README and BR-LOAD-001, Q-9), and that BR-CAT-001, BR-CAT-002, BR-CAT-003, BR-AUTH-002, and BR-DATE-001 are now enforced by the API.",
+      "verification": "grep -q 'DELETE /products' README.md && grep -q 'subcategories' README.md && ! grep -q 'API pending (HU-02)' docs/business-rules.md && grep -q 'recreate' docs/business-rules.md && grep -q 'recreate' README.md && make doctor",
+      "state": "passing",
+      "depends_on": [
+        "F23"
+      ],
+      "evidence": "2026-11-27: verification passed — the grep chain (DELETE /products and subcategories in the README, no \"API pending (HU-02)\" left in docs/business-rules.md, \"recreate\" in both the README and business rules) and make doctor. The README has the Products and categories API section (endpoint table, product shape, curl create / patch / delete, error table, how to find an errorId, the delete-versus-load note) and a second deviations table with the eight PDF differences; every example was checked against the built API running on the local database (list of 107, create 201, duplicate 409, missing field 400, pair mismatch 400, PATCH, manager 403, no token 401, 404, GET delete route 404, DELETE 204; the catalog was back to 107 afterwards). Business rules: BR-CAT-001, 002, 003, BR-AUTH-002, BR-DATE-001 now enforced by the API, BR-LOAD-001 notes the recreation, BR-AUDIT-001 and BR-ERR-001 added. DECISIONS.md has ten entries (Q-1 to Q-9 plus the small rules added in F22). make check OK. Commits b273543, 16c51ee, 890a624."
     }
   ]
 }
