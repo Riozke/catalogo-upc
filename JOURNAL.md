@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-BE-02 — Product management API (F20, F21, F22, F23, F28)
+- Spec: `specs/HU-BE-02.md` (done). Features: F20, F21, F22, F23, F28 → passing.
+- Verification: F20 and F21 `make check-api && make db-up && npm run test:e2e -w api -- catalog-read` (22 checks); F22 `... -- products-write` (52 checks); F23 `... -- errors` (5 checks); F28 the README / business-rules grep chain and `make doctor`. Unit tests grew from 96 to 153. Mutation checks on every task (ordering, id and range guards, date format, `@Roles`, 23505 mapping, date floor, pair check, PATCH merge, delete 404, error leak, logging, filter wiring) each failed tests; two of the first attempts survived or were invalid and were fixed (see `ia/README.md` rows 23 and 25). The built API was also smoke-tested against the local database.
+- Commits: 61dd869 (F20); 4bcab7e, cf51222 (F21); 6531153, 6bd56d9, b62f250 (F22); 8db7e3e (F23); b273543, 16c51ee, 890a624 (F28), on `feature/HU-BE-02-products-api`.
+- Notes: all nine open questions were answered by the developer and every PDF mechanism that weakened security or integrity was replaced (Bearer only, `DELETE`, server-side audit fields, 409 from the unique index, generic 500 with an `errorId`), each recorded in `DECISIONS.md` and the README. Deleting is permanent but `make load` recreates a product that is still in the CSV (Q-9). The agent added a few small rules (empty `PATCH` is a 400, `updatedDate` never before `dateAdded`, 404 for ids beyond the integer range). `api/test/app.e2e-spec.ts` still fails (known, needs a TD card). HU-FE-02 can now build on this contract; its delete task must call `DELETE`, and its form must show the audit fields read-only.
+
 ## 2026-11-27 — HU-FE-03 — Login and logout screens (F32, F33, F37, F38)
 - Spec: `specs/HU-FE-03.md` (done). Features: F32, F33, F37, F38 → passing.
 - Verification: F32, F33 `make check-web` plus a run against the live API (CORS preflight, 401 generic message, token decoded by the web helper, 401 without and 200 with Bearer); F37 `make check-web && ! grep -rn dangerouslySetInnerHTML web/src` with a mutation check; F38 greps over README and DECISIONS.

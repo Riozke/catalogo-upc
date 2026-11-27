@@ -4,7 +4,7 @@
 
 # SPEC HU-BE-02 — Product management API (backend)
 
-Status: in-progress
+Status: done
 Story: HU-BE-02
 Layer: api
 Sibling: HU-FE-02
@@ -93,15 +93,15 @@ below. The UI is the sibling card HU-FE-02.
   - **Proposed:** yes: hard delete, and the README and BR-LOAD-001 say that deleting does not stop the CSV from recreating the product on a re-run. Soft delete or a tombstone table would add a column and a rule nobody asked for.
   - **Answer:** Keep DELETE /products/:id as a permanent hard delete. - Backend: Remove the product row permanently from the database. - CSV load: Preserve the existing insert-or-skip-by-UPC behavior (BR-LOAD-001). - Expected behavior: If a deleted product still exists in the official CSV source, running make load will recreate it. - Documentation: Clearly document this behavior in README.md and BR-LOAD-001. The CSV remains the official source of truth (BR-LOAD-002). This avoids introducing soft-delete logic, additional database tables, or migrations that would reopen the already completed HU-BE-01 scope.
 ## Acceptance criteria
-- [ ] AC1: GET /products returns every product (ordered by id) with all contract fields; GET /products/:id returns one product.
-- [ ] AC2: An unknown id answers 404 with a clear message on get, update, and delete; an id that is not a positive integer answers 400.
-- [ ] AC3: Create or update without upcCode, categoryCode, or subCategoryCode (and without upcDescription, Q-8) answers 400 naming the field; a upcCode that is not 12 digits answers 400.
-- [ ] AC4: Create, or update to an existing upcCode of another product, answers 409 and saves nothing; the unique index decides, so a concurrent duplicate also gets 409, never 500 (Q-4).
-- [ ] AC5: An unknown categoryCode or subCategoryCode, or a SubCategory that does not belong to the Category, answers 400 and saves nothing.
-- [ ] AC6: Audit fields are set by the server per Q-3 and dates are UTC ISO 8601 without milliseconds (BR-DATE-001); an update never changes dateAdded or addedBy and keeps `updatedDate` not earlier than `dateAdded`.
-- [ ] AC7: GET /categories returns the Categories and GET /categories/:categoryCode/subcategories the SubCategories of one Category (404 for an unknown Category).
-- [ ] AC8: Without a token every endpoint answers 401; a manager token reads (200) but gets 403 on POST, PUT, PATCH, and DELETE, with nothing written (BR-AUTH-001, BR-AUTH-002).
-- [ ] AC9: An unexpected error answers the Q-5 shape and its detail is logged with the same errorId; 4xx responses keep their own shape.
+- [x] AC1: GET /products returns every product (ordered by id) with all contract fields; GET /products/:id returns one product.
+- [x] AC2: An unknown id answers 404 with a clear message on get, update, and delete; an id that is not a positive integer answers 400.
+- [x] AC3: Create or update without upcCode, categoryCode, or subCategoryCode (and without upcDescription, Q-8) answers 400 naming the field; a upcCode that is not 12 digits answers 400.
+- [x] AC4: Create, or update to an existing upcCode of another product, answers 409 and saves nothing; the unique index decides, so a concurrent duplicate also gets 409, never 500 (Q-4).
+- [x] AC5: An unknown categoryCode or subCategoryCode, or a SubCategory that does not belong to the Category, answers 400 and saves nothing.
+- [x] AC6: Audit fields are set by the server per Q-3 and dates are UTC ISO 8601 without milliseconds (BR-DATE-001); an update never changes dateAdded or addedBy and keeps `updatedDate` not earlier than `dateAdded`.
+- [x] AC7: GET /categories returns the Categories and GET /categories/:categoryCode/subcategories the SubCategories of one Category (404 for an unknown Category).
+- [x] AC8: Without a token every endpoint answers 401; a manager token reads (200) but gets 403 on POST, PUT, PATCH, and DELETE, with nothing written (BR-AUTH-001, BR-AUTH-002).
+- [x] AC9: An unexpected error answers the Q-5 shape and its detail is logged with the same errorId; 4xx responses keep their own shape.
 
 ## Technical plan
 - `api/src/catalog/` already holds the `Category`, `SubCategory`, and `Product` entities (HU-BE-01); reuse them. A `product` has no Category column: the Category is reached through its SubCategory, so BR-CAT-003 holds by construction and the service only has to resolve both codes and compare.

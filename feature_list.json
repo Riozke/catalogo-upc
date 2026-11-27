@@ -277,11 +277,11 @@
       "layer": "repo",
       "behavior": "README, business rules, and DECISIONS document the products and categories endpoints, the PDF deviations (token transport, delete method, audit fields, duplicate check, error detail), that a deleted product is recreated by the next make load if it is still in the CSV (README and BR-LOAD-001, Q-9), and that BR-CAT-001, BR-CAT-002, BR-CAT-003, BR-AUTH-002, and BR-DATE-001 are now enforced by the API.",
       "verification": "grep -q 'DELETE /products' README.md && grep -q 'subcategories' README.md && ! grep -q 'API pending (HU-02)' docs/business-rules.md && grep -q 'recreate' docs/business-rules.md && grep -q 'recreate' README.md && make doctor",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F23"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — the grep chain (DELETE /products and subcategories in the README, no \"API pending (HU-02)\" left in docs/business-rules.md, \"recreate\" in both the README and business rules) and make doctor. The README has the Products and categories API section (endpoint table, product shape, curl create / patch / delete, error table, how to find an errorId, the delete-versus-load note) and a second deviations table with the eight PDF differences; every example was checked against the built API running on the local database (list of 107, create 201, duplicate 409, missing field 400, pair mismatch 400, PATCH, manager 403, no token 401, 404, GET delete route 404, DELETE 204; the catalog was back to 107 afterwards). Business rules: BR-CAT-001, 002, 003, BR-AUTH-002, BR-DATE-001 now enforced by the API, BR-LOAD-001 notes the recreation, BR-AUDIT-001 and BR-ERR-001 added. DECISIONS.md has ten entries (Q-1 to Q-9 plus the small rules added in F22). make check OK. Commits b273543, 16c51ee, 890a624."
     }
   ]
 }
