@@ -419,12 +419,12 @@
       "layer": "web",
       "behavior": "AdminOnly uses canWrite: a manager on the create or edit URL gets the forbidden sentence and a link to the list, with the form not rendered and no product fetched (AC3, AC4, Q-1).",
       "verification": "make check-web && grep -q canWrite web/src/components/admin-only.tsx",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F40",
         "F41"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: no source change was needed: F41 already switched `AdminOnly` to `canWrite`, and HU-FE-02 had wrapped `products/new` and `products/[id]/edit` in `AuthGate` > `AdminOnly`. Read the code: `getProduct` (edit page) and `listCategories` (`ProductForm`) run only inside the wrapped children, so a manager triggers no fetch and no form; `AdminOnly` renders the forbidden sentence and a Back to products link (Q-1, no redirect). `make check-web` (51 tests) and `grep -q canWrite web/src/components/admin-only.tsx` pass. Not exercised in a browser yet: the manager run on both write URLs is part of F45."
     },
     {
       "id": "F45",
