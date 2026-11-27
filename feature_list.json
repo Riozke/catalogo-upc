@@ -316,7 +316,7 @@
       "layer": "web",
       "behavior": "Product detail page built on GET /products/:id, with a clear not-found message on 404 (AC2, AC3).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F21",
         "F24"
