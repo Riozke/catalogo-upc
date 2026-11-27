@@ -13,8 +13,7 @@
 - Nothing.
 
 ## Next steps
-1. Merge `fix/TD-1-app-e2e-fix` into `main` with a pull request.
-2. TD-1 (F80) fixed on `fix/TD-1-app-e2e-fix`: the scaffold e2e passes (migrations use `import type`). Pending: pull request and merge.
-3. Not exercised in a browser: the UI text for a 403 on a real write and a stale `admin` token after a demotion (both low risk, `describeError` is unit tested).
-4. Harness: `feature_list.json` is well past the ~15 archival threshold; archive the passing features nobody depends on into `JOURNAL.md`.
-5. Extras (HU-E1 to HU-E3) are next only after every Must is `passing`; they are now.
+1. TD-2 (F81) fixed on `fix/TD-2-setup-credentials`: `.env.example` ships the assessment's test credentials and the README setup path without `make` runs the migrations and the load. Pending: pull request and merge.
+2. Not exercised in a browser: the UI text for a 403 on a real write and a stale `admin` token after a demotion (both low risk, `describeError` is unit tested).
+3. Harness: `feature_list.json` is well past the ~15 archival threshold; archive the passing features nobody depends on into `JOURNAL.md`.
+4. Extras (HU-E1 to HU-E3) are next only after every Must is `passing`; they are now.
