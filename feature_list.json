@@ -356,11 +356,11 @@
       "layer": "repo",
       "behavior": "README and DECISIONS record the HU-FE-02 decisions (separate routes, role-based write controls with the API as authority, UPC pre-check as a hint, dialog-based delete confirmation, UTC date display, Vitest for pure logic, landing on /products, form rules mirroring the API) and the browser-run evidence.",
       "verification": "grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F27"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: README has a 'Products screens (web)' section (routes, roles, form rules, delete dialog, UTC dates, errors, tests) and the `make check-web` row; DECISIONS has the HU-FE-02 entry. `grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor` -> doctor OK. Commits 5e26862, c7a34a6."
     }
   ]
 }

@@ -4,7 +4,7 @@
 
 # SPEC HU-FE-02 — Product management screens (frontend)
 
-Status: in-progress
+Status: done
 Story: HU-FE-02
 Layer: web
 Sibling: HU-BE-02
@@ -99,17 +99,17 @@ not reopened here.
   - **Answer:** The frontend should enforce the same validation rules as the backend to provide immediate feedback and keep both contracts consistent. - upcDescription: Required, trimmed, maximum 255 characters. - upcCode: Required, exactly 12 digits, stored and handled as a string to preserve leading zeros. - categoryCode: Required. - subCategoryCode: Required. - Error messages: Display validation errors directly below the corresponding fields, using wording consistent with the API. The backend remains the final validation authority, but the frontend should catch invalid input before submission whenever possible. This improves the user experience and avoids unnecessary API requests.
 
 ## Acceptance criteria
-- [ ] AC1: Given a session, When I open the products screen, Then a table shows every product with UpcDescription, UpcCode, Category, SubCategory, date added, and date modified.
-- [ ] AC2: Given an existing product, When I open its detail, Then I see all its fields.
-- [ ] AC3: Given an unknown id, Then the detail, edit, and delete flows show a clear not-found message.
-- [ ] AC4: Given the form without upcCode, upcDescription, categoryCode, or subCategoryCode, Then it is not submitted and each missing field is flagged by name; a 400 from the API is shown too.
-- [ ] AC5: Given an existing upcCode, Then I am told the code already exists (409 from the API, plus an optional quick pre-check on the loaded list).
-- [ ] AC6: Category and SubCategory are picked from lists of existing values; the SubCategory list belongs to the chosen Category.
-- [ ] AC7: After saving I see a confirmation and the updated list; audit fields are shown read-only.
-- [ ] AC8: Deleting asks for confirmation and the product disappears from the list.
-- [ ] AC9: Every request carries the token only in `Authorization: Bearer`; no request body contains a `token` or audit field (HU-BE-02 Q-1, Q-3).
-- [ ] AC10: An unexpected error shows "Unexpected error" with its `errorId`, never technical detail (HU-BE-02 Q-5); a 403 shows the forbidden message.
-- [ ] AC11: Admins see New, Edit, and Delete; managers see only the table and the detail; dates show as `YYYY-MM-DD HH:mm UTC`; `/` sends a signed-in user to `/products` (Q-2, Q-5, Q-7).
+- [x] AC1: Given a session, When I open the products screen, Then a table shows every product with UpcDescription, UpcCode, Category, SubCategory, date added, and date modified.
+- [x] AC2: Given an existing product, When I open its detail, Then I see all its fields.
+- [x] AC3: Given an unknown id, Then the detail, edit, and delete flows show a clear not-found message.
+- [x] AC4: Given the form without upcCode, upcDescription, categoryCode, or subCategoryCode, Then it is not submitted and each missing field is flagged by name; a 400 from the API is shown too.
+- [x] AC5: Given an existing upcCode, Then I am told the code already exists (409 from the API, plus an optional quick pre-check on the loaded list).
+- [x] AC6: Category and SubCategory are picked from lists of existing values; the SubCategory list belongs to the chosen Category.
+- [x] AC7: After saving I see a confirmation and the updated list; audit fields are shown read-only.
+- [x] AC8: Deleting asks for confirmation and the product disappears from the list.
+- [x] AC9: Every request carries the token only in `Authorization: Bearer`; no request body contains a `token` or audit field (HU-BE-02 Q-1, Q-3).
+- [x] AC10: An unexpected error shows "Unexpected error" with its `errorId`, never technical detail (HU-BE-02 Q-5); a 403 shows the forbidden message.
+- [x] AC11: Admins see New, Edit, and Delete; managers see only the table and the detail; dates show as `YYYY-MM-DD HH:mm UTC`; `/` sends a signed-in user to `/products` (Q-2, Q-5, Q-7).
 
 ## Technical plan
 - `web/src/lib/api/types.ts`: `Product`, `ProductInput`, `Category`, `SubCategory` mirroring the HU-BE-02 contract. `web/src/lib/api/products.ts` and `categories.ts`: thin functions over the existing `apiFetch` (`web/src/lib/api/client.ts`), which already sends the Bearer token, drops the session on 401, and raises `ApiError` with the 403 message. `apiFetch` must also handle `204 No Content` (it parses JSON today) and expose the `errorId` of a 500.
