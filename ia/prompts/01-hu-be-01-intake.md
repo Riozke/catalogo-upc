@@ -138,3 +138,7 @@ Continue with the next step
 ## Prompt 20
 
 Continue with F12
+
+## Prompt 21
+
+Continue with the F13
