@@ -85,3 +85,7 @@ The frontend should enforce the same validation rules as the backend to provide 
 ## Prompt 17
 
 > Start the f25
+
+## Prompt 18
+
+> Continue with f26
