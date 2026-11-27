@@ -89,3 +89,11 @@ The frontend should enforce the same validation rules as the backend to provide 
 ## Prompt 18
 
 > Continue with f26
+
+## Prompt 19
+
+> Continue with the rest of the card
+
+## Prompt 20
+
+> Which step are you working right now?
