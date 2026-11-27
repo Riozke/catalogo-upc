@@ -117,7 +117,7 @@
       "layer": "api",
       "behavior": "Username normalization: migration adds CHECK (username = lower(username)) on users, and the seed lowercases its usernames (AC6).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- schema",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F12"
       ],
