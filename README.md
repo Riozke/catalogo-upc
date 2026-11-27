@@ -120,9 +120,8 @@ curl -s -X POST http://localhost:3000/auth/login \
   -d '{"username":"admin@prueba.local","password":"Admin123!"}'
 # {"accessToken":"eyJhbGciOi..."}
 
-# 2. Call a protected route with the token (the products and categories
-#    routes arrive with HU-BE-02; GET / already requires it)
-curl -s http://localhost:3000/ -H "Authorization: Bearer <accessToken>"
+# 2. Call a protected route with the token (see "Products and categories API")
+curl -s http://localhost:3000/products -H "Authorization: Bearer <accessToken>"
 ```
 
 Errors: `400` for an empty `username` or `password`; `401` with
@@ -178,6 +177,93 @@ The risk is reduced, not removed:
 
 An httpOnly cookie would be stronger but needs a Next.js proxy and CSRF
 handling, and goes against the PDF (`DECISIONS.md`, HU-FE-03 Q-1).
+
+## Products and categories API
+
+Every route needs `Authorization: Bearer <accessToken>` (see Authentication).
+JSON is camelCase and dates are UTC ISO 8601 without milliseconds
+(`2026-01-15T14:30:00Z`). `admin` can do everything; `manager` can only read
+and gets `403` on every write.
+
+| Method | Path | Roles | Success | Errors |
+|---|---|---|---|---|
+| `GET` | `/categories` | admin, manager | 200 `[{ "code", "name" }]`, ordered by code | 401 |
+| `GET` | `/categories/:categoryCode/subcategories` | admin, manager | 200 `[{ "code", "name", "categoryCode" }]` | 401, 404 |
+| `GET` | `/products` | admin, manager | 200 every product, ordered by `id` | 401 |
+| `GET` | `/products/:id` | admin, manager | 200 one product | 400, 401, 404 |
+| `POST` | `/products` | admin | 201 the product | 400, 401, 403, 409 |
+| `PUT` | `/products/:id` | admin | 200 the product (all four fields required) | 400, 401, 403, 404, 409 |
+| `PATCH` | `/products/:id` | admin | 200 the product (any subset of the fields) | 400, 401, 403, 404, 409 |
+| `DELETE` | `/products/:id` | admin | 204, no body | 400, 401, 403, 404 |
+
+A product looks like this:
+
+```json
+{ "id": 2, "upcCode": "778100434956", "upcDescription": "Leche Entera 1L",
+  "categoryCode": "LAC", "subCategoryCode": "LAC-LEC",
+  "dateAdded": "2026-01-19T13:52:50Z", "updatedDate": "2026-01-31T14:36:50Z",
+  "addedBy": "mrivera", "modifiedBy": "kmartinez" }
+```
+
+The body of `POST` and `PUT` has four fields, all required: `upcCode` (exactly
+12 digits, as a string so leading zeros survive), `upcDescription` (not blank,
+at most 255 characters, trimmed before it is stored), `categoryCode`, and
+`subCategoryCode`. The SubCategory must exist and belong to the Category.
+
+```bash
+TOKEN=<accessToken>
+
+# Create (admin)
+curl -s -X POST http://localhost:3000/products \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"upcCode":"999999999991","upcDescription":"New product","categoryCode":"LAC","subCategoryCode":"LAC-LEC"}'
+
+# Rename only (admin)
+curl -s -X PATCH http://localhost:3000/products/218 \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"upcDescription":"Renamed product"}'
+
+# Delete (admin): 204 and no body
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE http://localhost:3000/products/218 \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Errors:
+
+| Status | When | Body |
+|---|---|---|
+| 400 | A required field is missing or malformed | `{ "message": ["upcCode should not be empty", …], "error": "Bad Request", "statusCode": 400 }` |
+| 400 | Unknown code, or the SubCategory is not in the Category | `{ "message": "subCategoryCode LAC-LEC does not belong to category BEB", … }` |
+| 400 | `:id` is not a positive integer, or a `PATCH` has no editable field | `{ "message": "id must be a positive integer", … }` |
+| 404 | The product (or the Category) does not exist | `{ "message": "Product 42 not found", "error": "Not Found", "statusCode": 404 }` |
+| 409 | The `upcCode` already exists on another product | `{ "message": "UPC code 778100434956 already exists", "error": "Conflict", "statusCode": 409 }` |
+| 500 | Anything unexpected | `{ "statusCode": 500, "message": "Unexpected error", "errorId": "<uuid>" }` |
+
+**Finding an unexpected error.** The `500` body never carries the technical
+message. Search the API log for the `errorId` it returned: the log line has
+the request, the error message, and, for a database error, its SQLSTATE code
+and detail, followed by the stack.
+
+**Deleting and the load.** `DELETE` removes the row for good. `make load`
+keeps its insert-or-skip behavior by UPC code, so a product that was deleted
+but is still in `data/productos.csv` is recreated by the next load. The CSV
+stays the official source.
+
+### Deviations from the assessment PDF (products)
+
+Each one was an open question in `specs/HU-BE-02.md` and was decided by the
+developer (`DECISIONS.md`):
+
+| PDF | Implemented | Why |
+|---|---|---|
+| The token goes in the request body (`token`) for create, edit, and delete | `Authorization: Bearer` for every method; a `token` field in the body is ignored | One guard and one transport, and no token in body logs |
+| `GET /products/:id/delete` from a table link | `DELETE /products/:id` (204), called from a button after a confirmation | A GET that deletes can be fired by link prefetching, crawlers, or a cross-site link |
+| The form sends `DateAdded`, `AddedBy`, `UpdatedDate`, `ModifiedBy` | The server sets them from its UTC clock and the token's username; the client's values are ignored | The audit trail cannot be forged or backdated |
+| The front end downloads the whole list to detect a duplicate UPC | The unique index decides: the API answers `409`; the form may still pre-check as a hint | A check-then-write races with concurrent requests |
+| An unexpected error returns its full technical message and detail | A generic `500` with an `errorId`; the detail is logged under that id | Messages, SQL, and stacks must not leak to API callers |
+| `PUT / PATCH` | Both: `PUT` needs all four fields, `PATCH` takes any subset and validates the merged Category/SubCategory pair | Covers both readings of the PDF with clear semantics |
+| `UpcDescription` is not among the required fields | `upcDescription` is required too | The column is `NOT NULL` and the load rejects an empty description |
+| (not stated) Pagination | `GET /products` returns everything, ordered by `id` | About 120 rows, and the story asks for all products |
 
 ## Test credentials
 
