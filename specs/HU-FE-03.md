@@ -43,15 +43,23 @@ Sección 7 del PDF (Autenticación), puntos adicionales
 ## Restated goal
 Users log in from a login screen, stay signed in across reloads, every API
 call carries their token, and logout or an expired session sends them back to
-the login screen — built on the contract of the sibling card HU-BE-03.
+the login screen — built on the contract of the sibling card HU-BE-03, which
+deviates from the PDF (HU-BE-03 Q-1, Q-2, Q-3, Q-5 and its "PDF deviations").
 
 ## Scope
 **In scope**
-- Login page, session storage (Q-1), API client that attaches the token.
-- Logout, and returning to login on any 401.
+- Login page that calls `POST /auth/login` only (HU-BE-03 Q-1), session storage (Q-1 below), API client that attaches `Authorization: Bearer`.
+- Logout, and returning to login on any 401 other than a failed login.
+- Showing the generic login error, and a "not allowed" message on 403.
+- Route protection: unauthenticated visitors are redirected to `/login`.
 
 **Out of scope**
 - Token issuing and validation (sibling HU-BE-03).
+- Refresh tokens and silent renewal (HU-BE-03 Q-3): an expired token means logging in again.
+
+**PDF deviations that land in the web app (from HU-BE-03)**
+- No `NEXT_PUBLIC_JWT_SECRET` and no `X-Jwt-Secret` header, on login or elsewhere (Q-2); `web/src/config.ts` exposes only the API base URL.
+- Protected writes (HU-BE-02) send the token in `Authorization: Bearer`, not in the body `token` field (HU-BE-02 Q-1).
 
 ## Open questions
 - **Q-1** — Where does the web app keep the token? The PDF says `localStorage` (readable by any XSS).
@@ -60,20 +68,26 @@ the login screen — built on the contract of the sibling card HU-BE-03.
 
 ## Acceptance criteria
 - [ ] AC1: Given the login screen, When I log in with a valid user, Then I reach the catalog and the session survives a reload (per Q-1).
-- [ ] AC2: Given invalid credentials, Then the screen shows the API's 401 message.
-- [ ] AC3: Every API request carries the token in the Authorization header.
+- [ ] AC2: Given invalid credentials, Then the form shows "Invalid username or password" (the API's generic 401 message) and keeps the typed username; an empty username or password shows the 400 message without a request loop.
+- [ ] AC3: Every protected API request carries `Authorization: Bearer <token>`; no request sends `X-Jwt-Secret` and the web bundle holds no JWT secret.
 - [ ] AC4: When I log out, Then the token is discarded and I am back on the login screen.
-- [ ] AC5: Any 401 from the API discards the session and returns to login.
+- [ ] AC5: Any 401 from a protected endpoint (for example an expired token) discards the session and returns to login; a 401 from the login call itself only shows the form error.
+- [ ] AC6: A 403 shows a "not allowed" message and keeps the session.
+- [ ] AC7: Visiting a protected page without a session redirects to `/login`; visiting `/login` with a session redirects to the catalog.
 
 ## Technical plan
-- `web/src/lib/session.ts`: token storage per Q-1 and role decoding for display.
-- `web/src/lib/api/client.ts`: fetch wrapper that attaches the token and handles 401.
-- `web/src/app/login/page.tsx`; a logout action in the header.
+- `web/src/lib/session.ts`: token storage per Q-1; decodes the payload (no signature check, display only) for username and role.
+- `web/src/lib/api/client.ts`: fetch wrapper that attaches `Authorization: Bearer`, maps 401 (outside login) to session clear + redirect, and surfaces 403.
+- `web/src/app/login/page.tsx`; a logout action in the header; a client-side guard for protected routes.
+- `web/src/config.ts` keeps the only `process.env` read (API base URL); `.env.example` gains no secret for the web app.
+- Unit tests for the session helpers and the client's 401/403 handling.
 
 ## API contract
 Consumes the contract in `specs/HU-BE-03.md`:
-- `POST /auth/login` with `{ "username", "password" }` → `{ "accessToken" }`; 400 / 401 messages shown on the form.
-- Protected requests send `Authorization: Bearer` with the token; 401 → back to login; 403 → "not allowed" message.
+- `POST /auth/login` with `{ "username", "password" }` → `{ "accessToken" }`; 400 (array of messages) and 401 (`Invalid username or password`) shown on the form. No query-string credentials.
+- Protected requests send `Authorization: Bearer` with the token only; `X-Jwt-Secret` is never sent.
+- 401 `Unauthorized` → clear session, go to login; 403 `Forbidden resource` → "not allowed" message.
+- Token claims used for display: `{ sub, username, role, iat, exp }`; the token expires after `JWT_EXPIRES_IN` (default `1h`).
 
 ## Task breakdown
 ```json tasks
@@ -82,7 +96,7 @@ Consumes the contract in `specs/HU-BE-03.md`:
     "id": "F32",
     "story": "HU-FE-03",
     "layer": "web",
-    "behavior": "Login page and API client: calls the login endpoint per the contract, stores the session per Q-4, attaches the token to every request, persists across reloads (AC4).",
+    "behavior": "Login page and API client: calls the login endpoint per the contract, stores the session per Q-1, attaches `Authorization: Bearer` to every request without X-Jwt-Secret, redirects unauthenticated visitors to login, persists across reloads (AC1, AC2, AC3, AC7).",
     "verification": "make check-web",
     "depends_on": [
       "F31"
@@ -92,7 +106,7 @@ Consumes the contract in `specs/HU-BE-03.md`:
     "id": "F33",
     "story": "HU-FE-03",
     "layer": "web",
-    "behavior": "Logout and session expiry: logout discards the token and returns to login; any 401 from the API does the same (AC6).",
+    "behavior": "Logout and session expiry: logout discards the token and returns to login; any 401 from a protected endpoint does the same, and a 403 shows a not-allowed message (AC4, AC5, AC6).",
     "verification": "make check-web",
     "depends_on": [
       "F31",
