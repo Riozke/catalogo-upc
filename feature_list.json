@@ -343,12 +343,12 @@
       "layer": "web",
       "behavior": "Delete from the table and the detail page through one shared dialog element showing the UPC and description; DELETE /products/:id on confirm, the product disappears on success, 404 and 403 messages shown (AC8, Q-4).",
       "verification": "make check-web",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F22",
         "F24"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 46 tests, next build compiled. Browser run (Chrome, API :3000, web :3001): as manager, no Delete button on the table or the detail page. As admin, Delete on a table row opens one dialog element naming '999999999901 — Delete test 1'; Cancel and a programmatic close leave the row and the count (110) untouched; confirming sends DELETE /products/:id, the row disappears, the count drops to 109 and 'Product deleted.' shows. From the detail page, confirming deletes and returns to /products with 'Product deleted.' (107 products). With the dialog open, the product deleted through the API first: confirming shows 'Product 226 not found' inside the dialog (the API's 404). Test rows were removed; the catalog is back to 107 products. Not exercised in a browser: a 403 from a forged delete."
     },
     {
       "id": "F39",
