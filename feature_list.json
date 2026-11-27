@@ -316,12 +316,12 @@
       "layer": "web",
       "behavior": "Product detail page built on GET /products/:id, with a clear not-found message on 404 (AC2, AC3).",
       "verification": "make check-web",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F21",
         "F24"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 43 tests, next build compiled /products/[id]. Browser run (Chrome, admin session, API :3000, web :3001): the first table row links to /products/66 and opens a page with Id, UpcCode, UpcDescription, Category, SubCategory, Date added, Added by, Date modified, Modified by (dates as `YYYY-MM-DD HH:mm UTC`, audit fields read-only); /products/3 renders its product; /products/999999 shows 'Product not found' / 'Product 999999 not found' (API 404 message); /products/abc shows 'Could not load the product' / 'id must be a positive integer' (API 400); the back link returns to /products. Not yet run as manager."
     },
     {
       "id": "F26",
