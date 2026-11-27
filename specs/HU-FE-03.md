@@ -4,7 +4,7 @@
 
 # SPEC HU-FE-03 — Login and logout screens (frontend)
 
-Status: in-progress
+Status: done
 Story: HU-FE-03
 Layer: web
 Sibling: HU-BE-03
@@ -73,15 +73,15 @@ deviates from the PDF (HU-BE-03 Q-1, Q-2, Q-3, Q-5 and its "PDF deviations").
     Document the XSS trade-off and mitigation in both README.md and DECISIONS.md.
 
 ## Acceptance criteria
-- [ ] AC1: Given the login screen, When I log in with a valid user, Then I reach the catalog and the session survives a reload (per Q-1).
-- [ ] AC2: Given invalid credentials, Then the form shows "Invalid username or password" (the API's generic 401 message) and keeps the typed username; an empty username or password shows the 400 message without a request loop.
-- [ ] AC3: Every protected API request carries `Authorization: Bearer` followed by the token; no request sends `X-Jwt-Secret` and the web bundle holds no JWT secret.
-- [ ] AC4: When I log out, Then the token is discarded and I am back on the login screen.
-- [ ] AC5: Any 401 from a protected endpoint (for example an expired token) discards the session and returns to login; a 401 from the login call itself only shows the form error.
-- [ ] AC6: A 403 shows a "not allowed" message and keeps the session.
-- [ ] AC7: Visiting a protected page without a session redirects to `/login`; visiting `/login` with a session redirects to the catalog.
-- [ ] AC8: The web source never renders raw HTML: `dangerouslySetInnerHTML` is absent from `web/src` and ESLint fails the build if it appears (Q-1).
-- [ ] AC9: The README and `DECISIONS.md` document the `localStorage` XSS trade-off and its mitigations (Q-1).
+- [x] AC1: Given the login screen, When I log in with a valid user, Then I reach the catalog and the session survives a reload (per Q-1).
+- [x] AC2: Given invalid credentials, Then the form shows "Invalid username or password" (the API's generic 401 message) and keeps the typed username; an empty username or password shows the 400 message without a request loop.
+- [x] AC3: Every protected API request carries `Authorization: Bearer` followed by the token; no request sends `X-Jwt-Secret` and the web bundle holds no JWT secret.
+- [x] AC4: When I log out, Then the token is discarded and I am back on the login screen.
+- [x] AC5: Any 401 from a protected endpoint (for example an expired token) discards the session and returns to login; a 401 from the login call itself only shows the form error.
+- [x] AC6: A 403 shows a "not allowed" message and keeps the session.
+- [x] AC7: Visiting a protected page without a session redirects to `/login`; visiting `/login` with a session redirects to the catalog.
+- [x] AC8: The web source never renders raw HTML: `dangerouslySetInnerHTML` is absent from `web/src` and ESLint fails the build if it appears (Q-1).
+- [x] AC9: The README and `DECISIONS.md` document the `localStorage` XSS trade-off and its mitigations (Q-1).
 
 ## Technical plan
 - `web/src/lib/session.ts`: token storage per Q-1; decodes the payload (no signature check, display only) for username and role.
