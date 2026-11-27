@@ -60,13 +60,13 @@ HU-FE-02 did not do (a forged 403 was never exercised).
 ## Open questions
 - **Q-1** — The draft AC3 said a manager on a write URL "redirects to the list", but HU-FE-02 Q-2 shipped `AdminOnly`, which keeps the URL and shows "You are not allowed to do this." with a "Back to products" link. Which behavior is the contract?
   - **Proposed:** keep the HU-FE-02 behavior and reword AC3 to match: no redirect, the forbidden sentence and the link, and the form is never rendered or loaded. A silent redirect hides why the page is not available, and the sentence is the same one the API's 403 produces. The PDF's AC3 only asks that the options are not visible, which AC2 covers.
-  - **Answer:** _pending_
+  - **Answer:** Keep the sentence. No redirect. Keep the URL and display "You are not allowed to do this." with a "Back to products" link. Do not render the form or fetch the product. Update AC3 to match the existing HU-FE-02 behavior and keep the experience consistent with the API's 403 response.
 - **Q-2** — The admin check is repeated inline in `products/page.tsx` (twice), `products/[id]/page.tsx` (twice), and `admin-only.tsx`. Centralize it?
   - **Proposed:** yes, as `canWrite(user)` in `web/src/lib/permissions.ts`: true only for a user whose role is `admin`; false for `manager`, for no user, and for any role the token decoder did not accept. The pure function gets unit tests, and a grep in the verification fails if an inline comparison comes back. A future role then changes one function, not five places.
-  - **Answer:** _pending_
+  - **Answer:** Yes, centralize. Centralize the permission logic in `canWrite(user)` inside `web/src/lib/permissions.ts`. This keeps the admin-only rule consistent across the application, makes it easier to test, and avoids duplicating role comparisons. Add unit tests covering admin, manager, no user, and unexpected roles.
 - **Q-3** — The web app only has Vitest for pure logic (HU-FE-02 decision), so no test renders the manager's screens. How is AC1 and AC2 proved?
   - **Proposed:** no new test dependency. The pure rule is unit tested (F41, F42) and the rendering is proved by a browser run as the seeded manager (`manager@prueba.local`), recorded in the close-out: list columns, detail fields, no New / Edit / Delete, both write URLs, and a forged `POST /products` from the page's console answering the API's 403. Adding `@testing-library/react` and jsdom would cost a dependency and a test environment for two conditionals; revisit if the UI grows more role logic.
-  - **Answer:** _pending_
+  - **Answer:** Unit tests plus a browser run. Avoid adding new dependencies just to test a few conditional UI elements. Use unit tests to verify `canWrite(user)` and perform a manual browser verification using `manager@prueba.local`. Document the results, including list columns, detail fields, absence of New / Edit / Delete controls, both write URLs, and a forged POST returning 403.
 
 ## Acceptance criteria
 - [ ] AC1: Given a `manager` session, the list shows UpcDescription, UpcCode, Category, SubCategory, date added, and date modified, and the detail shows every field of the product.
