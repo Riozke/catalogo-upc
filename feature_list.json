@@ -343,7 +343,7 @@
       "layer": "web",
       "behavior": "Delete from the table and the detail page through one shared dialog element showing the UPC and description; DELETE /products/:id on confirm, the product disappears on success, 404 and 403 messages shown (AC8, Q-4).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F22",
         "F24"
