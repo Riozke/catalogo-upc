@@ -111,7 +111,8 @@ Every API route needs a token except `POST /auth/login`. Tokens are HS256
 JWTs signed with `JWT_SECRET` (API only) that carry the user's role and expire
 after `JWT_EXPIRES_IN` (default 1 hour). Roles are enforced in the API:
 `admin` can do everything, `manager` can only read (403 on create, edit, and
-delete).
+delete). The role is read from the token, not from the database, so a role
+change takes effect when the current token expires (up to 1 hour).
 
 ```bash
 # 1. Log in (JSON body, POST only)
@@ -183,7 +184,12 @@ handling, and goes against the PDF (`DECISIONS.md`, HU-FE-03 Q-1).
 Every route needs `Authorization: Bearer <accessToken>` (see Authentication).
 JSON is camelCase and dates are UTC ISO 8601 without milliseconds
 (`2026-01-15T14:30:00Z`). `admin` can do everything; `manager` can only read
-and gets `403` on every write.
+and gets `403` on every write, with the body
+`{ "statusCode": 403, "message": "Forbidden resource", "error": "Forbidden" }`.
+The check runs before validation and lookup, so a manager gets `403` even for
+an invalid body or an unknown id. A manager reads exactly what an admin reads.
+`api/test/roles.e2e-spec.ts` and `api/src/products/products.roles.spec.ts`
+prove it.
 
 | Method | Path | Roles | Success | Errors |
 |---|---|---|---|---|

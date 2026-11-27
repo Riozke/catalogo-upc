@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-BE-04 — Read-only access for managers, backend (F40, F43, F44)
+- Spec: `specs/HU-BE-04.md` (done). Features: F40, F43, F44 → passing.
+- Verification: F40 `make check-api && make db-up && npm run test:e2e -w api -- roles` (27 cases on a throwaway database); F43 `make check-api && npm run test -w api -- products.roles` (8 tests); F44 greps over `docs/business-rules.md` and the README plus `make doctor`. `make check` OK. Eight mutation checks failed the matching tests (PATCH or DELETE without `@Roles`, the role checked after the validation pipe, reads locked to admin, POST without `@Roles`, a new unprotected `POST /products/bulk`, a class-level role, a role on `list`).
+- Commits: 47e1cd4 (F40); c3d8330 (F43); 74fbb57 (F44), on `feature/HU-BE-04-manager-readonly`.
+- Notes: no endpoint, guard, or file under `api/src` changed; HU-BE-02 already enforced the roles, so the card only proves them. The five open questions were answered as proposed: matrix plus metadata test, stateless role (a role change waits up to 1 hour), Nest's three-field 403, 403 before validation and lookup, and a 404 for the PDF delete link. HU-FE-04 must settle its AC3 (redirect) against the HU-FE-02 choice (a manager on a write URL sees the forbidden sentence).
+
 ## 2026-11-27 — HU-FE-02 — Product management screens (F24, F25, F26, F27, F29, F39)
 - Spec: `specs/HU-FE-02.md` (done). Features: F29, F24, F25, F26, F27, F39 → passing.
 - Verification: F29, F24, F25, F26, F27 `make check-web` (lint, typecheck, 46 Vitest tests, build) plus a browser run in Chrome against the live API (admin and manager): table with 107 rows, UTC dates, search and sort, detail with 404 and 400 messages, create and edit with field errors, the Category-to-SubCategory list, the UPC hint, a real 409, the delete dialog (cancel, confirm, 404), and no write controls for the manager; F39 greps over README and DECISIONS plus `make doctor`. Test rows were deleted afterwards (107 products).

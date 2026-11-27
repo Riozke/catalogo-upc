@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — Manager read-only access: proof, not new code (HU-BE-04)
+
+- **Decision:** no endpoint or guard was added; HU-BE-02 already restricts the four product writes to `admin`. HU-BE-04 adds a role matrix e2e (admin, manager, no token over every product and category route, with equal read bodies for both roles) and a unit test that fails when a write handler of `ProductsController` has no `@Roles('admin')`. The role stays stateless: it comes from the token claim, so a role change applies when the token expires (1 hour). The 403 body is Nest's own three fields (`statusCode`, `message`, `error: "Forbidden"`). Guards run before validation and lookup, so a manager gets 403 for an invalid body or an unknown id. The PDF's `GET /products/:id/delete` stays a 404 for every role.
+- **Why:** the per-route manager checks already existed, so the value left was parity between roles, guard order, and a net for future routes, because a route without `@Roles` is open to any logged-in user. Reading the role from the database on every request would cost a query per call and is a separate card if instant revocation is ever needed. Answering 403 first keeps validation rules and the existence of ids from a role that may not write. A custom filter to hide the `error` field would change the API for no benefit.
+
 ## 2026-11-27 — Product screens: routes, roles, checks, and tests (HU-FE-02)
 
 - **Decision:** separate routes (`/products`, `/products/[id]`, `/products/new`, `/products/[id]/edit`); `/` redirects to `/products` and the placeholder home page is gone. The role in the session decides whether New, Edit, and Delete render (admin only); the API stays the real gate (403) and its message is shown. The form mirrors the API's field rules and wording and pre-checks the UPC against the loaded list as a hint only (the edited product is excluded; the `409` is shown on the `upcCode` field). Delete confirmation is one HTML `dialog` component used by the table and the detail page. Dates are shown as `YYYY-MM-DD HH:mm UTC` by reading the ISO string, not through `Date`. Vitest was added to `web/` for pure logic and runs inside `make check-web`; the screens are verified by a recorded browser run.
