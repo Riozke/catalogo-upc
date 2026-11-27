@@ -109,3 +109,8 @@ Start with f36
 ## Prompt 16
 
 Yes, continue with F34, them open a new PR in the remote repository pointing to main branch
+
+## Prompt 17
+
+Yes, create a card for this issue: Open items
+- api/test/app.e2e-spec.ts still fails on main. It needs a TD card, so say if you want me to create one.
