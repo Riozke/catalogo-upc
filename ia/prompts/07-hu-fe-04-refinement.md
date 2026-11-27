@@ -33,3 +33,7 @@ Unit tests + browser run (Recommended)Avoid adding new dependencies just to test
 ## Prompt 6
 
 > I accepted the spec file, start with the intake
+
+## Prompt 7
+
+> Yes, start with F41
