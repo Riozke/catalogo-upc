@@ -302,7 +302,7 @@
       "layer": "web",
       "behavior": "Products table built on GET /products: all products with description, UPC, category, subcategory, date added and date modified in UTC, client-side search and sort, root route redirecting to /products and a Products link in the session header, write controls only for admin (AC1, Q-2, Q-5, Q-7).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F21",
         "F29",
