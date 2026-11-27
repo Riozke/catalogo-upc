@@ -14,4 +14,15 @@ export const config = {
   databaseUrl:
     process.env.DATABASE_URL ??
     'postgresql://prueba:prueba123@localhost:5432/productos_upc',
+  // Source file of the initial load (api/src and api/dist are two levels below the root).
+  productsCsvPath: join(
+    import.meta.dirname,
+    '..',
+    '..',
+    'data',
+    'productos.csv',
+  ),
+  // Initial passwords of the seed users; empty counts as not set.
+  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD || undefined,
+  seedManagerPassword: process.env.SEED_MANAGER_PASSWORD || undefined,
 };
