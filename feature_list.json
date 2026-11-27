@@ -178,11 +178,11 @@
       "layer": "web",
       "behavior": "Login page and API client: calls the login endpoint per the contract, stores the session per Q-1, attaches `Authorization: Bearer` to every request without X-Jwt-Secret, redirects unauthenticated visitors to login, persists across reloads (AC1, AC2, AC3, AC7).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F31"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, next build compiled /, /login. Against the running API: CORS preflight from http://localhost:3001 allows content-type and authorization; POST /auth/login answers 401 `Invalid username or password` for bad credentials and a 201-character token for the seed admin; the web `decodeToken` reads username, role and exp from that token; GET / answers 401 without a token and 200 with Authorization: Bearer. Not exercised in a browser (the Chrome extension was not connected)."
     },
     {
       "id": "F33",
