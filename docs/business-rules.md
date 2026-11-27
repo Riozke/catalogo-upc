@@ -41,5 +41,6 @@
 - Since: pending
 
 ### BR-DATE-001 — Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:mm:ssZ`) in and out of the API
-- Enforced by: pending (HU-01 / HU-02)
+- Enforced by: CSV row validator `api/src/load/row-validator.ts` (HU-BE-01); schema CHECK and API pending (HU-BE-01 F10 / HU-02)
 - Since: pending
+- Notes: a record whose `UpdatedDate` is earlier than its `DateAdded` is rejected (CSV Id 117); there is no warning behavior. Dates that are not real calendar days (Id 115) or not in this format (Id 116) are rejected too.
