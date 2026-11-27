@@ -65,3 +65,19 @@ The frontend should enforce the same validation rules as the backend to provide 
 ## Prompt 12
 
 > Continue
+
+## Prompt 13
+
+> Continue with f24
+
+## Prompt 14
+
+> Where is the project running to open my browser
+
+## Prompt 15
+
+> I open the project in my browser, test the application
+
+## Prompt 16
+
+> Try now
