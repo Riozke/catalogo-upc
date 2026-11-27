@@ -4,7 +4,7 @@
 
 # SPEC HU-BE-01 — Catalog structure and initial CSV load (backend)
 
-Status: in-progress
+Status: done
 Story: HU-BE-01
 Layer: api
 Sibling: none

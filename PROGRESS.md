@@ -1,15 +1,13 @@
 # Project Progress
 
 ## Current status
-- Phase: HU-BE-01 (catalog structure and initial CSV load) on branch `feature/HU-BE-01-initial-load`. Spec in progress.
-- Passing: F14 (TypeORM setup), F11 (CSV parsing and row validation), F10 (schema migration), F12 (idempotent load command). `make load` loads 107 products, 5 categories, 17 subcategories, and the 2 seed users, and reports 12 rejected rows.
+- HU-BE-01 (catalog structure and initial CSV load) is complete: F10–F14 passing, spec `done`, JOURNAL entry written. The work is on `feature/HU-BE-01-initial-load`, not merged to `main` yet.
 - Active feature: none.
 - Local database runs on port 5433 through the git-ignored `.env`, which also holds the seed passwords (copied from `.env.example`).
 
 ## Blocked
-- Nothing.
+- Nothing. The repo has no git remote yet; the public repository still has to be created and pushed.
 
 ## Next steps
-1. F13: README (migration and load commands, environment table rows for `SEED_ADMIN_PASSWORD` and `SEED_MANAGER_PASSWORD`).
-2. Close the spec (`Status: done`), append the HU-BE-01 `JOURNAL.md` entry, run `docs/session-exit-checklist.md`, and merge the branch to `main` with `--no-ff`.
-3. Then HU-BE-03 → HU-FE-03 → HU-BE-02 (`docs/task-intake.md`).
+1. Merge `feature/HU-BE-01-initial-load` into `main` with `--no-ff` (`docs/git-workflow.md`) and push once the remote exists.
+2. HU-BE-03 (auth with JWT and roles): answer and accept `specs/HU-BE-03.md`, then `make spec-intake`. After it, HU-FE-03 → HU-BE-02 → HU-FE-02 → HU-BE-04 → HU-FE-04 (`docs/task-intake.md`).
