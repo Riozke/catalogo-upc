@@ -16,12 +16,12 @@ describe('parseCsv', () => {
 
   it('keeps commas inside quoted fields (Id 109)', () => {
     const [record] = parseCsv(
-      '109,"Galletas de Avena, Pasas y Miel 300g",310341316471\n',
+      '109,"Oat Cookies, Raisins and Honey 300g",310341316471\n',
     );
 
     expect(record.fields).toEqual([
       '109',
-      'Galletas de Avena, Pasas y Miel 300g',
+      'Oat Cookies, Raisins and Honey 300g',
       '310341316471',
     ]);
   });
