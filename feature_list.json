@@ -171,6 +171,57 @@
         "F36"
       ],
       "evidence": "2026-11-27: verification passed — README has the Authentication section (login curl, protected call, errors, reset command, the six PDF deviations), the Test credentials table and the user:reset-password command; .env.example documents JWT_SECRET, JWT_EXPIRES_IN and WEB_ORIGINS; the README env table lists them. Business rules BR-AUTH-001 to 006 and seven DECISIONS entries written. make check OK. Commits 81fd6ae, b91ad2a, 1ae76ae."
+    },
+    {
+      "id": "F32",
+      "story": "HU-FE-03",
+      "layer": "web",
+      "behavior": "Login page and API client: calls the login endpoint per the contract, stores the session per Q-1, attaches `Authorization: Bearer` to every request without X-Jwt-Secret, redirects unauthenticated visitors to login, persists across reloads (AC1, AC2, AC3, AC7).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F31"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F33",
+      "story": "HU-FE-03",
+      "layer": "web",
+      "behavior": "Logout and session expiry: logout discards the token and returns to login; any 401 from a protected endpoint does the same, and a 403 shows a not-allowed message (AC4, AC5, AC6).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F31",
+        "F32"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F37",
+      "story": "HU-FE-03",
+      "layer": "web",
+      "behavior": "No raw HTML rendering: ESLint `react/no-danger` is an error and `dangerouslySetInnerHTML` appears nowhere in `web/src` (AC8, Q-1).",
+      "verification": "make check-web && ! grep -rn dangerouslySetInnerHTML web/src",
+      "state": "not_started",
+      "depends_on": [
+        "F31",
+        "F32"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F38",
+      "story": "HU-FE-03",
+      "layer": "repo",
+      "behavior": "README and DECISIONS document the localStorage XSS trade-off, the 1h expiry, and the no-raw-HTML rule (AC9, Q-1).",
+      "verification": "grep -qi localStorage README.md && grep -qi 'localStorage' DECISIONS.md && grep -q dangerouslySetInnerHTML README.md && grep -q dangerouslySetInnerHTML DECISIONS.md",
+      "state": "not_started",
+      "depends_on": [
+        "F32",
+        "F37"
+      ],
+      "evidence": null
     }
   ]
 }

@@ -4,7 +4,7 @@
 
 # SPEC HU-FE-03 — Login and logout screens (frontend)
 
-Status: draft
+Status: in-progress
 Story: HU-FE-03
 Layer: web
 Sibling: HU-BE-03
