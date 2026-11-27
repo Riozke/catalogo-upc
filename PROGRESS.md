@@ -1,13 +1,16 @@
 # Project Progress
 
 ## Current status
-- HU-BE-01 (catalog structure and initial CSV load) is complete: F10–F14 passing, spec `done`, JOURNAL entry written. The work is on `feature/HU-BE-01-initial-load`, not merged to `main` yet.
-- Active feature: none.
+- HU-BE-01 is complete and merged into `main`.
+- HU-BE-03 (auth) is in progress on `feature/HU-BE-03-auth`: spec accepted and taken in, F35 (lowercase username constraint) passing. Remaining: F30 login, F31 guards and CORS, F36 reset-password command, F34 docs.
+- Active feature: none (F30 is next).
 - Local database runs on port 5433 through the git-ignored `.env`, which also holds the seed passwords (copied from `.env.example`).
 
 ## Blocked
 - Nothing. The repo has no git remote yet; the public repository still has to be created and pushed.
 
 ## Next steps
-1. Merge `feature/HU-BE-01-initial-load` into `main` with `--no-ff` (`docs/git-workflow.md`) and push once the remote exists.
-2. HU-BE-03 (auth with JWT and roles): answer and accept `specs/HU-BE-03.md`, then `make spec-intake`. After it, HU-FE-03 → HU-BE-02 → HU-FE-02 → HU-BE-04 → HU-FE-04 (`docs/task-intake.md`).
+1. Activate F30 (`POST /auth/login`), then F31, F36, F34; close the card with a JOURNAL entry and merge with `--no-ff`.
+2. Then HU-FE-03 (apply the consequences listed in `specs/HU-BE-03.md` → "PDF deviations") → HU-BE-02 → HU-FE-02 → HU-BE-04 → HU-FE-04.
+3. Known issue: `api/test/app.e2e-spec.ts` fails on `main` too (Vitest cannot load the migration `.ts` glob through `AppModule`); needs a TD card.
+4. The repo has no git remote yet; the public repository still has to be created and pushed.
