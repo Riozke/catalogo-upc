@@ -50,9 +50,9 @@
       "story": "HU-01",
       "behavior": "TypeORM is wired to PostgreSQL: the API reads DATABASE_URL through config.ts, registers TypeOrmModule (no synchronize), and exposes a data source plus npm scripts to generate, run, and revert migrations.",
       "verification": "npm test -w api -- src/db && npm run typecheck -w api && npm run build -w api",
-      "state": "active",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — vitest src/db 3/3, tsc clean, nest build OK. Manual check against a PostgreSQL wire-protocol server on :5432: migration:show and migrate created the migrations table; a throwaway migration ran (CREATE TABLE) and reverted (DROP TABLE), then was deleted. Commit f1c8abb."
     }
   ]
 }
