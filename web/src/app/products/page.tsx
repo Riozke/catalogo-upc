@@ -9,6 +9,7 @@ import { listProducts } from "../../lib/api/products";
 import type { Product } from "../../lib/api/types";
 import { clearFlash, peekFlash } from "../../lib/flash";
 import { formatUtc } from "../../lib/format-date";
+import { canWrite } from "../../lib/permissions";
 import { useSession } from "../../lib/use-session";
 import { filterProducts, nextSort, sortProducts } from "../../lib/product-table";
 import type { Sort, SortKey } from "../../lib/product-table";
@@ -29,7 +30,7 @@ function ProductsTable() {
   const [notice, setNotice] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const { user } = useSession();
-  const isAdmin = user?.role === "admin";
+  const showWrite = canWrite(user);
   const [sort, setSort] = useState<Sort>({ key: "upcDescription", direction: "asc" });
 
   useEffect(() => {
@@ -60,7 +61,7 @@ function ProductsTable() {
     <main className="flex flex-1 flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Products</h1>
-        {isAdmin && (
+        {showWrite && (
           <Link href="/products/new" className="rounded bg-foreground px-3 py-2 text-sm text-background">
             New product
           </Link>
@@ -115,7 +116,7 @@ function ProductsTable() {
                       </button>
                     </th>
                   ))}
-                  {isAdmin && <th scope="col" className="px-3 py-2 font-medium" />}
+                  {showWrite && <th scope="col" className="px-3 py-2 font-medium" />}
                 </tr>
               </thead>
               <tbody>
@@ -131,7 +132,7 @@ function ProductsTable() {
                     <td className="px-3 py-2">{product.subCategoryCode}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.dateAdded)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.updatedDate)}</td>
-                    {isAdmin && (
+                    {showWrite && (
                       <td className="px-3 py-2">
                         <div className="flex gap-3">
                           <Link href={`/products/${product.id}/edit`} className="underline-offset-4 hover:underline">
@@ -151,7 +152,7 @@ function ProductsTable() {
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={COLUMNS.length + (isAdmin ? 1 : 0)} className="px-3 py-6 text-center opacity-70">
+                    <td colSpan={COLUMNS.length + (showWrite ? 1 : 0)} className="px-3 py-6 text-center opacity-70">
                       No products match your search.
                     </td>
                   </tr>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FORBIDDEN_MESSAGE } from "../lib/api/errors";
+import { canWrite } from "../lib/permissions";
 import { useSession } from "../lib/use-session";
 
 /**
@@ -10,7 +11,7 @@ import { useSession } from "../lib/use-session";
  */
 export function AdminOnly({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
-  if (user?.role === "admin") return <>{children}</>;
+  if (canWrite(user)) return <>{children}</>;
   return (
     <main className="flex flex-1 flex-col gap-3 p-6">
       <p role="alert" className="text-sm text-red-600">
