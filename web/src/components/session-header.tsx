@@ -1,0 +1,28 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { clearToken } from "../lib/session";
+import { useSession } from "../lib/use-session";
+
+/** Shows who is signed in and the logout action; renders nothing on /login. */
+export function SessionHeader() {
+  const { user } = useSession();
+  const router = useRouter();
+  if (!user) return null;
+
+  function logout() {
+    clearToken();
+    router.replace("/login");
+  }
+
+  return (
+    <header className="flex items-center justify-end gap-3 border-b border-current/20 px-6 py-3 text-sm">
+      <span>
+        {user.username} <span className="opacity-60">({user.role})</span>
+      </span>
+      <button type="button" onClick={logout} className="rounded border border-current/30 px-3 py-1">
+        Log out
+      </button>
+    </header>
+  );
+}

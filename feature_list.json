@@ -190,12 +190,12 @@
       "layer": "web",
       "behavior": "Logout and session expiry: logout discards the token and returns to login; any 401 from a protected endpoint does the same, and a 403 shows a not-allowed message (AC4, AC5, AC6).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F31",
         "F32"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, next build compiled. Logout clears the token and replaces the route with /login; a 401 from apiFetch clears the session (F32) so the gate redirects; a 403 raises ApiError with \"You are not allowed to do this.\" and keeps the session. Not exercised in a browser (Chrome extension not connected) and no 403 endpoint exists yet (HU-BE-02)."
     },
     {
       "id": "F37",

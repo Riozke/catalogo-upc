@@ -11,6 +11,8 @@ export class ApiError extends Error {
   }
 }
 
+export const FORBIDDEN_MESSAGE = "You are not allowed to do this.";
+
 // Nest answers { message: string | string[] }; validation errors are arrays.
 function messageOf(body: unknown, fallback: string): string {
   const message = (body as { message?: unknown } | null)?.message;
@@ -28,6 +30,7 @@ async function send(path: string, init: RequestInit, headers: Headers): Promise<
 
 async function parse<T>(response: Response): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
+  if (response.status === 403) throw new ApiError(403, FORBIDDEN_MESSAGE);
   if (!response.ok) throw new ApiError(response.status, messageOf(body, response.statusText));
   return body as T;
 }
