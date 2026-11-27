@@ -222,6 +222,66 @@
         "F37"
       ],
       "evidence": "2026-11-27: the verification greps pass (localStorage and dangerouslySetInnerHTML in README.md and DECISIONS.md); `make doctor` OK."
+    },
+    {
+      "id": "F20",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Read-only category and subcategory endpoints per the contract, with 401 without a token and 404 for an unknown Category (AC7, AC8).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
+      "state": "not_started",
+      "depends_on": [
+        "F31"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F21",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Products read endpoints per the contract: list ordered by id and detail, 400 for a malformed id, 404 for an unknown id, UTC ISO 8601 dates without milliseconds, 401 without a token, 200 for a manager (AC1, AC2, AC6, AC8).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
+      "state": "not_started",
+      "depends_on": [
+        "F20"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F22",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Products write endpoints per the contract: create, update (PUT and PATCH), delete with 400 (required fields, UPC format, unknown or mismatched Category and SubCategory), 404, 409 on a duplicate UPC even under parallel creates, server-side audit fields, admin-only with 401 and 403 checks that leave the data unchanged (AC2-AC6, AC8).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- products-write",
+      "state": "not_started",
+      "depends_on": [
+        "F21"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F23",
+      "story": "HU-BE-02",
+      "layer": "api",
+      "behavior": "Global exception filter: an unexpected error answers the 500 shape of the contract with an errorId and logs the detail server-side under the same id; HTTP exceptions keep their own shape (AC9).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- errors",
+      "state": "not_started",
+      "depends_on": [
+        "F22"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F28",
+      "story": "HU-BE-02",
+      "layer": "repo",
+      "behavior": "README, business rules, and DECISIONS document the products and categories endpoints, the PDF deviations (token transport, delete method, audit fields, duplicate check, error detail), that a deleted product is recreated by the next make load if it is still in the CSV (README and BR-LOAD-001, Q-9), and that BR-CAT-001, BR-CAT-002, BR-CAT-003, BR-AUTH-002, and BR-DATE-001 are now enforced by the API.",
+      "verification": "grep -q 'DELETE /products' README.md && grep -q 'subcategories' README.md && ! grep -q 'API pending (HU-02)' docs/business-rules.md && grep -q 'recreate' docs/business-rules.md && grep -q 'recreate' README.md && make doctor",
+      "state": "not_started",
+      "depends_on": [
+        "F23"
+      ],
+      "evidence": null
     }
   ]
 }
