@@ -282,6 +282,85 @@
         "F23"
       ],
       "evidence": "2026-11-27: verification passed — the grep chain (DELETE /products and subcategories in the README, no \"API pending (HU-02)\" left in docs/business-rules.md, \"recreate\" in both the README and business rules) and make doctor. The README has the Products and categories API section (endpoint table, product shape, curl create / patch / delete, error table, how to find an errorId, the delete-versus-load note) and a second deviations table with the eight PDF differences; every example was checked against the built API running on the local database (list of 107, create 201, duplicate 409, missing field 400, pair mismatch 400, PATCH, manager 403, no token 401, 404, GET delete route 404, DELETE 204; the catalog was back to 107 afterwards). Business rules: BR-CAT-001, 002, 003, BR-AUTH-002, BR-DATE-001 now enforced by the API, BR-LOAD-001 notes the recreation, BR-AUDIT-001 and BR-ERR-001 added. DECISIONS.md has ten entries (Q-1 to Q-9 plus the small rules added in F22). make check OK. Commits b273543, 16c51ee, 890a624."
+    },
+    {
+      "id": "F29",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Vitest in web/ wired into make check-web, with tested pure logic: product form validation (required fields, trimming, 255-character description, 12-digit UPC), UPC duplicate pre-check that excludes the edited product, API error to message mapping (400, 403, 404, 409, 500 with errorId), and UTC date formatting independent of the browser time zone (AC4, AC5, AC10, Q-3, Q-5, Q-6, Q-8).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F21",
+        "F32"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F24",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Products table built on GET /products: all products with description, UPC, category, subcategory, date added and date modified in UTC, client-side search and sort, root route redirecting to /products and a Products link in the session header, write controls only for admin (AC1, Q-2, Q-5, Q-7).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F21",
+        "F29",
+        "F32"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F25",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Product detail page built on GET /products/:id, with a clear not-found message on 404 (AC2, AC3).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F21",
+        "F24"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F26",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Create and edit pages: required-field validation mirroring the API, Category and SubCategory lists from the category endpoints, UPC pre-check, 400/403/404/409 messages on the form, read-only audit fields never sent, confirmation and refreshed list on save (AC4-AC7, AC9, AC10).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F20",
+        "F22",
+        "F25"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F27",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Delete from the table and the detail page through one shared dialog element showing the UPC and description; DELETE /products/:id on confirm, the product disappears on success, 404 and 403 messages shown (AC8, Q-4).",
+      "verification": "make check-web",
+      "state": "not_started",
+      "depends_on": [
+        "F22",
+        "F24"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F39",
+      "story": "HU-FE-02",
+      "layer": "repo",
+      "behavior": "README and DECISIONS record the HU-FE-02 decisions (separate routes, role-based write controls with the API as authority, UPC pre-check as a hint, dialog-based delete confirmation, UTC date display, Vitest for pure logic, landing on /products, form rules mirroring the API) and the browser-run evidence.",
+      "verification": "grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor",
+      "state": "not_started",
+      "depends_on": [
+        "F27"
+      ],
+      "evidence": null
     }
   ]
 }
