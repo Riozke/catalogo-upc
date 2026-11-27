@@ -44,6 +44,15 @@
       "state": "passing",
       "depends_on": [],
       "evidence": "2026-11-27: `npm run build` → nest build OK, next build OK (routes / and /_not-found), ~3s."
+    },
+    {
+      "id": "F14",
+      "story": "HU-01",
+      "behavior": "TypeORM is wired to PostgreSQL: the API reads DATABASE_URL through config.ts, registers TypeOrmModule (no synchronize), and exposes a data source plus npm scripts to generate, run, and revert migrations.",
+      "verification": "npm test -w api -- src/db && npm run typecheck -w api && npm run build -w api",
+      "state": "active",
+      "depends_on": [],
+      "evidence": null
     }
   ]
 }
