@@ -380,7 +380,7 @@
       "layer": "api",
       "behavior": "A unit test fails when a write handler of ProductsController has no admin-only role, and when a read handler gets one (AC6).",
       "verification": "make check-api && npm run test -w api -- products.roles",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F22"
       ],
