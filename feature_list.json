@@ -361,6 +361,43 @@
         "F27"
       ],
       "evidence": "2026-11-27: README has a 'Products screens (web)' section (routes, roles, form rules, delete dialog, UTC dates, errors, tests) and the `make check-web` row; DECISIONS has the HU-FE-02 entry. `grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor` -> doctor OK. Commits 5e26862, c7a34a6."
+    },
+    {
+      "id": "F40",
+      "story": "HU-BE-04",
+      "layer": "api",
+      "behavior": "A role matrix e2e proves that manager and admin read identical bodies, that every manager write answers 403 before validation and lookup and changes no data, that no token answers 401, and that the PDF delete link answers 404 (AC1-AC5).",
+      "verification": "make check-api && make db-up && npm run test:e2e -w api -- roles",
+      "state": "not_started",
+      "depends_on": [
+        "F22"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F43",
+      "story": "HU-BE-04",
+      "layer": "api",
+      "behavior": "A unit test fails when a write handler of ProductsController has no admin-only role, and when a read handler gets one (AC6).",
+      "verification": "make check-api && npm run test -w api -- products.roles",
+      "state": "not_started",
+      "depends_on": [
+        "F22"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F44",
+      "story": "HU-BE-04",
+      "layer": "repo",
+      "behavior": "BR-AUTH-002 and the README document the manager rule, the stateless role limit, and the tests that prove it (AC7).",
+      "verification": "grep -q 'roles.e2e-spec' docs/business-rules.md && grep -qi 'manager' README.md && grep -qi 'token expires' docs/business-rules.md && make doctor",
+      "state": "not_started",
+      "depends_on": [
+        "F40",
+        "F43"
+      ],
+      "evidence": null
     }
   ]
 }
