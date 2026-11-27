@@ -82,9 +82,9 @@
       "layer": "api",
       "behavior": "CSV parsing and row validation: RFC 4180 parsing, safe normalizations only, per-row valid/rejected classification with a reserved warnings channel, rejection of rows whose UpdatedDate is earlier than DateAdded, and duplicate handling (identical rows collapse, first UPC wins), covered by offline unit tests (AC3).",
       "verification": "npm test -w api -- src/load",
-      "state": "active",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — npm test -w api -- src/load: 2 files, 48 tests (csv-parser 12, row-validator 36). Over data/productos.csv the validator accounts for all 120 rows: 107 valid, 1 identical duplicate (Id 2) collapsed, 12 rejected (Ids 101, 103-105, 111-118). make check OK. Commits 54545ff, 072c049, 0fce5c1."
     },
     {
       "id": "F12",

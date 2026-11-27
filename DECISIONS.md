@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — CSV row classification rules (HU-BE-01 F11)
+
+- **Decision:** `api/src/load/row-validator.ts` classifies each CSV row as `valid`, `duplicate`, or `rejected` before anything is written. A SubCategory's parent Category is the one on the first fully valid row that uses it; a later row that pairs it with another Category is rejected (Id 112). "Identical" duplicate rows must match on all nine normalized columns; the same UPC with any difference is a conflict and the later row is rejected. A row with several problems lists all of them in its reason. A quoting error in one record rejects that record; an unterminated quote or a wrong header fails the whole file (exit code 1 in the contract). `AddedBy` and `ModifiedBy` are optional (empty becomes null) because no rule requires them.
+- **Why:** the CSV has no Category-to-SubCategory table, so "first valid row wins" mirrors the first-UPC-wins rule of Q-5 without guessing a code format. Rejecting instead of repairing follows Q-4 (no guessing at corrupted data), and listing every reason lets the business fix the source file in one pass.
+
 ## 2026-11-27 — TypeORM with PostgreSQL; migrations run from the compiled build
 
 - **Decision:** TypeORM 1.x via `@nestjs/typeorm` and the `pg` driver. One options builder (`api/src/db/typeorm.options.ts`) feeds both the Nest `DatabaseModule` (`autoLoadEntities`) and the CLI data source (`api/src/db/data-source.ts`). `synchronize` is off; the CLI runs against `dist/db/data-source.js` after `nest build`. The API's `config.ts` loads the root `.env` with `process.loadEnvFile`.
