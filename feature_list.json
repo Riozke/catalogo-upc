@@ -265,11 +265,11 @@
       "layer": "api",
       "behavior": "Global exception filter: an unexpected error answers the 500 shape of the contract with an errorId and logs the detail server-side under the same id; HTTP exceptions keep their own shape (AC9).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- errors",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F22"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (153 unit tests), npm run test:e2e -w api -- errors 5/5 on a throwaway database. A thrown error and a real PostgreSQL failure (a 70-character username overflowing products.added_by on POST) both answer exactly {statusCode: 500, message: \"Unexpected error\", errorId: uuid} with no SQL, column name, message or stack in the body; the log line carries the same errorId, the request line and the technical detail (message, SQLSTATE code, detail), and nothing is saved; two failures get different ids; 400, 401 and 404 keep their own bodies and are not logged. A unit test checks that AppModule registers the filter. Four mutation checks (HTTP exceptions turned into 500, message leaked, nothing logged, filter missing from AppModule) each failed tests; the first no-logging mutation was a syntax error and was redone. make check OK; the only failing e2e file is the known app.e2e-spec.ts. Commit 8db7e3e."
     },
     {
       "id": "F28",
