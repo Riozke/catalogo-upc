@@ -1,0 +1,49 @@
+{
+  "project": "catalogo-upc",
+  "updated_at": "2026-11-27",
+  "goal": "A NestJS + Next.js + PostgreSQL app that loads the UPC product CSV and lets authenticated users browse and manage products by role, with every capability proven by an executable check.",
+  "rules": {
+    "wip_limit": 1,
+    "state_machine": [
+      "not_started",
+      "active",
+      "blocked",
+      "passing"
+    ],
+    "transition_control": "harness-only: a feature moves to 'passing' ONLY when its 'verification' command passes and 'evidence' is recorded."
+  },
+  "features": [
+    {
+      "id": "F00",
+      "behavior": "Seed: the unit test framework runs offline — the API test suite passes with no network and no external services.",
+      "verification": "npm test",
+      "state": "not_started",
+      "depends_on": [],
+      "evidence": null
+    },
+    {
+      "id": "F01",
+      "behavior": "Seed: lint and typecheck pass across both workspaces (api, web).",
+      "verification": "npm run lint && npm run typecheck",
+      "state": "not_started",
+      "depends_on": [],
+      "evidence": null
+    },
+    {
+      "id": "F02",
+      "behavior": "Seed: the harness validates itself — doctor passes and every harness script passes its self-test.",
+      "verification": "make doctor && make harness-selftest",
+      "state": "not_started",
+      "depends_on": [],
+      "evidence": null
+    },
+    {
+      "id": "F03",
+      "behavior": "Seed: production builds of api and web succeed.",
+      "verification": "npm run build",
+      "state": "not_started",
+      "depends_on": [],
+      "evidence": null
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "catalogo-upc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UPC Product Catalog — monorepo: NestJS (api) + Next.js (web) + PostgreSQL",
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "prepare": "husky",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "dev": "npm run dev:api & npm run dev:web; wait",
+    "dev:api": "npm run start:dev -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w api && npm run build -w web",
+    "lint": "npm run lint -w api && npm run lint -w web",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "test": "npm run test -w api"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.2"
+  }
+}
