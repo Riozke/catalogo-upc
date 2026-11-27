@@ -329,13 +329,13 @@
       "layer": "web",
       "behavior": "Create and edit pages: required-field validation mirroring the API, Category and SubCategory lists from the category endpoints, UPC pre-check, 400/403/404/409 messages on the form, read-only audit fields never sent, confirmation and refreshed list on save (AC4-AC7, AC9, AC10).",
       "verification": "make check-web",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F20",
         "F22",
         "F25"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 46 tests (API-400-to-field mapping added), next build compiled /products/new and /products/[id]/edit. Browser run (Chrome, API :3000, web :3001): as admin, an empty submit flags upcCode, upcDescription, categoryCode, subCategoryCode by name; a 5-digit UPC says 'upcCode must be exactly 12 digits'; choosing BEB then SNK reloads the SubCategory list from the API (BEB-AGU..BEB-JUG, SNK-DUL..SNK-PAP) and resets the selection; an existing UPC is flagged by the pre-check; a UPC created through the API after the form loaded gets the API's 409 'UPC code ... already exists' under the field; a valid create (description trimmed) redirects to /products with 'Product created.' and 109 rows; edit opens prefilled with its subcategory list and read-only audit fields, does not flag its own UPC but flags another product's, saves with 'Product updated.' and a new modified date; /products/999999/edit shows 'Product not found'. As manager (manager@prueba.local): no New or Edit controls on the table or detail, /products/new and /products/3/edit show 'You are not allowed to do this.'. Test rows deleted afterwards (107 products). Not exercised in a browser: a 403 returned by the API for a forged write, and a 500."
     },
     {
       "id": "F27",
