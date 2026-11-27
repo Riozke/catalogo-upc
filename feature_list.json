@@ -392,7 +392,7 @@
       "layer": "repo",
       "behavior": "BR-AUTH-002 and the README document the manager rule, the stateless role limit, and the tests that prove it (AC7).",
       "verification": "grep -q 'roles.e2e-spec' docs/business-rules.md && grep -qi 'manager' README.md && grep -qi 'token expires' docs/business-rules.md && make doctor",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F40",
         "F43"
