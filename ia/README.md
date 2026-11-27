@@ -21,5 +21,7 @@ written. See `docs/ai-usage.md` for the logging rules.
 | 4 | Development harness (AGENTS.md, feature_list.json, specs flow, doctor, git hooks) | Accepted: replicates a harness the developer already uses, adapted to this assessment (story keys from the PDF, `main` as the only base branch, no ticket tracker). |
 | 5 | Draft specs HU-01 … HU-04 with open questions | Pending: the developer answers and accepts each spec. |
 | 6 | TypeORM + PostgreSQL setup in `api/` (shared options for Nest and the CLI, migrations from the compiled build, `.env` loaded in `config.ts`) | Accepted: the developer chose TypeORM; migrate / revert verified with a throwaway migration that was not committed. |
+| 7 | Walkthrough of HU-BE-01 open questions one at a time; verification that TypeORM is installed and configured (`npm ci`, F14 verification, no repo changes) | Accepted: the setup was already correct. Modified: the agent wrongly treated Q-2 as unanswered; the developer had already answered it in the spec, and the agent now re-reads the file before each question. Answers stay human-written (spec gate). |
+| 8 | Plan update for HU-BE-01 after the developer's answers: Id 117 rejected, insert-or-skip (`ON CONFLICT DO NOTHING`), seed users from `.env` with bcrypt, extra CHECK constraints, `warnings=N` kept | Accepted: all five changes were dictated by the developer. Added by the agent and left for review: variable names `SEED_ADMIN_PASSWORD` / `SEED_MANAGER_PASSWORD`, `bcryptjs`, exit code 1 when a seed password is missing. |
 
 Prompts go in `prompts/`; plans are in `planes/`.
