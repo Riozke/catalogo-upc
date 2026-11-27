@@ -380,11 +380,11 @@
       "layer": "api",
       "behavior": "A unit test fails when a write handler of ProductsController has no admin-only role, and when a read handler gets one (AC6).",
       "verification": "make check-api && npm run test -w api -- products.roles",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F22"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK, npm run test -w api -- products.roles 8/8. Reads the Nest route metadata of ProductsController: every non-GET handler must carry @Roles('admin') whatever its name, the GET handlers carry none, no class-level role exists, and the test refuses to pass vacuously (at least 4 writes and 2 reads found). Four mutation checks each failed tests: POST without @Roles (2), a new unprotected POST /products/bulk (1), a class-level @Roles('admin') (1), GET list given a role (1); all reverted. No file under api/src changed except the new spec."
     },
     {
       "id": "F44",
