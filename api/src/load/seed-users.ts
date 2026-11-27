@@ -1,5 +1,5 @@
-import bcrypt from 'bcryptjs';
 import type { EntityManager } from 'typeorm';
+import { hashPassword } from '../auth/password.js';
 import { LoadError } from './load.error.js';
 import type { UserRole } from '../users/user.entity.js';
 
@@ -7,8 +7,6 @@ export interface SeedPasswords {
   admin?: string;
   manager?: string;
 }
-
-const BCRYPT_ROUNDS = 10;
 
 // Usernames are the login identifiers the assessment names (HU-03).
 export const SEED_USERS: { username: string; role: UserRole }[] = [
@@ -42,7 +40,7 @@ export async function seedUsers(
         `${user.username} must be created but ${variable} is not set`,
       );
     }
-    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const passwordHash = await hashPassword(password);
     const inserted: unknown[] = await manager.query(
       `INSERT INTO users (username, password_hash, role)
        VALUES ($1, $2, $3)
