@@ -302,13 +302,13 @@
       "layer": "web",
       "behavior": "Products table built on GET /products: all products with description, UPC, category, subcategory, date added and date modified in UTC, client-side search and sort, root route redirecting to /products and a Products link in the session header, write controls only for admin (AC1, Q-2, Q-5, Q-7).",
       "verification": "make check-web",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F21",
         "F29",
         "F32"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 4 files / 43 tests (search and sort logic included), next build compiled /products. Browser run (Chrome, admin session, API on :3000, web on :3001): /products shows '107 of 107 products' with the six columns; every date matches `YYYY-MM-DD HH:mm UTC` in a UTC-6 browser; search 'BEB-GAS' -> 10 rows all BEB-GAS, 'zzzz' -> 'No products match your search.'; UpcCode and Date added sort ascending and descending correctly with aria-sort set; header has a Products link to /products; no New/Edit/Delete controls yet (F26/F27). Logout lands on /login and `/` for a signed-out visitor ends on /login. Not yet run as manager. Commits cb936df, d9469c0, 84cc6c1."
     },
     {
       "id": "F25",
