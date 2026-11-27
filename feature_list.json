@@ -117,11 +117,11 @@
       "layer": "api",
       "behavior": "Username normalization: migration adds CHECK (username = lower(username)) on users, and the seed lowercases its usernames (AC6).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- schema",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F12"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (57 unit tests) and the schema e2e passes 21 checks on a throwaway database, including the new rejection of Admin@Prueba.Local and acceptance of a lowercase username. The UsernameLowercase migration was applied to the dev database (existing seed users already lowercase). The seed usernames are guarded by a unit test. The schema e2e now builds its own throwaway database because the loaded dev catalog broke 13 of its fixtures. Commit 689b252."
     },
     {
       "id": "F30",
