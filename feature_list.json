@@ -153,11 +153,11 @@
       "layer": "api",
       "behavior": "user:reset-password command: sets a new bcrypt hash for an existing username and fails clearly for an unknown one (AC7).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F35"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (96 unit tests; 12 new for the argument parsing) and the auth e2e passes 17 checks, 4 new: the user logs in with the new password and not the old one, the stored value is a bcrypt hash and never the plain password, the username is found whatever its case, and an unknown user fails clearly and changes nobody. A mutation check (storing the plain password) made 3 of them fail. Real run against the dev database with a temporary user: npm run user:reset-password -w api -- --username ' TMP-Reset@Prueba.local' --password … printed Password updated for tmp-reset@prueba.local, stored a 60-character $2b$10$ hash, and left the admin and manager hashes untouched; the temporary user was deleted afterwards. An unknown user or a missing argument exits 1 with a usage line. A password that starts with a dash needs the --password=<value> form (Node argument parser). Commits 4aaac24, 5dac82a."
     },
     {
       "id": "F34",
