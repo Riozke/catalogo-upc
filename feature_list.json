@@ -129,11 +129,11 @@
       "layer": "api",
       "behavior": "POST /auth/login per the contract: trims and lowercases the username, issues an HS256 JWT with the user's role and JWT_EXPIRES_IN expiry signed with the API-side JWT_SECRET; unknown user and wrong password both get the same 401 with a dummy bcrypt compare (AC1, AC2).",
       "verification": "make check-api",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F35"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (66 unit tests, 9 new: HS256 header and claims, configured expiry, wrong-secret rejection, username trim and lowercase, identical generic 401 for wrong password and unknown user, bcrypt compare still runs for an unknown user, DTO validation). Smoke test against the dev database: POST /auth/login with a mixed-case username returns 200 and a token with alg HS256 and exp-iat of 3600; wrong password and unknown user both return 401 Invalid username or password; empty body returns 400; GET /auth/login returns 404. Commit b52e6bc."
     },
     {
       "id": "F31",
