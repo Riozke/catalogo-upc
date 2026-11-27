@@ -1,9 +1,34 @@
 import { DataSource, QueryFailedError, type QueryRunner } from 'typeorm';
-import { buildTypeOrmOptions } from '../src/db/typeorm.options.js';
+import { config } from '../src/config.js';
+import { CreateCatalog1795806111027 } from '../src/db/migrations/1795806111027-CreateCatalog.js';
+import { UsernameLowercase1795807291638 } from '../src/db/migrations/1795807291638-UsernameLowercase.js';
 
-// Needs the docker-compose database with the migrations applied
-// (make db-up && npm run migrate -w api). Every case runs in a transaction
-// that is rolled back, so the database is left untouched.
+// Needs the docker-compose PostgreSQL (make db-up). The schema is built by
+// the migrations in a throwaway database created and dropped here, so the
+// developer's loaded catalog never collides with the fixtures. Every case runs
+// in a transaction that is rolled back.
+
+const E2E_DATABASE = 'productos_upc_schema_e2e';
+
+function urlFor(database: string): string {
+  const url = new URL(config.databaseUrl);
+  url.pathname = `/${database}`;
+  return url.toString();
+}
+
+async function withAdminConnection(
+  work: (admin: DataSource) => Promise<void>,
+): Promise<void> {
+  const admin = await new DataSource({
+    type: 'postgres',
+    url: urlFor('postgres'),
+  }).initialize();
+  try {
+    await work(admin);
+  } finally {
+    await admin.destroy();
+  }
+}
 
 const PG_UNIQUE_VIOLATION = '23505';
 const PG_FOREIGN_KEY_VIOLATION = '23503';
@@ -14,16 +39,26 @@ describe('catalog schema (e2e)', () => {
   let dataSource: DataSource;
 
   beforeAll(async () => {
-    // Raw SQL only: no entity or migration globs, which Node cannot load as .ts.
+    await withAdminConnection(async (admin) => {
+      await admin.query(`DROP DATABASE IF EXISTS ${E2E_DATABASE} WITH (FORCE)`);
+      await admin.query(`CREATE DATABASE ${E2E_DATABASE}`);
+    });
+
+    // Migration classes are imported because Node cannot load .ts globs here.
     dataSource = await new DataSource({
-      ...buildTypeOrmOptions(),
+      type: 'postgres',
+      url: urlFor(E2E_DATABASE),
       entities: [],
-      migrations: [],
+      migrations: [CreateCatalog1795806111027, UsernameLowercase1795807291638],
     }).initialize();
+    await dataSource.runMigrations();
   });
 
   afterAll(async () => {
     await dataSource.destroy();
+    await withAdminConnection(async (admin) => {
+      await admin.query(`DROP DATABASE IF EXISTS ${E2E_DATABASE} WITH (FORCE)`);
+    });
   });
 
   async function inRolledBackTransaction(
@@ -282,6 +317,28 @@ describe('catalog schema (e2e)', () => {
         await insert();
 
         expect(await sqlState(insert())).toBe(PG_UNIQUE_VIOLATION);
+      });
+    });
+
+    it('rejects a username that is not lowercase', async () => {
+      await inRolledBackTransaction(async (runner) => {
+        const code = await sqlState(
+          runner.query(
+            `INSERT INTO users (username, password_hash, role)
+             VALUES ('Admin@Prueba.Local', 'hash', 'admin')`,
+          ),
+        );
+
+        expect(code).toBe(PG_CHECK_VIOLATION);
+      });
+    });
+
+    it('accepts a lowercase username', async () => {
+      await inRolledBackTransaction(async (runner) => {
+        await runner.query(
+          `INSERT INTO users (username, password_hash, role)
+           VALUES ('someone@prueba.local', 'hash', 'manager')`,
+        );
       });
     });
   });
