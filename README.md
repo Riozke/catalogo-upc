@@ -284,9 +284,17 @@ send the token only in `Authorization: Bearer`.
 | `/products/new` | Create form | admin |
 | `/products/[id]/edit` | Edit form (PUT), audit fields shown read-only | admin |
 
-- **Roles.** New, Edit, and Delete are rendered only for `admin`; a manager who
-  types `/products/new` sees "You are not allowed to do this." The API still
-  answers 403 on every write and its message is what the UI shows.
+- **Roles.** New, Edit, and Delete are rendered only for `admin`. One function,
+  `canWrite(user)` in `web/src/lib/permissions.ts`, decides it (true only for
+  `admin`), and the list, the detail page, and `AdminOnly` all ask it. A manager
+  sees the same six columns and every field of the detail, with no actions
+  column. On `/products/new` or `/products/[id]/edit` a manager keeps the URL
+  and sees "You are not allowed to do this." with a "Back to products" link; the
+  form is never rendered and nothing is fetched. This is a UI hint: the API
+  still answers 403 on every write (`{ "statusCode": 403, "message": "Forbidden
+  resource", "error": "Forbidden" }`) and the UI shows its own fixed sentence for
+  any 403. The role is the token's claim, so a role change applies when the
+  token expires (1 hour).
 - **Form.** Category and SubCategory come from `GET /categories` and
   `GET /categories/:code/subcategories`; changing the Category reloads and resets
   the SubCategory. The form applies the API's rules before sending

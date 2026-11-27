@@ -432,11 +432,11 @@
       "layer": "repo",
       "behavior": "README and DECISIONS record the manager experience (read-only screens, write URLs, canWrite, no component tests) and the browser run as manager that proved it (AC6, Q-1, Q-2, Q-3).",
       "verification": "grep -q 'HU-FE-04' DECISIONS.md && grep -q 'canWrite' README.md && make doctor",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F42"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: README Products screens section describes `canWrite`, the manager view, and the write-URL behavior; DECISIONS has the HU-FE-04 entry. `grep -q HU-FE-04 DECISIONS.md && grep -q canWrite README.md && make doctor` -> doctor OK. Browser run in Chrome against the local API (web dev server started for the run): admin session first: New, Edit, Delete present, 107 rows. Then `manager@prueba.local`: /products shows 6 columns (UpcDescription, UpcCode, Category, SubCategory, Date added, Date modified), 107 rows, no actions column, no New, no Edit or Delete anywhere; /products/66 shows Id, UpcCode, UpcDescription, Category, SubCategory, Date added, Added by, Date modified, Modified by and no write control; /products/66/edit and /products/new keep the URL, show the forbidden sentence and a link to /products, with 0 forms, 0 inputs and 0 requests to the API; forged POST (empty body), PUT, PATCH, and DELETE (id 999999) from the page with the manager token all answered 403 `{message: Forbidden resource, error: Forbidden, statusCode: 403}`, and GET /products still returned 107. Not exercised: the UI text for a 403 on a real write and a stale admin token."
     }
   ]
 }
