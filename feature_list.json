@@ -289,12 +289,12 @@
       "layer": "web",
       "behavior": "Vitest in web/ wired into make check-web, with tested pure logic: product form validation (required fields, trimming, 255-character description, 12-digit UPC), UPC duplicate pre-check that excludes the edited product, API error to message mapping (400, 403, 404, 409, 500 with errorId), and UTC date formatting independent of the browser time zone (AC4, AC5, AC10, Q-3, Q-5, Q-6, Q-8).",
       "verification": "make check-web",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F21",
         "F32"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 3 files / 32 tests passing (form validation incl. 255-character and 12-digit rules, UPC pre-check excluding the edited product, 400/403/404/409/500 error mapping with errorId, UTC date formatting under four TZ values), next build compiled. `make check` OK. Commits eeef211, c41618e, 01f73a4, 51091b0."
     },
     {
       "id": "F24",
