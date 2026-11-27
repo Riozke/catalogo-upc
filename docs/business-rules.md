@@ -6,7 +6,7 @@
 > Source: assessment PDF, section 6 and the user stories.
 
 ### BR-CAT-001 — UpcCode, CategoryCode, and SubCategoryCode are required on create and edit
-- Enforced by: pending (HU-02) — API validation (400) and the web form
+- Enforced by: CSV row validator `api/src/load/row-validator.ts` for the load; pending (HU-02) — API validation (400) and the web form
 - Since: pending
 - Notes: the API names are `upcCode`, `categoryCode`, `subCategoryCode`.
 
@@ -24,13 +24,14 @@
 - Since: pending
 
 ### BR-LOAD-001 — The initial load can run repeatedly without duplicating data
-- Enforced by: pending (HU-01)
-- Since: pending
+- Enforced by: `api/src/load/load-catalog.ts` (`INSERT ... ON CONFLICT DO NOTHING` on the natural keys; staging rows upserted by line) and `api/test/load.e2e-spec.ts`
+- Since: 2026-11-27 (HU-BE-01 F12)
+- Notes: a re-run never modifies an existing product, category, subcategory, or user; corrections go through an explicit update process, not the load. Seed users are created only when missing.
 
 ### BR-LOAD-002 — The CSV is the official business source; the load must include all its rows
-- Enforced by: pending (HU-01)
-- Since: pending
-- Notes: conflicts with BR-CAT-001/002 for malformed or duplicate rows — open question in HU-01.
+- Enforced by: `api/src/load/` — every source line is recorded verbatim in `product_import_rows`; valid rows become products
+- Since: 2026-11-27 (HU-BE-01 F12)
+- Notes: rows that break BR-CAT-001/002/003 or BR-DATE-001 are not promoted but are never lost: they are stored with their reason and listed in the load summary so the source can be corrected and reprocessed (HU-BE-01 Q-4, Q-5).
 
 ### BR-AUTH-001 — Product and category endpoints require a valid token (401 otherwise)
 - Enforced by: pending (HU-03)
