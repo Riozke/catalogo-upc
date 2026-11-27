@@ -19,7 +19,7 @@ const errs = [];
 
 for (const h of ['## Card (raw)', '## Restated goal', '## Scope',
                  '## Open questions', '## Acceptance criteria',
-                 '## Technical plan', '## Task breakdown'])
+                 '## Technical plan', '## API contract', '## Task breakdown'])
   if (!body.includes(h)) errs.push(`missing section: ${h}`);
 if (!/^#\s+SPEC\s+\S/m.test(body)) errs.push('missing "# SPEC <KEY> — <title>" heading');
 
@@ -57,7 +57,15 @@ else {
       for (const k of ['id', 'story', 'behavior', 'verification'])
         if (!t[k] || typeof t[k] !== 'string' || t[k].startsWith('<')) errs.push(`task ${t.id || '?'}: missing/unfilled "${k}"`);
       if (!Array.isArray(t.depends_on)) errs.push(`task ${t.id || '?'}: depends_on must be an array`);
+      if (!['api', 'web', 'repo'].includes(t.layer)) errs.push(`task ${t.id || '?'}: layer must be "api", "web", or "repo" (got: ${t.layer})`);
     }
+    // Frontend consumes the backend contract: when a spec has api tasks,
+    // every web task must depend on at least one of them.
+    const apiIds = new Set(tasks.filter((t) => t.layer === 'api').map((t) => t.id));
+    if (apiIds.size > 0)
+      for (const t of tasks.filter((x) => x.layer === 'web'))
+        if (!Array.isArray(t.depends_on) || !t.depends_on.some((d) => apiIds.has(d)))
+          errs.push(`task ${t.id}: web task must depend on an api task of this spec (it implements the API contract)`);
   } catch (e) { errs.push(`tasks block is not valid JSON: ${e.message}`); }
 }
 
@@ -89,8 +97,11 @@ case "${1:-}" in
     perl -0pe 's/\*\*Answer:\*\* best-effort per item, as proposed\./**Answer:** _pending_/' "$ex" > "$tmp/pending-accepted.md"
     perl -0pe 's/```json tasks/```json tasks\nBROKEN/' "$ex" > "$tmp/broken-tasks.md"
     { cat "$ex"; printf '\n<LEFTOVER>\n'; } > "$tmp/placeholder.md"
+    perl -0pe 's/"layer": "api"/"layer": "backend"/' "$ex" > "$tmp/bad-layer.md"
+    perl -0pe 's/"depends_on": \["F9990"\]/"depends_on": []/' "$ex" > "$tmp/web-without-api.md"
+    perl -0pe 's/^## API contract$/## Contract notes/m' "$ex" > "$tmp/no-contract.md"
     fails=0
-    for f in bad-status pending-accepted broken-tasks placeholder; do
+    for f in bad-status pending-accepted broken-tasks placeholder bad-layer web-without-api no-contract; do
       if validate_one "$tmp/$f.md" >/dev/null 2>&1; then echo "  x FAILED: bad spec '$f' accepted"; fails=1
       else echo "  ✔ correctly rejected: $f"; fi
     done

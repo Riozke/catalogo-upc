@@ -19,6 +19,7 @@ for f in AGENTS.md CLAUDE.md STARTUP.md PROGRESS.md DECISIONS.md JOURNAL.md \
          specs/_template.md specs/_example.md \
          scripts/doctor.sh scripts/spec-validate.sh scripts/spec-intake.sh \
          scripts/spec-branch.sh scripts/story-ref.sh scripts/registration-guard.sh \
+         scripts/layer-guard.sh \
          .husky/prepare-commit-msg .husky/pre-commit .husky/commit-msg; do
   [ -f "$f" ] && ok "$f" || err "missing $f"
 done
@@ -28,6 +29,12 @@ if [ -x scripts/registration-guard.sh ] && grep -q "registration-guard.sh" .husk
   ok "scripts/registration-guard.sh is executable and wired into .husky/pre-commit"
 else
   err "registration-guard.sh missing/not executable, or not wired into .husky/pre-commit"
+fi
+
+if [ -x scripts/layer-guard.sh ] && grep -q "layer-guard.sh" .husky/pre-commit; then
+  ok "scripts/layer-guard.sh is executable and wired into .husky/pre-commit"
+else
+  err "layer-guard.sh missing/not executable, or not wired into .husky/pre-commit"
 fi
 
 echo "Harness — feature_list.json:"
@@ -43,15 +50,16 @@ if node -e '
     if (!x.id || !x.behavior || !x.verification || !x.state) process.exit(2);
     if (!states.has(x.state)) process.exit(3);
     if (!Array.isArray(x.depends_on)) process.exit(4);
+    if (!["api", "web", "repo"].includes(x.layer)) process.exit(8);
     if (x.state === "active") active++;
     if (x.state === "passing" && !x.evidence) process.exit(5);
     for (const d of x.depends_on) if (!ids.has(d) && !journal.includes(d)) process.exit(7);
   }
   if (active > (f.rules.wip_limit ?? 1)) process.exit(6);
 '; then
-  ok "feature_list.json valid (≥3 features, legal states, WIP≤1, passing⇒evidence, deps resolve vs list ∪ JOURNAL.md)"
+  ok "feature_list.json valid (≥3 features, legal states, layer api|web|repo, WIP≤1, passing⇒evidence, deps resolve vs list ∪ JOURNAL.md)"
 else
-  err "feature_list.json invalid or incomplete (or a depends_on id is neither live nor archived in JOURNAL.md)"
+  err "feature_list.json invalid or incomplete (missing layer, or a depends_on id is neither live nor archived in JOURNAL.md)"
 fi
 
 echo "Harness — secrets:"

@@ -10,11 +10,17 @@
       "blocked",
       "passing"
     ],
-    "transition_control": "harness-only: a feature moves to 'passing' ONLY when its 'verification' command passes and 'evidence' is recorded."
+    "transition_control": "harness-only: a feature moves to 'passing' ONLY when its 'verification' command passes and 'evidence' is recorded.",
+    "layers": {
+      "api": "backend task: only files under api/ (plus root files)",
+      "web": "frontend task: only files under web/ (plus root files); implements an api task's contract",
+      "repo": "root-level work: harness, docs, tooling"
+    }
   },
   "features": [
     {
       "id": "F00",
+      "layer": "api",
       "behavior": "Seed: the unit test framework runs offline — the API test suite passes with no network and no external services.",
       "verification": "npm test",
       "state": "passing",
@@ -23,6 +29,7 @@
     },
     {
       "id": "F01",
+      "layer": "repo",
       "behavior": "Seed: lint and typecheck pass across both workspaces (api, web).",
       "verification": "npm run lint && npm run typecheck",
       "state": "passing",
@@ -31,6 +38,7 @@
     },
     {
       "id": "F02",
+      "layer": "repo",
       "behavior": "Seed: the harness validates itself — doctor passes and every harness script passes its self-test.",
       "verification": "make doctor && make harness-selftest",
       "state": "passing",
@@ -39,6 +47,7 @@
     },
     {
       "id": "F03",
+      "layer": "repo",
       "behavior": "Seed: production builds of api and web succeed.",
       "verification": "npm run build",
       "state": "passing",
@@ -48,6 +57,7 @@
     {
       "id": "F14",
       "story": "HU-01",
+      "layer": "api",
       "behavior": "TypeORM is wired to PostgreSQL: the API reads DATABASE_URL through config.ts, registers TypeOrmModule (no synchronize), and exposes a data source plus npm scripts to generate, run, and revert migrations.",
       "verification": "npm test -w api -- src/db && npm run typecheck -w api && npm run build -w api",
       "state": "passing",

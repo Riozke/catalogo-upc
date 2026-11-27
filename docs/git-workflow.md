@@ -28,8 +28,8 @@ branches; never duplicates an existing key.
 ```
 
 - Types: `feat fix refactor test docs chore perf ci build revert`.
-- Scopes: `api`, `web`, `products`, `auth`, `categories`, `load`, `db`,
-  `harness`, `ia`.
+- Scopes: backend `api`, `products`, `auth`, `categories`, `load`, `db`;
+  frontend `web`; root `harness`, `specs`, `docs`, `ia`.
 - `!` after the type/scope for breaking changes.
 
 Examples:
@@ -42,7 +42,12 @@ fix(web): show an error when the UPC code already exists
 
 ## Hygiene
 
-- One logical change per commit; commit as each task's verification passes.
+- One task ≈ one commit: commit as each task's verification passes.
+- **Single-layer commits (enforced):** a commit touches `api/` or `web/`,
+  never both — `scripts/layer-guard.sh` runs in the pre-commit hook. Root
+  files (docs, specs, lockfile) may ride along with either. Backend task
+  first (`feat(products): add POST /products`), then the frontend task that
+  consumes its contract (`feat(web): add the product form`).
 - The pre-commit hook (lint-staged + registration guard) is never bypassed
   with `--no-verify`.
 - `make check` before merging to `main` and before pushing.

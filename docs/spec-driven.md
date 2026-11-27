@@ -12,8 +12,9 @@
                                           + specs/HU-01.md (Status: draft)
 2. Paste the story verbatim from the PDF under "## Card (raw)".
 3. AGENT fills the plan: restated goal, scope, testable ACs, repo-aware
-   technical plan, task breakdown (JSON with executable verifications),
-   and OPEN QUESTIONS with a Proposed default each. Status stays draft.
+   technical plan, the API CONTRACT, task breakdown split by layer (JSON
+   with executable verifications), and OPEN QUESTIONS with a Proposed
+   default each. Status stays draft.
 4. HUMAN answers each "Answer:" field (or "as proposed"), adjusts
    scope/plan freely, then flips  Status: draft → accepted.
 5. make spec-intake SPEC=specs/HU-01.md
@@ -46,11 +47,36 @@ and what lets you defend every decision in the defense session.
 draft ──(human answers + accepts)──► accepted ──(make spec-intake)──► in-progress ──(all tasks passing)──► done
 ```
 
-- `spec-validate` rejects: missing sections, leftover placeholders in angle
-  brackets, questions without Proposed/Answer, any `_pending_` answer past
-  draft, a tasks block that doesn't parse or has unfilled fields.
+- `spec-validate` rejects: missing sections (including `## API contract`),
+  leftover placeholders in angle brackets, questions without Proposed/Answer,
+  any `_pending_` answer past draft, a tasks block that doesn't parse or has
+  unfilled fields, a `layer` other than `api` / `web` / `repo`, and a `web`
+  task that does not depend on an `api` task of the spec.
 - `spec-intake` refuses: underscore files, non-`accepted` status, task ids
   colliding with `feature_list.json` ∪ `JOURNAL.md`.
+
+## Layers: backend first, frontend on the contract
+
+Every task has a `layer`, so work lands in small, single-layer commits:
+
+| Layer | Touches | Typical verification |
+| --- | --- | --- |
+| `api` | only `api/` (+ root files) | `make check-api`, e2e for the endpoint |
+| `web` | only `web/` (+ root files) | `make check-web` |
+| `repo` | root only: README, docs, tooling | a `grep` / doctor check |
+
+1. The spec's `## API contract` is written first: endpoints, roles, request
+   and response JSON (camelCase, UTC ISO 8601), error statuses and messages.
+2. `api` tasks implement the contract and prove it with tests; they are
+   committed on their own (`feat(api): …`, `feat(products): …`).
+3. `web` tasks build the UI against that contract and **must depend on at
+   least one `api` task of the same spec** (enforced by `spec-validate`).
+   The web app mirrors the contract's shapes in its API client types.
+4. A contract change is a spec edit first, then an `api` task, then the
+   `web` task that adapts — never a silent change on one side.
+
+`scripts/layer-guard.sh` (pre-commit) rejects any commit that stages files
+under both `api/` and `web/`.
 
 ## Conventions
 

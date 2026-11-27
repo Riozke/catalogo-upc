@@ -42,16 +42,28 @@ Story: <KEY>
 <Repo-aware plan: files/modules to touch, contracts, schema/migrations,
  tests. Cite real paths — this repo is readable.>
 
+## API contract
+<The interface between the backend and frontend tasks — written BEFORE any
+ code. For each endpoint: method + path, roles, request body / query, success
+ response (status + JSON shape, camelCase, UTC ISO 8601 dates), and error
+ responses (status + message). If the story has no HTTP surface, say so and
+ describe the command / output contract instead.>
+
 ## Task breakdown
 <The features that spec-intake will insert into feature_list.json once this
  spec is accepted. Use the next free F## ids (check feature_list.json AND
- JOURNAL.md). Each verification must be executable.>
+ JOURNAL.md). Each verification must be executable.
+ Split by layer: "api" tasks touch only api/ and implement the contract;
+ "web" tasks touch only web/, depend on the api task(s) whose contract they
+ consume, and implement the UI; "repo" tasks are root-level (README, docs).
+ One task ≈ one small commit (the layer guard rejects api/ + web/ together).>
 
 ```json tasks
 [
   {
     "id": "<F##>",
     "story": "<KEY>",
+    "layer": "<api | web | repo>",
     "behavior": "<observable behavior, maps to an AC>",
     "verification": "<executable command that exits 0>",
     "depends_on": []

@@ -27,8 +27,10 @@ Every user story goes through `docs/spec-driven.md`.
 1. **Definition of Ready:** the outcome must be translatable into an
    executable check; otherwise write a spec.
 2. Branch: `make branch KEY=TD-1 SLUG=short-desc TYPE=fix|chore`.
-3. Decompose into 1..N features (`id`, `story`, `behavior`,
-   `verification`, `depends_on`). The agent drafts; the developer approves.
+3. Decompose into 1..N features (`id`, `story`, `layer`, `behavior`,
+   `verification`, `depends_on`), split by layer: backend (`api`) first,
+   frontend (`web`) depending on it, root-level (`repo`) for docs/tooling.
+   The agent drafts; the developer approves.
 4. **Intake commit first:** `chore(harness): intake TD-1 as F80`.
 5. Execute under the session routine (`AGENTS.md`).
 6. Close: `passing` + evidence, a `JOURNAL.md` entry with the key, merge to

@@ -48,6 +48,11 @@ grading) and `docs/architecture.md`.
   `feature_list.json` from a spec exclusively via `make spec-intake`.
   See `docs/spec-driven.md`.
 - WIP=1: only one feature `active` at a time (`feature_list.json`).
+- **Tasks are split by layer** (`api` / `web` / `repo`): the spec's
+  `## API contract` comes first, backend tasks implement it, frontend tasks
+  depend on them and build the UI against it. A commit never mixes `api/`
+  and `web/` — `scripts/layer-guard.sh` blocks it. Use `make check-api` /
+  `make check-web` while working on a task, `make check` before closing it.
 - **No unregistered changes:** `.husky/pre-commit` runs
   `scripts/registration-guard.sh`, which blocks a commit touching non-exempt
   files unless a feature is `active` or the commit stages the

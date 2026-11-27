@@ -21,6 +21,9 @@
   under `src/lib/`.
 - All API calls go through one client module that reads the base URL from
   `src/config.ts`.
+- The client's request/response types mirror the spec's `## API contract`
+  (`src/lib/api/types.ts`). A `web` task never invents a field the contract
+  does not define — change the contract (spec + `api` task) first.
 - Validate required fields in the form **and** rely on the API's 400s.
 
 ## Environment variables

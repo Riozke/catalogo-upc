@@ -2,7 +2,8 @@
      Fictional story, kept in the `accepted` shape so the validator has a full
      sample to check; the leading underscore keeps it out of spec-intake.
      Do not delete. The self-tests rely on: the "# SPEC PROJ-101" heading,
-     "Status: accepted", exactly two tasks, and the Q-1 answer line. -->
+     "Status: accepted", exactly two tasks (F9990 api, F9991 web depending on
+     F9990), the "## API contract" heading, and the Q-1 answer line. -->
 
 # SPEC PROJ-101 — Bulk delete of products
 
@@ -25,7 +26,6 @@ repetitive manual task and its error surface.
 
 **Out of scope**
 - Bulk edits other than delete.
-- A new bulk endpoint — the existing single-product delete is called per row.
 
 ## Open questions
 - **Q-1** — Is the bulk delete atomic (all-or-nothing) or best-effort per item?
@@ -44,10 +44,17 @@ repetitive manual task and its error surface.
 - [ ] AC4: Only the admin role sees the action; a manager gets 403 from the API.
 
 ## Technical plan
-Extend the products table in `web/src/app` with a selection model capped at
-100 (Q-2). The action calls the existing delete endpoint per row (Q-1),
-collecting per-row results into table state. The API role guard already
-covers AC4. Unit tests cover the mixed-result batch and the cap.
+Backend: a bulk endpoint in the products module that deletes best-effort per
+id (Q-1), capped at 100 ids (Q-2), admin-only. Frontend: a selection model on
+the products table in `web/src/app` that calls the bulk endpoint and renders
+the per-row results. Unit tests cover the mixed-result batch and the cap.
+
+## API contract
+`POST /products/bulk-delete` — role admin (manager: 403).
+- Request: `{ "ids": [12, 13, 99] }` — 1 to 100 integers (400 otherwise).
+- 200: `{ "results": [ { "id": 12, "status": "deleted" }, { "id": 99, "status": "not_found" } ] }`
+  — one entry per requested id, in request order.
+- 401 without a valid token; 403 for a manager.
 
 ## Task breakdown
 ```json tasks
@@ -55,15 +62,17 @@ covers AC4. Unit tests cover the mixed-result batch and the cap.
   {
     "id": "F9990",
     "story": "PROJ-101",
-    "behavior": "Bulk delete UI: multi-select with a 100-row cap and an action reporting per-row results (AC1-AC3).",
-    "verification": "npm test",
+    "layer": "api",
+    "behavior": "Bulk delete endpoint per the contract: best-effort per id, 100-id cap, admin-only (AC1, AC2, AC4).",
+    "verification": "make check-api",
     "depends_on": []
   },
   {
     "id": "F9991",
     "story": "PROJ-101",
-    "behavior": "Role gating: the bulk action is hidden for managers and the API answers 403 (AC4).",
-    "verification": "npm test",
+    "layer": "web",
+    "behavior": "Bulk delete UI: multi-select with a 100-row cap, hidden for managers, rendering the per-row results from the contract (AC1-AC4).",
+    "verification": "make check-web",
     "depends_on": ["F9990"]
   }
 ]

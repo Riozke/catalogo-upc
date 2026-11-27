@@ -11,6 +11,7 @@
 | Start PostgreSQL | `make db-up` |
 | Run API (:3000) / web (:3001) | `make dev-api` / `make dev-web` (or `make dev`) |
 | Unit tests | `make test` |
+| Per-layer gate | `make check-api` / `make check-web` |
 | Done gate | `make check` |
 | All commands | `make help` |
 
@@ -26,10 +27,11 @@
 ## Initialization acceptance criteria
 
 - `make doctor` passes.
-- `make harness-selftest` passes (all 5 scripts).
+- `make harness-selftest` passes (all 6 scripts).
 - `make check` is green.
 - F00–F03 are `passing` with real evidence.
 - A commit touching code with no active feature is blocked by the pre-commit hook.
+- A commit staging files under both `api/` and `web/` is blocked by the layer guard.
 - A non-conventional commit message is rejected by commitlint.
 - On a `feature/TEST-1-x` branch, commits get `Refs: TEST-1` automatically.
 - `make spec-new KEY=TEST-1` creates the branch + a `draft` spec, and
