@@ -277,7 +277,7 @@
       "layer": "repo",
       "behavior": "README, business rules, and DECISIONS document the products and categories endpoints, the PDF deviations (token transport, delete method, audit fields, duplicate check, error detail), that a deleted product is recreated by the next make load if it is still in the CSV (README and BR-LOAD-001, Q-9), and that BR-CAT-001, BR-CAT-002, BR-CAT-003, BR-AUTH-002, and BR-DATE-001 are now enforced by the API.",
       "verification": "grep -q 'DELETE /products' README.md && grep -q 'subcategories' README.md && ! grep -q 'API pending (HU-02)' docs/business-rules.md && grep -q 'recreate' docs/business-rules.md && grep -q 'recreate' README.md && make doctor",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F23"
       ],
