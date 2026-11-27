@@ -9,9 +9,13 @@
 
 Status: draft
 Story: <KEY>
+Layer: <api | web>
+Sibling: <the other layer's card KEY, or none>
 
 <!-- Status machine: draft → accepted (human) → in-progress (spec-intake) → done.
-     Only the HUMAN flips draft→accepted, after answering the questions. -->
+     Only the HUMAN flips draft→accepted, after answering the questions.
+     One card per layer: HU-BE-nn (Layer: api) owns the API contract;
+     HU-FE-nn (Layer: web) consumes it and names the backend card as Sibling. -->
 
 ## Card (raw)
 <Paste the user story verbatim from the assessment PDF — story, acceptance criteria, Definition of Done, technical notes. Nothing lost.>
@@ -43,27 +47,27 @@ Story: <KEY>
  tests. Cite real paths — this repo is readable.>
 
 ## API contract
-<The interface between the backend and frontend tasks — written BEFORE any
- code. For each endpoint: method + path, roles, request body / query, success
- response (status + JSON shape, camelCase, UTC ISO 8601 dates), and error
- responses (status + message). If the story has no HTTP surface, say so and
- describe the command / output contract instead.>
+<Backend card: the contract, written BEFORE any code. For each endpoint:
+ method + path, roles, request body / query, success response (status + JSON
+ shape, camelCase, UTC ISO 8601 dates), and error responses (status +
+ message). No HTTP surface: describe the command / output contract instead.
+ Frontend card: which endpoints of the sibling's contract it consumes.>
 
 ## Task breakdown
 <The features that spec-intake will insert into feature_list.json once this
  spec is accepted. Use the next free F## ids (check feature_list.json AND
  JOURNAL.md). Each verification must be executable.
- Split by layer: "api" tasks touch only api/ and implement the contract;
- "web" tasks touch only web/, depend on the api task(s) whose contract they
- consume, and implement the UI; "repo" tasks are root-level (README, docs).
- One task ≈ one small commit (the layer guard rejects api/ + web/ together).>
+ Every task has the card's layer ("api" or "web"); "repo" is allowed for
+ root-level work (README, docs). Web tasks must depend on at least one task of
+ the backend sibling card. One task ≈ one small commit (the layer guard
+ rejects api/ + web/ together).>
 
 ```json tasks
 [
   {
     "id": "<F##>",
     "story": "<KEY>",
-    "layer": "<api | web | repo>",
+    "layer": "<the card Layer, or repo>",
     "behavior": "<observable behavior, maps to an AC>",
     "verification": "<executable command that exits 0>",
     "depends_on": []

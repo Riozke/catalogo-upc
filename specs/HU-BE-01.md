@@ -1,11 +1,13 @@
 <!-- Draft written by the agent. HUMAN: answer every **Answer:** field
      (or write "as proposed"), edit anything else freely, then flip
-     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-01.md`. -->
+     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-BE-01.md`. -->
 
-# SPEC HU-01 — Catalog structure and initial CSV load
+# SPEC HU-BE-01 — Catalog structure and initial CSV load (backend)
 
 Status: draft
-Story: HU-01
+Story: HU-BE-01
+Layer: api
+Sibling: none
 
 ## Card (raw)
 HU-01 · Estructura del catálogo y carga inicial
@@ -46,6 +48,8 @@ and leaves the two login users ready. The CSV is the business source of truth,
 so no row may silently disappear — but it contains rows that break the
 catalog's own rules, which needs a decision (Q-4, Q-5).
 
+This story has no UI, so it has no frontend card.
+
 ## Scope
 **In scope**
 - ORM setup in `api/`, migrations for categories, subcategories, products, users.
@@ -54,8 +58,8 @@ catalog's own rules, which needs a decision (Q-4, Q-5).
 - README section: how to run migrations and the load.
 
 **Out of scope**
-- Category / SubCategory CRUD (read-only endpoints belong to HU-02).
-- Login and token issuing (HU-03).
+- Category / SubCategory CRUD (read-only endpoints belong to HU-BE-02).
+- Login and token issuing (HU-BE-03).
 
 ## Open questions
 - **Q-1** — Which ORM?
@@ -76,8 +80,8 @@ catalog's own rules, which needs a decision (Q-4, Q-5).
 - **Q-6** — The PDF's model shows a Category name, but the CSV only has codes. What is the name?
   - **Proposed:** name = code for now (nullable `name` column ready for real names).
   - **Answer:** _pending_
-- **Q-7** — Users are created by the load (AC6). How are their passwords stored? (The PDF says support must be able to read them from the database; see HU-03 Q-5.)
-  - **Proposed:** bcrypt hashes; HU-03 decides the support procedure. The seed is idempotent (upsert by username).
+- **Q-7** — Users are created by the load (AC6). How are their passwords stored? (The PDF says support must be able to read them from the database; see HU-BE-03 Q-4.)
+  - **Proposed:** bcrypt hashes; HU-BE-03 Q-4 decides the support procedure. The seed is idempotent (upsert by username).
   - **Answer:** _pending_
 
 ## Acceptance criteria
@@ -106,7 +110,7 @@ other stories rely on is the **schema** and the **command output**:
   `Load finished: categories=N subcategories=N products=N rejected=N warnings=N`,
   followed by one line per rejected row: `line L (Id X): reason`.
 - Exit code 1 only when the file cannot be read or the database is unreachable.
-- Data exposed later through the HU-02 contract: products keyed by `id`
+- Data exposed later through the HU-BE-02 contract: products keyed by `id`
   (database id), `upcCode` (12-digit string), category and subcategory codes,
   audit fields in UTC ISO 8601.
 
@@ -115,7 +119,7 @@ other stories rely on is the **schema** and the **command output**:
 [
   {
     "id": "F10",
-    "story": "HU-01",
+    "story": "HU-BE-01",
     "layer": "api",
     "behavior": "Schema through migrations: categories, subcategories, products (unique 12-digit UpcCode), users, import rows, with FKs Category → SubCategory → Product (AC1, AC2).",
     "verification": "make db-up && npm run migrate -w api && npm run test:e2e -w api -- schema",
@@ -125,7 +129,7 @@ other stories rely on is the **schema** and the **command output**:
   },
   {
     "id": "F11",
-    "story": "HU-01",
+    "story": "HU-BE-01",
     "layer": "api",
     "behavior": "CSV parsing and row validation: RFC 4180 parsing, safe normalizations, per-row valid/rejected/warning classification and duplicate handling, covered by offline unit tests (AC3).",
     "verification": "npm test -w api -- src/load",
@@ -133,7 +137,7 @@ other stories rely on is the **schema** and the **command output**:
   },
   {
     "id": "F12",
-    "story": "HU-01",
+    "story": "HU-BE-01",
     "layer": "api",
     "behavior": "Idempotent load command: records every source line, upserts valid rows, seeds admin and manager users, prints the summary per the contract; a second run changes no counts (AC3-AC6).",
     "verification": "make db-up && npm run migrate -w api && npm run test:e2e -w api -- load",
@@ -144,7 +148,7 @@ other stories rely on is the **schema** and the **command output**:
   },
   {
     "id": "F13",
-    "story": "HU-01",
+    "story": "HU-BE-01",
     "layer": "repo",
     "behavior": "README documents migrations and the load command (AC7).",
     "verification": "grep -q 'npm run load' README.md && grep -q 'npm run migrate' README.md",

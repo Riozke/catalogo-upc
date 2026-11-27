@@ -29,7 +29,7 @@ Category (code) 1 ── N SubCategory (code, category) 1 ── N Product
 ```
 
 The physical design (tables, keys, indexes, migrations) is decided in the
-HU-01 spec and recorded in `DECISIONS.md`.
+HU-BE-01 spec and recorded in `DECISIONS.md`.
 
 ## Key patterns
 

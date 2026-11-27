@@ -1,11 +1,13 @@
 <!-- Draft written by the agent. HUMAN: answer every **Answer:** field
      (or write "as proposed"), edit anything else freely, then flip
-     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-03.md`. -->
+     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-BE-03.md`. -->
 
-# SPEC HU-03 — Authentication with JWT and roles
+# SPEC HU-BE-03 — Authentication with JWT and roles (backend)
 
 Status: draft
-Story: HU-03
+Story: HU-BE-03
+Layer: api
+Sibling: HU-FE-03
 
 ## Card (raw)
 HU-03 · Autenticación
@@ -39,21 +41,22 @@ Sección 7 del PDF (Autenticación), puntos adicionales
 - La carga inicial crea estos usuarios. Soporte necesita poder consultar la contraseña de un usuario cuando la olvide, así que debe poder leerse desde la base de datos.
 
 ## Restated goal
-Only authenticated users reach the catalog. Users log in with username and
-password, receive an HS256 JWT that carries their role, and the API rejects
-missing or invalid tokens (401) and role violations (403). The web app has
-login and logout. Several mechanics the PDF prescribes would let anyone forge
-an admin token or leak credentials, so each one is an open question below.
+Only authenticated requests reach the catalog. The API logs users in with
+username and password, issues an HS256 JWT that carries their role, rejects
+missing or invalid tokens (401) and role violations (403), and restricts CORS.
+Several mechanics the PDF prescribes would let anyone forge an admin token or
+leak credentials, so each one is an open question below. The login and logout
+screens are the sibling card HU-FE-03.
 
 ## Scope
 **In scope**
 - Login endpoint, JWT issuing and validation, global auth guard, role guard.
-- Login and logout screens; session handling in the web app.
-- CORS configuration.
+- Password storage and the support procedure (Q-4); CORS (Q-6).
+- README: test credentials and a curl login example.
 
 **Out of scope**
-- User management UI, sign-up, password reset UI.
-- The token transport for write requests (HU-02 Q-1).
+- Login and logout screens, session storage (sibling HU-FE-03).
+- User management, sign-up, password reset UI.
 
 ## Open questions
 - **Q-1** — Login via `GET /auth/login?username=…&password=…` puts credentials in URLs (server logs, browser history, proxies). Keep it?
@@ -65,37 +68,31 @@ an admin token or leak credentials, so each one is an open question below.
 - **Q-3** — Tokens that never expire stay valid forever if stolen. Keep it?
   - **Proposed:** expire after `JWT_EXPIRES_IN` (default `1h`); on a 401 the web app returns to login.
   - **Answer:** _pending_
-- **Q-4** — Where does the web app keep the token? The PDF says `localStorage` (readable by any XSS).
-  - **Proposed:** `localStorage` as requested, mitigated by Q-3's expiry and by never rendering raw HTML; document the trade-off. Alternative if you prefer: an httpOnly cookie set by a Next.js route handler (more work, stronger).
-  - **Answer:** _pending_
-- **Q-5** — Support wants to read forgotten passwords from the database, which requires plain-text storage. Keep it?
+- **Q-4** — Support wants to read forgotten passwords from the database, which requires plain-text storage. Keep it?
   - **Proposed:** bcrypt hashes; support resets a password with a command `npm run user:reset-password -w api -- --username … --password …` instead of reading it.
   - **Answer:** _pending_
-- **Q-6** — The 401 message says whether the user exists or the password is wrong (user enumeration). Keep it?
+- **Q-5** — The 401 message says whether the user exists or the password is wrong (user enumeration). Keep it?
   - **Proposed:** one generic message, "Invalid username or password", for both cases.
   - **Answer:** _pending_
-- **Q-7** — CORS open to any origin. Keep it?
+- **Q-6** — CORS open to any origin. Keep it?
   - **Proposed:** allow only `WEB_ORIGIN` (default `http://localhost:3001`) from `api/src/config.ts`.
   - **Answer:** _pending_
-- **Q-8** — The login identifier: the PDF calls it `username` but the values are emails. Validate the email format?
+- **Q-7** — The login identifier: the PDF calls it `username` but the values are emails. Validate the email format?
   - **Proposed:** treat it as an opaque, case-insensitive username (no email validation).
   - **Answer:** _pending_
 
 ## Acceptance criteria
-- [ ] AC1: Given valid credentials, When I log in, Then I receive `{ accessToken }`, an HS256 JWT signed with the API's secret, carrying my role (and expiry per Q-3).
-- [ ] AC2: Given invalid credentials, When I log in, Then I receive 401 with the message decided in Q-6.
-- [ ] AC3: Given a request to products or categories without a token or with an invalid, expired, or forged token, Then the API answers 401.
-- [ ] AC4: Given the login screen, When I log in with a valid user, Then the session persists across reloads (per Q-4), I reach the catalog, and every API request carries the token.
-- [ ] AC5: Given a `manager` token, When it creates, edits, or deletes a product, Then the API answers 403.
-- [ ] AC6: Given an active session, When I log out, Then the token is discarded and I am back on the login screen.
-- [ ] AC7: The README lists the test credentials and a login example (curl).
+- [ ] AC1: Given valid credentials, When I call the login endpoint, Then I receive `{ accessToken }`, an HS256 JWT signed with the API's secret, carrying my role (and expiry per Q-3).
+- [ ] AC2: Given invalid credentials, Then the API answers 401 with the message decided in Q-5.
+- [ ] AC3: A request to products or categories without a token, or with an invalid, expired, or forged token, answers 401.
+- [ ] AC4: A `manager` token that creates, edits, or deletes a product gets 403.
+- [ ] AC5: Only the configured web origin passes CORS (Q-6).
+- [ ] AC6: The README lists the test credentials and a login example (curl).
 
 ## Technical plan
 - `api/src/config.ts`: `jwtSecret`, `jwtExpiresIn`, `webOrigin`.
-- `api/src/auth/`: `AuthModule` with `@nestjs/jwt`; `AuthService.login` (bcrypt compare); `AuthController`; a global `JwtAuthGuard` with a `@Public()` decorator for login; a `RolesGuard` + `@Roles('admin')` decorator. Unit tests for both guards and the service (offline, mocked repository).
-- `api/src/main.ts`: CORS per Q-7.
-- `web/src/lib/api.ts`: client that attaches the token and redirects to `/login` on 401; `web/src/lib/session.ts`: token storage per Q-4.
-- `web/src/app/login/page.tsx`, logout action in the header.
+- `api/src/auth/`: `AuthModule` with `@nestjs/jwt`; `AuthService.login` (bcrypt compare, Q-4); `AuthController`; a global `JwtAuthGuard` with a `@Public()` decorator for login; a `RolesGuard` + `@Roles('admin')` decorator. Unit tests for both guards and the service (offline, mocked repository).
+- `api/src/main.ts`: CORS per Q-6.
 - Update `docs/business-rules.md` (BR-AUTH-*), README credentials section.
 
 ## API contract
@@ -107,21 +104,21 @@ answers differ.
 - 200: `{ "accessToken": "eyJ…" }` — HS256 JWT, claims
   `{ "sub": 1, "username": "admin@prueba.local", "role": "admin", "iat": …, "exp": … }` (Q-3).
 - 400: `{ "statusCode": 400, "message": ["username should not be empty"], "error": "Bad Request" }`
-- 401: `{ "statusCode": 401, "message": "Invalid username or password" }` (Q-6).
+- 401: `{ "statusCode": 401, "message": "Invalid username or password" }` (Q-5).
 
 Every protected endpoint (products, categories):
-- Request header `Authorization: Bearer` followed by the token (HU-02 Q-1).
+- Request header `Authorization: Bearer` followed by the token (HU-BE-02 Q-1).
 - 401 `{ "statusCode": 401, "message": "Unauthorized" }` — missing, invalid, expired, or forged token.
 - 403 `{ "statusCode": 403, "message": "Forbidden resource" }` — role not allowed.
 
-CORS: only the origin in `WEB_ORIGIN` (Q-7).
+CORS: only the origin in `WEB_ORIGIN` (Q-6).
 
 ## Task breakdown
 ```json tasks
 [
   {
     "id": "F30",
-    "story": "HU-03",
+    "story": "HU-BE-03",
     "layer": "api",
     "behavior": "Login endpoint per the contract: issues an HS256 JWT with the user's role, signed with the API-side secret; invalid credentials get 401 (AC1, AC2).",
     "verification": "make check-api",
@@ -131,7 +128,7 @@ CORS: only the origin in `WEB_ORIGIN` (Q-7).
   },
   {
     "id": "F31",
-    "story": "HU-03",
+    "story": "HU-BE-03",
     "layer": "api",
     "behavior": "Global JWT guard (401) and role guard (403) per the contract, with CORS restricted per Q-7 (AC3, AC5).",
     "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
@@ -140,29 +137,8 @@ CORS: only the origin in `WEB_ORIGIN` (Q-7).
     ]
   },
   {
-    "id": "F32",
-    "story": "HU-03",
-    "layer": "web",
-    "behavior": "Login page and API client: calls the login endpoint per the contract, stores the session per Q-4, attaches the token to every request, persists across reloads (AC4).",
-    "verification": "make check-web",
-    "depends_on": [
-      "F31"
-    ]
-  },
-  {
-    "id": "F33",
-    "story": "HU-03",
-    "layer": "web",
-    "behavior": "Logout and session expiry: logout discards the token and returns to login; any 401 from the API does the same (AC6).",
-    "verification": "make check-web",
-    "depends_on": [
-      "F31",
-      "F32"
-    ]
-  },
-  {
     "id": "F34",
-    "story": "HU-03",
+    "story": "HU-BE-03",
     "layer": "repo",
     "behavior": "README documents test credentials and a login example (AC7).",
     "verification": "grep -q 'admin@prueba.local' README.md && grep -q 'auth/login' README.md",

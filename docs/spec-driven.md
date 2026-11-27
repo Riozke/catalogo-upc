@@ -8,8 +8,9 @@
 ## The flow
 
 ```
-1. make spec-new KEY=HU-01 [SLUG=…]    → ensures branch feature/HU-01-…
-                                          + specs/HU-01.md (Status: draft)
+1. make spec-new KEY=HU-BE-01 [SLUG=…] → ensures branch feature/HU-BE-01-…
+                                          + specs/HU-BE-01.md (Status: draft,
+                                            Layer and Sibling prefilled)
 2. Paste the story verbatim from the PDF under "## Card (raw)".
 3. AGENT fills the plan: restated goal, scope, testable ACs, repo-aware
    technical plan, the API CONTRACT, task breakdown split by layer (JSON
@@ -17,7 +18,7 @@
    default each. Status stays draft.
 4. HUMAN answers each "Answer:" field (or "as proposed"), adjusts
    scope/plan freely, then flips  Status: draft → accepted.
-5. make spec-intake SPEC=specs/HU-01.md
+5. make spec-intake SPEC=specs/HU-BE-01.md
    → refuses anything not "accepted" or with pending answers
    → inserts the tasks into feature_list.json (collision-checked vs
      feature_list ∪ JOURNAL), flips the spec to in-progress.
@@ -50,42 +51,55 @@ draft ──(human answers + accepts)──► accepted ──(make spec-intake)
 - `spec-validate` rejects: missing sections (including `## API contract`),
   leftover placeholders in angle brackets, questions without Proposed/Answer,
   any `_pending_` answer past draft, a tasks block that doesn't parse or has
-  unfilled fields, a `layer` other than `api` / `web` / `repo`, and a `web`
-  task that does not depend on an `api` task of the spec.
+  unfilled fields, a missing or wrong `Layer:` / `Sibling:` line, a task
+  layer other than the card's layer or `repo`, and a `web` task that does
+  not depend on a task of the backend sibling.
 - `spec-intake` refuses: underscore files, non-`accepted` status, task ids
   colliding with `feature_list.json` ∪ `JOURNAL.md`.
 
-## Layers: backend first, frontend on the contract
+## Cards: one per layer (HU-BE-nn / HU-FE-nn)
 
-Every task has a `layer`, so work lands in small, single-layer commits:
+Each user story of the PDF is split into **two cards** that share the same
+verbatim story:
 
-| Layer | Touches | Typical verification |
-| --- | --- | --- |
-| `api` | only `api/` (+ root files) | `make check-api`, e2e for the endpoint |
-| `web` | only `web/` (+ root files) | `make check-web` |
-| `repo` | root only: README, docs, tooling | a `grep` / doctor check |
+| Card | Layer | Owns | Touches |
+| --- | --- | --- | --- |
+| `HU-BE-nn` | `api` | the `## API contract` and its implementation | only `api/` (+ root files) |
+| `HU-FE-nn` | `web` | the UI built on that contract | only `web/` (+ root files) |
 
-1. The spec's `## API contract` is written first: endpoints, roles, request
-   and response JSON (camelCase, UTC ISO 8601), error statuses and messages.
-2. `api` tasks implement the contract and prove it with tests; they are
-   committed on their own (`feat(api): …`, `feat(products): …`).
-3. `web` tasks build the UI against that contract and **must depend on at
-   least one `api` task of the same spec** (enforced by `spec-validate`).
-   The web app mirrors the contract's shapes in its API client types.
-4. A contract change is a spec edit first, then an `api` task, then the
-   `web` task that adapts — never a silent change on one side.
+A story with no UI (HU-01) has only its backend card. Extras follow the same
+pattern (`HU-BE-E2`, `HU-FE-E3`). Each card has its own spec, branch
+(`feature/HU-BE-02-…`, `feature/HU-FE-02-…`), and `Refs:` trailer.
 
-`scripts/layer-guard.sh` (pre-commit) rejects any commit that stages files
-under both `api/` and `web/`.
+1. The backend card's `## API contract` is written first: endpoints, roles,
+   request and response JSON (camelCase, UTC ISO 8601), error statuses and
+   messages.
+2. The backend card's tasks implement and test the contract; its branch is
+   merged to `main` before the frontend card builds on it.
+3. The frontend card names the backend card in `Sibling:`, lists the
+   endpoints it consumes in its own `## API contract`, and **every `web`
+   task depends on at least one task of the backend sibling** (enforced by
+   `spec-validate`). The web app mirrors the contract's shapes in its API
+   client types.
+4. A contract change is a backend-card edit first, then the frontend card
+   adapts — never a silent change on one side.
+
+Task layers: `api` (backend card), `web` (frontend card), and `repo` for
+root-level work (README, docs) inside either card. `scripts/layer-guard.sh`
+(pre-commit) rejects any commit that stages files under both `api/` and
+`web/`. Use `make check-api` / `make check-web` while working on a task.
 
 ## Conventions
 
-- One spec per story: `specs/<KEY>.md` with keys from the PDF (`HU-01` …
-  `HU-04`, `HU-E1` … `HU-E3`). Emergent tech debt uses `TD-<n>`.
-  Files starting with `_` are infrastructure.
-- Task id ranges per story keep ids readable: HU-01 → F10–F19, HU-02 →
-  F20–F29, HU-03 → F30–F39, HU-04 → F40–F49, HU-E1 → F50–F59,
-  HU-E2 → F60–F69, HU-E3 → F70–F79, TD-n → F80–F89. Always check
+- One spec per card: `specs/<KEY>.md` with `HU-BE-nn` / `HU-FE-nn` keys
+  derived from the PDF stories (`HU-01` … `HU-04`, `HU-E1` … `HU-E3`).
+  Emergent tech debt uses `TD-<n>`. Files starting with `_` are
+  infrastructure (`_example.md` is a backend card, `_example-fe.md` its
+  frontend sibling).
+- Task id ranges per story keep ids readable (backend ids first, frontend
+  ids after them in the same range): HU-01 → F10–F19, HU-02 → F20–F29,
+  HU-03 → F30–F39, HU-04 → F40–F49, HU-E1 → F50–F59, HU-E2 → F60–F69,
+  HU-E3 → F70–F79, TD-n → F80–F89. Always check
   `feature_list.json` **and** `JOURNAL.md` before picking one.
 - Requirements that conflict with security or data integrity are raised as
   open questions, never silently "fixed" or silently implemented

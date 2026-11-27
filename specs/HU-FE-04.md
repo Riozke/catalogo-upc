@@ -1,10 +1,13 @@
-<!-- Draft written by the agent. HUMAN: review, edit anything freely, then
-     flip Status: draft → accepted and run `make spec-intake SPEC=specs/HU-04.md`. -->
+<!-- Draft written by the agent. HUMAN: answer every **Answer:** field
+     (or write "as proposed"), edit anything else freely, then flip
+     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-FE-04.md`. -->
 
-# SPEC HU-04 — Read-only product browsing for managers
+# SPEC HU-FE-04 — Read-only product screens for managers (frontend)
 
 Status: draft
-Story: HU-04
+Story: HU-FE-04
+Layer: web
+Sibling: HU-BE-04
 
 ## Card (raw)
 HU-04 · Consulta de productos (rol manager)
@@ -27,56 +30,41 @@ Notas para el equipo técnico
 - Stack obligatorio: Node.js con NestJS (API), ReactJS con Next.js (Front) y PostgreSQL.
 
 ## Restated goal
-A manager logs in and sees the same product list and detail as an admin, with
-no way to create, edit, or delete — hidden in the UI and refused (403) by the
-API, so a manager cannot change the catalog by mistake or on purpose.
+A manager logs in and sees the same product list and detail as an admin,
+with no create, edit, or delete controls and no way to reach the form pages —
+built on the contract of the sibling card HU-BE-04.
 
 ## Scope
 **In scope**
 - Role-aware rendering of the products list and detail.
-- Route protection for the create and edit pages in the web app.
-- E2E proof that the API refuses manager writes.
+- Route protection for the create and edit pages.
 
 **Out of scope**
-- New endpoints (managers use the HU-02 GET endpoints).
-- Any manager-only feature beyond read access.
+- Enforcing permissions (the API does it — sibling HU-BE-04).
 
 ## Open questions
 None — requirements were clear.
 
 ## Acceptance criteria
-- [ ] AC1: Given a `manager` session, When I open the products screen, Then I see the list with UpcDescription, UpcCode, Category, SubCategory, date added, and date modified.
-- [ ] AC2: Given an existing product, When a manager opens its detail, Then all fields are shown.
-- [ ] AC3: Given a `manager` session, Then no create, edit, or delete controls are rendered, and navigating directly to the create or edit pages redirects to the list.
-- [ ] AC4: Given a `manager` token, When it calls POST, PUT/PATCH, or DELETE on products directly, Then the API answers 403.
+- [ ] AC1: Given a `manager` session, Then the list shows UpcDescription, UpcCode, Category, SubCategory, date added, and date modified, and the detail shows all fields.
+- [ ] AC2: No create, edit, or delete controls are rendered for a manager.
+- [ ] AC3: Navigating directly to the create or edit pages as a manager redirects to the list.
 
 ## Technical plan
-- `web/src/lib/session.ts`: expose the role decoded from the token (display only — authorization stays in the API).
+- `web/src/lib/session.ts`: expose the role decoded from the token (display only).
 - `web/src/app/products/`: render action controls only for `admin`; guard the `new` and `[id]/edit` pages.
-- `api/test/roles.e2e-spec.ts`: manager token → 403 on every write route; GETs → 200.
 
 ## API contract
-No new endpoints: a manager uses the HU-02 GET endpoints with the same
-responses. Writes (`POST`, `PUT`, `PATCH`, `DELETE` on `/products`) answer
-403 `{ "statusCode": 403, "message": "Forbidden resource" }` (HU-03 contract).
-The web app reads the role from the token's `role` claim for display only.
+Consumes `specs/HU-BE-04.md` (and the HU-BE-02 GET endpoints): managers read
+with the same responses; writes would answer 403, so the UI never offers them.
+The role comes from the token's `role` claim (HU-BE-03 contract).
 
 ## Task breakdown
 ```json tasks
 [
   {
-    "id": "F40",
-    "story": "HU-04",
-    "layer": "api",
-    "behavior": "The API refuses every product write from a manager token with 403 and serves list and detail with 200, per the contract (AC1, AC2, AC4).",
-    "verification": "make db-up && npm run test:e2e -w api -- roles",
-    "depends_on": [
-      "F22"
-    ]
-  },
-  {
     "id": "F41",
-    "story": "HU-04",
+    "story": "HU-FE-04",
     "layer": "web",
     "behavior": "Managers see list and detail without create, edit, or delete controls (AC1-AC3).",
     "verification": "make check-web",
@@ -88,7 +76,7 @@ The web app reads the role from the token's `role` claim for display only.
   },
   {
     "id": "F42",
-    "story": "HU-04",
+    "story": "HU-FE-04",
     "layer": "web",
     "behavior": "Direct navigation to the create or edit pages as a manager redirects to the list (AC3).",
     "verification": "make check-web",

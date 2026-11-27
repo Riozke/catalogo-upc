@@ -63,15 +63,19 @@ harness-selftest: ## Self-tests of the harness scripts (temp git repos, no netwo
 	@bash scripts/story-ref.sh --self-test
 	@bash scripts/layer-guard.sh --self-test
 
-branch: ## Create/switch the branch for a story: make branch KEY=HU-01 [SLUG=initial-load] [TYPE=feature|fix|chore]
+branch: ## Create/switch the branch for a card: make branch KEY=HU-BE-01 [SLUG=initial-load] [TYPE=feature|fix|chore]
 	@test -n "$(KEY)" || { echo "usage: make branch KEY=<KEY> [SLUG=short-desc]"; exit 2; }
 	@bash scripts/spec-branch.sh "$(KEY)" "$(SLUG)" "$(or $(TYPE),feature)"
 
-spec-new: ## Ensure the story's branch, then scaffold its spec: make spec-new KEY=HU-01 [SLUG=initial-load]
+spec-new: ## Ensure the card's branch, then scaffold its spec: make spec-new KEY=HU-BE-01 [SLUG=initial-load]
 	@test -n "$(KEY)" || { echo "usage: make spec-new KEY=<KEY> [SLUG=short-desc]"; exit 2; }
 	@bash scripts/spec-branch.sh "$(KEY)" "$(SLUG)"
 	@test ! -f "specs/$(KEY).md" || { echo "specs/$(KEY).md already exists"; exit 1; }
 	@sed -e 's/<KEY>/$(KEY)/g' specs/_template.md > "specs/$(KEY).md"
+	@case "$(KEY)" in \
+	  *-BE-*) sed -i -e 's/^Layer: .*/Layer: api/' -e "s/^Sibling: .*/Sibling: $$(echo '$(KEY)' | sed 's/-BE-/-FE-/')/" "specs/$(KEY).md" ;; \
+	  *-FE-*) sed -i -e 's/^Layer: .*/Layer: web/' -e "s/^Sibling: .*/Sibling: $$(echo '$(KEY)' | sed 's/-FE-/-BE-/')/" "specs/$(KEY).md" ;; \
+	esac
 	@echo "Created specs/$(KEY).md — paste the story under '## Card (raw)' (docs/spec-driven.md)"
 
 spec-check: ## Validate the spec example + all specs in specs/

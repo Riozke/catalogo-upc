@@ -9,28 +9,31 @@
   stories enter it only when someone starts them. It defines the *what* and
   the *proof*; the *how* is produced by the session that executes it.
 
-There is no external tracker: story keys (`HU-01` …) come from the PDF, and
+There is no external tracker: each PDF story (`HU-01` …) becomes a backend
+card `HU-BE-nn` and, when it has UI, a frontend card `HU-FE-nn`
+(`docs/spec-driven.md` → "Cards"). Card keys, specs, and
 `PROGRESS.md` + `feature_list.json` + `JOURNAL.md` are the board.
 
 ## Priority order
 
-HU-01 → HU-03 → HU-02 → HU-04 (Must), then HU-E1 → HU-E2 → HU-E3 (Extra,
-only after every Must story is `passing`). HU-03 comes before HU-02 because
-the product endpoints are protected from the start.
+HU-BE-01 → HU-BE-03 → HU-FE-03 → HU-BE-02 → HU-FE-02 → HU-BE-04 →
+HU-FE-04 (Must), then the HU-E1 … HU-E3 cards (Extra, only after every Must
+card is `passing`). Auth comes before products because the product endpoints
+are protected from the start; each backend card lands before its frontend
+sibling.
 
 ## Planned path
 
-Every user story goes through `docs/spec-driven.md`.
+Every card goes through `docs/spec-driven.md`.
 
 ## Direct procedure (trivial or emergent work only)
 
 1. **Definition of Ready:** the outcome must be translatable into an
    executable check; otherwise write a spec.
 2. Branch: `make branch KEY=TD-1 SLUG=short-desc TYPE=fix|chore`.
-3. Decompose into 1..N features (`id`, `story`, `layer`, `behavior`,
-   `verification`, `depends_on`), split by layer: backend (`api`) first,
-   frontend (`web`) depending on it, root-level (`repo`) for docs/tooling.
-   The agent drafts; the developer approves.
+3. Decompose into 1..N features (`id`, `story` = card key, `layer`,
+   `behavior`, `verification`, `depends_on`), one layer per card. The agent
+   drafts; the developer approves.
 4. **Intake commit first:** `chore(harness): intake TD-1 as F80`.
 5. Execute under the session routine (`AGENTS.md`).
 6. Close: `passing` + evidence, a `JOURNAL.md` entry with the key, merge to

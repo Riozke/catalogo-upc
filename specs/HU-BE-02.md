@@ -1,11 +1,13 @@
 <!-- Draft written by the agent. HUMAN: answer every **Answer:** field
      (or write "as proposed"), edit anything else freely, then flip
-     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-02.md`. -->
+     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-BE-02.md`. -->
 
-# SPEC HU-02 — Product management (CRUD)
+# SPEC HU-BE-02 — Product management API (backend)
 
 Status: draft
-Story: HU-02
+Story: HU-BE-02
+Layer: api
+Sibling: HU-FE-02
 
 ## Card (raw)
 HU-02 · Gestión de productos (CRUD)
@@ -44,21 +46,22 @@ Endpoints esperados (sección 9 del PDF)
 - GET /categories/:categoryCode/subcategories — Lista las subcategorías de una categoría (solo lectura) (admin, manager)
 
 ## Restated goal
-An admin manages products end to end from the web app: a table with every
-product, a detail view, a create/edit form with validated Category →
-SubCategory lists, and delete with confirmation. The API validates every rule
-itself (400, 404, duplicate UPC) and is protected by HU-03. Several prescribed
-mechanics weaken integrity or security, so they are open questions below.
+The API lets an admin list, read, create, update, and delete products, and
+serves the read-only Category and SubCategory lists the form needs. It
+enforces every rule itself (400, 404, duplicate UPC, SubCategory belongs to
+Category), sets the audit fields, and is protected by HU-BE-03. Several
+prescribed mechanics weaken integrity or security, so they are open questions
+below. The UI is the sibling card HU-FE-02.
 
 ## Scope
 **In scope**
-- Products REST endpoints, read-only category and subcategory endpoints.
-- Products table, detail, create/edit form, delete with confirmation.
-- Validation and error handling in API and web.
+- Products REST endpoints (list, detail, create, update, delete).
+- Read-only category and subcategory endpoints.
+- Validation, error responses, server-side audit fields, UTC ISO 8601 dates.
 
 **Out of scope**
+- The products screens (sibling HU-FE-02).
 - Category / SubCategory CRUD.
-- Manager-specific UI (HU-04) and the dependent selector polish (HU-E3).
 
 ## Open questions
 - **Q-1** — Token in the request body (`token` field) for create, edit, and delete, but in `Authorization: Bearer` for GETs. Keep the split?
@@ -84,26 +87,24 @@ mechanics weaken integrity or security, so they are open questions below.
   - **Answer:** _pending_
 
 ## Acceptance criteria
-- [ ] AC1: Given a session, When I open the products screen, Then a table shows every product with UpcDescription, UpcCode, Category, SubCategory, date added, and date modified.
-- [ ] AC2: Given an existing product, When I open its detail, Then I see all its fields.
-- [ ] AC3: Given an unknown id, When I get, edit, or delete it, Then the API answers 404 with a clear message and the web app shows it.
-- [ ] AC4: Given a create/edit without upcCode, categoryCode, or subCategoryCode, Then nothing is saved and the field is flagged (web) and the API answers 400 naming the field.
-- [ ] AC5: Given an existing upcCode, When I create another product with it, Then nothing is saved and I am told the code already exists (per Q-4).
-- [ ] AC6: The form picks Category and SubCategory from lists of existing values, and the API rejects a SubCategory that does not belong to the Category (400).
-- [ ] AC7: Saving a product records the audit fields (per Q-3) and shows a confirmation with the updated list.
-- [ ] AC8: Deleting asks for confirmation and the product disappears from the list.
-- [ ] AC9: Writes carry the session token (transport per Q-1); unexpected errors follow Q-5. Dates are UTC ISO 8601.
+- [ ] AC1: GET /products returns every product with all contract fields; GET /products/:id returns one product.
+- [ ] AC2: An unknown id answers 404 with a clear message on get, update, and delete.
+- [ ] AC3: Create or update without upcCode, categoryCode, or subCategoryCode answers 400 naming the field.
+- [ ] AC4: Create with an existing upcCode answers 409 and saves nothing (Q-4).
+- [ ] AC5: A SubCategory that does not belong to the Category answers 400.
+- [ ] AC6: Audit fields are set per Q-3; dates are UTC ISO 8601.
+- [ ] AC7: The category endpoints return the existing Categories and the SubCategories of one Category.
+- [ ] AC8: Writes require the admin role; the token transport follows Q-1; unexpected errors follow Q-5.
 
 ## Technical plan
-- `api/src/products/`: module, controller, service, DTOs (create/update) with validation; mapping between entity and camelCase API shape; unit tests for validation, 404, duplicate UPC, SubCategory-belongs-to-Category.
+- `api/src/products/`: module, controller, service, DTOs (create/update) with validation; mapping between entity and the camelCase contract shape; unit tests for validation, 404, duplicate UPC, SubCategory-belongs-to-Category.
 - `api/src/categories/`: read-only controller for `GET /categories` and `GET /categories/:categoryCode/subcategories`.
 - `api/src/common/`: global exception filter (Q-5), ISO 8601 date serialization.
-- `web/src/app/products/`: list page, `[id]` detail page, `new` and `[id]/edit` form pages, delete confirmation; shared form component under `web/src/components/`.
-- E2E: `api/test/products.e2e-spec.ts` covering the CRUD happy path and the error codes.
+- E2E: `api/test/products-read.e2e-spec.ts` and `api/test/products-write.e2e-spec.ts` against the docker-compose database.
 - Update `docs/business-rules.md` (BR-CAT-001…004, BR-DATE-001).
 
 ## API contract
-All endpoints require the token (HU-03 contract); JSON is camelCase; dates are
+All endpoints require the token (HU-BE-03 contract); JSON is camelCase; dates are
 UTC ISO 8601 strings (`2026-01-15T14:30:00Z`). Shapes follow the Proposed
 defaults of the open questions.
 
@@ -138,7 +139,7 @@ Error bodies:
 [
   {
     "id": "F20",
-    "story": "HU-02",
+    "story": "HU-BE-02",
     "layer": "api",
     "behavior": "Read-only category and subcategory endpoints per the contract (AC6).",
     "verification": "make check-api",
@@ -148,7 +149,7 @@ Error bodies:
   },
   {
     "id": "F21",
-    "story": "HU-02",
+    "story": "HU-BE-02",
     "layer": "api",
     "behavior": "Products read endpoints per the contract: list and detail, 404 for unknown ids, UTC ISO 8601 dates (AC1-AC3).",
     "verification": "make check-api && make db-up && npm run test:e2e -w api -- products-read",
@@ -158,7 +159,7 @@ Error bodies:
   },
   {
     "id": "F22",
-    "story": "HU-02",
+    "story": "HU-BE-02",
     "layer": "api",
     "behavior": "Products write endpoints per the contract: create, update, delete with 400 (required fields, SubCategory/Category mismatch), 404, 409 duplicate UPC, server-side audit fields, admin-only (AC3-AC7, AC9).",
     "verification": "make check-api && make db-up && npm run test:e2e -w api -- products-write",
@@ -168,57 +169,12 @@ Error bodies:
   },
   {
     "id": "F23",
-    "story": "HU-02",
+    "story": "HU-BE-02",
     "layer": "api",
     "behavior": "Global error handling per the contract's 500 shape (Q-5) (AC9).",
     "verification": "make check-api",
     "depends_on": [
       "F22"
-    ]
-  },
-  {
-    "id": "F24",
-    "story": "HU-02",
-    "layer": "web",
-    "behavior": "Products table built on GET /products: all products with description, UPC, category, subcategory, date added, date modified (AC1).",
-    "verification": "make check-web",
-    "depends_on": [
-      "F21",
-      "F32"
-    ]
-  },
-  {
-    "id": "F25",
-    "story": "HU-02",
-    "layer": "web",
-    "behavior": "Product detail page built on GET /products/:id, with a clear not-found message on 404 (AC2, AC3).",
-    "verification": "make check-web",
-    "depends_on": [
-      "F21",
-      "F24"
-    ]
-  },
-  {
-    "id": "F26",
-    "story": "HU-02",
-    "layer": "web",
-    "behavior": "Create and edit form: required-field validation, Category and SubCategory lists from the category endpoints, 400/404/409 messages, confirmation and refreshed list on save (AC4-AC7).",
-    "verification": "make check-web",
-    "depends_on": [
-      "F20",
-      "F22",
-      "F25"
-    ]
-  },
-  {
-    "id": "F27",
-    "story": "HU-02",
-    "layer": "web",
-    "behavior": "Delete from the table with a confirmation dialog; the product disappears on success (AC8).",
-    "verification": "make check-web",
-    "depends_on": [
-      "F22",
-      "F24"
     ]
   }
 ]

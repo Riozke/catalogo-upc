@@ -19,18 +19,19 @@ authenticated users browse and manage them.
 
 ## User stories
 
-| Key | Story | Priority |
-| --- | --- | --- |
-| HU-01 | Catalog structure (Category → SubCategory → Product) and initial CSV load | Must |
-| HU-02 | Product CRUD (API + front end) | Must |
-| HU-03 | Authentication (JWT HS256, login/logout) | Must |
-| HU-04 | Read-only product browsing for the `manager` role | Must |
-| HU-E1 | Unit tests for product rules and auth | Extra |
-| HU-E2 | `/health` endpoint used as a docker-compose healthcheck | Extra |
-| HU-E3 | Dependent Category → SubCategory selector | Extra |
+| Key | Story | Priority | Cards |
+| --- | --- | --- | --- |
+| HU-01 | Catalog structure (Category → SubCategory → Product) and initial CSV load | Must | HU-BE-01 |
+| HU-02 | Product CRUD (API + front end) | Must | HU-BE-02, HU-FE-02 |
+| HU-03 | Authentication (JWT HS256, login/logout) | Must | HU-BE-03, HU-FE-03 |
+| HU-04 | Read-only product browsing for the `manager` role | Must | HU-BE-04, HU-FE-04 |
+| HU-E1 | Unit tests for product rules and auth | Extra | to refine |
+| HU-E2 | `/health` endpoint used as a docker-compose healthcheck | Extra | to refine |
+| HU-E3 | Dependent Category → SubCategory selector | Extra | to refine |
 
-Extras only score if every Must story is complete. Each story gets one spec
-in `specs/<KEY>.md` (see `docs/spec-driven.md`).
+Extras only score if every Must story is complete. Each story is split into a
+backend card and a frontend card, each with its own spec in
+`specs/<KEY>.md` (see `docs/spec-driven.md` → "Cards").
 
 ## Expected endpoints (minimum)
 
@@ -83,19 +84,19 @@ of the story it belongs to, and the human answers it.
 
 | Requirement in the PDF | Risk | Raised in |
 | --- | --- | --- |
-| Credentials sent as query params on `GET /auth/login` | Leak via logs, history, proxies | HU-03 |
-| Front end sends `JWT_SECRET` (`X-Jwt-Secret`) and the API signs/validates with it | Anyone can forge an admin token | HU-03 |
-| Tokens never expire | Stolen tokens are valid forever | HU-03 |
-| Token stored in `localStorage` | XSS exfiltration | HU-03 |
-| Passwords readable from the database by support | Plain-text credential storage | HU-03 |
-| Login error says whether the user exists | User enumeration | HU-03 |
-| CORS open to any origin | Cross-site abuse | HU-03 |
-| Token in the request body for writes | Non-standard, leaks into body logs | HU-02 |
-| Delete via `GET /products/:id/delete` | CSRF / prefetch deletes | HU-02 |
-| Audit fields (`DateAdded`, `AddedBy`, …) sent by the client | Audit trail can be forged | HU-02 |
-| Duplicate check by downloading the full product list | Race condition, does not scale | HU-02 |
-| Unexpected errors return full technical detail | Information disclosure | HU-02 |
-| UPC stored as a number | Leading zeros lost | HU-01 |
-| Load every row "as is" while the CSV has malformed / duplicate rows | Conflicts with UPC uniqueness and required fields | HU-01 |
-| Load endpoint callable without a token | Anyone can reload data | HU-01 |
+| Credentials sent as query params on `GET /auth/login` | Leak via logs, history, proxies | HU-BE-03 |
+| Front end sends `JWT_SECRET` (`X-Jwt-Secret`) and the API signs/validates with it | Anyone can forge an admin token | HU-BE-03 |
+| Tokens never expire | Stolen tokens are valid forever | HU-BE-03 |
+| Token stored in `localStorage` | XSS exfiltration | HU-FE-03 |
+| Passwords readable from the database by support | Plain-text credential storage | HU-BE-03 |
+| Login error says whether the user exists | User enumeration | HU-BE-03 |
+| CORS open to any origin | Cross-site abuse | HU-BE-03 |
+| Token in the request body for writes | Non-standard, leaks into body logs | HU-BE-02 |
+| Delete via `GET /products/:id/delete` | CSRF / prefetch deletes | HU-BE-02 |
+| Audit fields (`DateAdded`, `AddedBy`, …) sent by the client | Audit trail can be forged | HU-BE-02 |
+| Duplicate check by downloading the full product list | Race condition, does not scale | HU-BE-02 |
+| Unexpected errors return full technical detail | Information disclosure | HU-BE-02 |
+| UPC stored as a number | Leading zeros lost | HU-BE-01 |
+| Load every row "as is" while the CSV has malformed / duplicate rows | Conflicts with UPC uniqueness and required fields | HU-BE-01 |
+| Load endpoint callable without a token | Anyone can reload data | HU-BE-01 |
 | Commit the `.env` file to the public repo | Secret exposure | README deliverable |
