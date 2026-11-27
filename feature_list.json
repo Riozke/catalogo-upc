@@ -92,12 +92,12 @@
       "layer": "api",
       "behavior": "Idempotent load command: records every source line, inserts valid rows with ON CONFLICT DO NOTHING (existing rows never overwritten), creates only the missing admin and manager users with bcrypt hashes from SEED_ADMIN_PASSWORD and SEED_MANAGER_PASSWORD (read in config.ts, listed in .env.example), prints the summary per the contract; a second run changes no counts or data (AC3-AC6).",
       "verification": "make db-up && npm run migrate -w api && npm run test:e2e -w api -- load",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F10",
         "F11"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make db-up, npm run migrate -w api, npm run test:e2e -w api -- load: 13/13 against a throwaway database (productos_upc_e2e, created and dropped by the test). Real run (make load): categories=5 subcategories=17 products=107 rejected=12 warnings=0, users created=2; second run: all created counts 0, totals unchanged, staging rows 120. Mutation check: turning ON CONFLICT DO NOTHING into DO UPDATE made 3 e2e tests fail. Exit code 1 verified for a missing seed password and an unreachable database. make check OK. Commits 835985f, 10a2070, 29b76e4."
     },
     {
       "id": "F13",

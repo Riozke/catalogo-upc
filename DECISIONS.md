@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — How the load runs (HU-BE-01 F12)
+
+- **Decision:** `npm run load -w api` (`make load`) builds the project, then runs `api/src/load/load.command.js`. `runLoad` validates the whole file first, then does everything in one transaction: categories, subcategories, and products are inserted with `ON CONFLICT DO NOTHING`; every source line is upserted into `product_import_rows` by line; missing seed users are created. The first summary line counts what this run created; two closing lines give the skipped rows and the catalog totals. A SubCategory already in the database keeps its Category: a row that pairs it with another one is rejected. The staging row of a re-run reflects the latest run, so rows loaded on the first run read `existing` afterwards.
+- **Why:** one transaction means a failure (for example a missing seed password) leaves nothing half loaded. Counting what the run created makes idempotency visible (`products=0` on a re-run) while the totals line shows the catalog is intact. Checking existing parents keeps BR-CAT-003 true across runs, not only inside one file. The load is tested against a throwaway database so it can never touch the developer's data.
+
 ## 2026-11-27 — Physical schema of the catalog (HU-BE-01 F10)
 
 - **Decision:** five tables in one migration (`CreateCatalog`). `categories` and `subcategories` carry a unique `code` and a nullable `name`. `products` stores `upc_code char(12)` behind a unique index and `CHECK (upc_code ~ '^[0-9]{12}$')`, `CHECK (updated_date >= date_added)`, a non-unique `source_id`, `timestamptz` dates, and a NOT NULL `subcategory_id`; a product has no Category column, its Category is reached through its SubCategory. Foreign keys are `ON DELETE RESTRICT`. `users` has `username` (unique), `password_hash`, and a `role` CHECK for `admin` / `manager`. `product_import_rows` keeps one row per file line (unique `line`) with `raw_text`, `source_id`, `status` (`loaded`, `existing`, `duplicate`, `rejected`), and `reason`. Ids are identity columns.
