@@ -2,7 +2,7 @@
 
 ## Current status
 - HU-BE-01 is complete and merged into `main`.
-- HU-BE-03 (auth) is in progress on `feature/HU-BE-03-auth`: spec accepted and taken in, F35 (lowercase username constraint) F30 (`POST /auth/login`) and F31 (guards, CORS) passing. Remaining: F36 reset-password command, F34 docs.
+- HU-BE-03 (auth) is in progress on `feature/HU-BE-03-auth`: spec accepted and taken in, F35 (lowercase username constraint), F30 (`POST /auth/login`) and F31 (guards, CORS) passing. Remaining: F36 reset-password command, F34 docs.
 - Active feature: none (F36 is next).
 - Local database runs on port 5433 through the git-ignored `.env`, which also holds the seed passwords (copied from `.env.example`).
 
