@@ -229,7 +229,7 @@
       "layer": "api",
       "behavior": "Read-only category and subcategory endpoints per the contract, with 401 without a token and 404 for an unknown Category (AC7, AC8).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F31"
       ],
