@@ -444,9 +444,9 @@
       "layer": "api",
       "behavior": "The scaffold app e2e (api/test/app.e2e-spec.ts) boots AppModule and passes: the migration files load under the e2e runner (today it fails with \"The requested module 'typeorm' does not provide an export named 'MigrationInterface'\"), and its root-route assertion matches the auth guard (401 without a token, 200 with one).",
       "verification": "make db-up && npm run test:e2e -w api",
-      "state": "active",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — npm run test:e2e -w api: 8 files, 159 tests (was 1 failed). Root cause: the migrations imported MigrationInterface and QueryRunner as values, so Node failed to import the .ts files TypeORM globs under Vitest; both are now import type. The root route test now expects 401 without a token and 200 with a signed token. make check OK."
     }
   ]
 }
