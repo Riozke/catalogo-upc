@@ -1,0 +1,4 @@
+# Link commits to user stories by deriving the key from the branch name.
+# No-op on branches without a key (main, chore/*, etc.).
+case "$2" in merge|squash) exit 0 ;; esac
+bash scripts/story-ref.sh apply "$1"

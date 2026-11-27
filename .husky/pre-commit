@@ -1,0 +1,2 @@
+npx lint-staged
+bash scripts/registration-guard.sh check

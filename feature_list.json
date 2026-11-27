@@ -17,33 +17,33 @@
       "id": "F00",
       "behavior": "Seed: the unit test framework runs offline — the API test suite passes with no network and no external services.",
       "verification": "npm test",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: `npm test` → vitest 1 file, 1 test passed, ~0.2s, offline."
     },
     {
       "id": "F01",
       "behavior": "Seed: lint and typecheck pass across both workspaces (api, web).",
       "verification": "npm run lint && npm run typecheck",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: `npm run lint` → oxlint 0 warnings/0 errors (api), eslint clean (web); `npm run typecheck` → tsc --noEmit clean in api and web."
     },
     {
       "id": "F02",
       "behavior": "Seed: the harness validates itself — doctor passes and every harness script passes its self-test.",
       "verification": "make doctor && make harness-selftest",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: `make doctor` → doctor OK; `make harness-selftest` → registration-guard 8/8, spec-validate 5/5, spec-intake 3/3, spec-branch 5/5, story-ref 4/4."
     },
     {
       "id": "F03",
       "behavior": "Seed: production builds of api and web succeed.",
       "verification": "npm run build",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: `npm run build` → nest build OK, next build OK (routes / and /_not-found), ~3s."
     }
   ]
 }
