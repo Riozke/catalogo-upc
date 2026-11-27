@@ -24,6 +24,16 @@ db-down: ## Stop PostgreSQL (data volume is kept)
 db-reset: ## Drop the database volume and start from scratch
 	docker compose down -v
 
+migrate: ## Run pending TypeORM migrations (needs make db-up)
+	npm run migrate -w api
+
+migration-generate: ## Generate a migration from entity changes: make migration-generate NAME=CreateCatalog
+	@test -n "$(NAME)" || { echo "usage: make migration-generate NAME=<PascalCaseName>"; exit 2; }
+	npm run migration:generate -w api -- src/db/migrations/$(NAME)
+
+migration-revert: ## Revert the last executed migration
+	npm run migration:revert -w api
+
 dev-api: ## Run the API in watch mode (http://localhost:3000)
 	npm run dev:api
 
@@ -76,6 +86,7 @@ doctor: ## Validate harness structure and tooling
 check: doctor spec-check lint typecheck test ## Full verification (done gate)
 	@echo "✔ check OK"
 
-.PHONY: help env setup db-up db-down db-reset dev-api dev-web dev build lint \
+.PHONY: help env setup db-up db-down db-reset migrate migration-generate \
+        migration-revert dev-api dev-web dev build lint \
         typecheck test harness-selftest branch spec-new spec-check spec-intake \
         doctor check

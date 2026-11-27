@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — TypeORM with PostgreSQL; migrations run from the compiled build
+
+- **Decision:** TypeORM 1.x via `@nestjs/typeorm` and the `pg` driver. One options builder (`api/src/db/typeorm.options.ts`) feeds both the Nest `DatabaseModule` (`autoLoadEntities`) and the CLI data source (`api/src/db/data-source.ts`). `synchronize` is off; the CLI runs against `dist/db/data-source.js` after `nest build`. The API's `config.ts` loads the root `.env` with `process.loadEnvFile`.
+- **Why:** the developer chose TypeORM. Running the CLI on compiled JS avoids a TypeScript loader in an ESM project; a single options builder keeps the app and the CLI pointed at the same database and migrations. Loading `.env` in `config.ts` makes `npm run dev:api` and the CLI work without extra tooling.
+
 ## 2026-11-27 — Draft specs are exempt from the registration guard
 
 - **Decision:** `scripts/registration-guard.sh` lets a commit through when its only non-exempt files are specs whose staged `Status` is `draft` (in addition to `done`).
