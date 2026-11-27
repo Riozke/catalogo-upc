@@ -70,11 +70,11 @@
       "layer": "api",
       "behavior": "Schema through migrations: categories, subcategories, products (UpcCode as char(12) with a 12-digit CHECK and a unique index, a CHECK that updated_date is not earlier than date_added, source_id not unique), users, import rows, with FKs Category → SubCategory → Product (AC1, AC2).",
       "verification": "make db-up && npm run migrate -w api && npm run test:e2e -w api -- schema",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F14"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make db-up, npm run migrate -w api, npm run test:e2e -w api -- schema: 19/19 against the docker-compose database. Migration CreateCatalog verified to apply, revert (all tables dropped), and re-apply. The e2e cases cover char(12) with a unique index, leading zeros kept, 11-digit / scientific-notation / letter UPCs rejected by the CHECK, UpdatedDate before DateAdded rejected, shared source_id allowed, RESTRICT foreign keys, user role CHECK, and one import row per line. make check OK. Commits bd9070b, 017656e, 177e17f."
     },
     {
       "id": "F11",
