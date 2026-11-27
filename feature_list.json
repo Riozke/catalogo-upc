@@ -229,11 +229,11 @@
       "layer": "api",
       "behavior": "Read-only category and subcategory endpoints per the contract, with 401 without a token and 404 for an unknown Category (AC7, AC8).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F31"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK, npm run test:e2e -w api -- catalog-read 8/8 on a throwaway database: categories and subcategories ordered by code, a Category without SubCategories gives [], an unknown Category gives 404 \"Category XXX not found\", a manager reads (200), no token gives 401. Mutation check (drop the ordering and the category filter) failed 3 cases. make check OK. Commit 61dd869."
     },
     {
       "id": "F21",
