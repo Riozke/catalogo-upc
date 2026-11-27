@@ -392,12 +392,12 @@
       "layer": "repo",
       "behavior": "BR-AUTH-002 and the README document the manager rule, the stateless role limit, and the tests that prove it (AC7).",
       "verification": "grep -q 'roles.e2e-spec' docs/business-rules.md && grep -qi 'manager' README.md && grep -qi 'token expires' docs/business-rules.md && make doctor",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F40",
         "F43"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — greps for 'roles.e2e-spec' and 'token expires' in docs/business-rules.md and 'manager' in README.md, make doctor OK; make check OK (161 api unit tests, lint, typecheck, web build). BR-AUTH-002 lists both new tests, the three-field 403, the check-before-validation order, the stateless role limit (role change waits for the 1h token) and the 404 of the PDF delete link; the README Authentication and Products sections say the same; a DECISIONS entry records Q-1 to Q-5."
     }
   ]
 }
