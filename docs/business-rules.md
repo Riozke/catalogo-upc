@@ -11,16 +11,16 @@
 - Notes: the API names are `upcCode`, `categoryCode`, `subCategoryCode`.
 
 ### BR-CAT-002 — UpcCode is unique across the whole catalog
-- Enforced by: pending (HU-01 schema, HU-02 API)
+- Enforced by: unique index `UQ_products_upc_code` and `CHK_products_upc_code_format` on `products.upc_code` (migration `CreateCatalog`); API pending (HU-02)
 - Since: pending
-- Notes: always 12 digits; storage type is an open question in HU-01.
+- Notes: always 12 digits, stored as `char(12)` so leading zeros survive (HU-BE-01 Q-3).
 
 ### BR-CAT-003 — A product's SubCategory must belong to the given Category
-- Enforced by: pending (HU-01 schema, HU-02 API)
+- Enforced by: schema (a product stores only its SubCategory, whose single Category is a NOT NULL foreign key, so a mismatch cannot be stored); CSV row validator for the load; API pending (HU-02)
 - Since: pending
 
 ### BR-CAT-004 — A product belongs to exactly one SubCategory
-- Enforced by: pending (HU-01 schema)
+- Enforced by: `products.subcategory_id` NOT NULL foreign key to `subcategories` (migration `CreateCatalog`)
 - Since: pending
 
 ### BR-LOAD-001 — The initial load can run repeatedly without duplicating data
