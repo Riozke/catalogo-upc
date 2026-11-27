@@ -7,6 +7,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AuthModule } from '../src/auth/auth.module.js';
 import { CategoriesModule } from '../src/categories/categories.module.js';
+import { ProductsModule } from '../src/products/products.module.js';
 import { Category } from '../src/catalog/category.entity.js';
 import { Product } from '../src/catalog/product.entity.js';
 import { SubCategory } from '../src/catalog/sub-category.entity.js';
@@ -40,6 +41,7 @@ function urlFor(database: string): string {
     }),
     AuthModule,
     CategoriesModule,
+    ProductsModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true }) },
@@ -105,6 +107,15 @@ describe('catalog read endpoints (e2e)', () => {
          ('LAC-YOG', 'LAC-YOG', (SELECT id FROM categories WHERE code = 'LAC')),
          ('LAC-LEC', 'LAC-LEC', (SELECT id FROM categories WHERE code = 'LAC')),
          ('BEB-ENE', 'BEB-ENE', (SELECT id FROM categories WHERE code = 'BEB'))`,
+    );
+
+    await dataSource.query(
+      `INSERT INTO products (upc_code, upc_description, subcategory_id, date_added, updated_date, added_by, modified_by)
+       VALUES
+         ('778100434956', 'Milk 1L', (SELECT id FROM subcategories WHERE code = 'LAC-LEC'),
+          '2026-01-19T13:52:50Z', '2026-01-31T14:36:50.789Z', 'mrivera', 'kmartinez'),
+         ('000012345678', 'Energy drink', (SELECT id FROM subcategories WHERE code = 'BEB-ENE'),
+          '2025-11-26T17:03:38Z', '2025-11-26T17:03:38Z', NULL, NULL)`,
     );
 
     adminToken = await login(ADMIN);
@@ -191,6 +202,154 @@ describe('catalog read endpoints (e2e)', () => {
       await request(app.getHttpServer())
         .get('/categories/LAC/subcategories')
         .expect(401);
+    });
+  });
+
+  describe('GET /products', () => {
+    it('lists every product ordered by id with the contract shape', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/products')
+        .set(bearer(adminToken))
+        .expect(200);
+
+      expect(response.body).toEqual([
+        {
+          id: expect.any(Number),
+          upcCode: '778100434956',
+          upcDescription: 'Milk 1L',
+          categoryCode: 'LAC',
+          subCategoryCode: 'LAC-LEC',
+          dateAdded: '2026-01-19T13:52:50Z',
+          updatedDate: '2026-01-31T14:36:50Z',
+          addedBy: 'mrivera',
+          modifiedBy: 'kmartinez',
+        },
+        {
+          id: expect.any(Number),
+          upcCode: '000012345678',
+          upcDescription: 'Energy drink',
+          categoryCode: 'BEB',
+          subCategoryCode: 'BEB-ENE',
+          dateAdded: '2025-11-26T17:03:38Z',
+          updatedDate: '2025-11-26T17:03:38Z',
+          addedBy: null,
+          modifiedBy: null,
+        },
+      ]);
+      expect(response.body[0].id).toBeLessThan(response.body[1].id);
+    });
+
+    it('formats every date as UTC ISO 8601 without milliseconds', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/products')
+        .set(bearer(adminToken))
+        .expect(200);
+
+      for (const product of response.body) {
+        expect(product.dateAdded).toMatch(
+          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/,
+        );
+        expect(product.updatedDate).toMatch(
+          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/,
+        );
+      }
+    });
+
+    it('keeps the leading zeros of a UPC code', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/products')
+        .set(bearer(adminToken))
+        .expect(200);
+
+      expect(
+        response.body.map((p: { upcCode: string }) => p.upcCode),
+      ).toContain('000012345678');
+    });
+
+    it('lets a manager read the list', async () => {
+      await request(app.getHttpServer())
+        .get('/products')
+        .set(bearer(managerToken))
+        .expect(200);
+    });
+
+    it('answers 401 without a token', async () => {
+      await request(app.getHttpServer()).get('/products').expect(401);
+    });
+  });
+
+  describe('GET /products/:id', () => {
+    async function firstId(): Promise<number> {
+      const list = await request(app.getHttpServer())
+        .get('/products')
+        .set(bearer(adminToken))
+        .expect(200);
+      return list.body[0].id;
+    }
+
+    it('returns one product with all its fields', async () => {
+      const id = await firstId();
+
+      const response = await request(app.getHttpServer())
+        .get(`/products/${id}`)
+        .set(bearer(adminToken))
+        .expect(200);
+
+      expect(response.body).toEqual({
+        id,
+        upcCode: '778100434956',
+        upcDescription: 'Milk 1L',
+        categoryCode: 'LAC',
+        subCategoryCode: 'LAC-LEC',
+        dateAdded: '2026-01-19T13:52:50Z',
+        updatedDate: '2026-01-31T14:36:50Z',
+        addedBy: 'mrivera',
+        modifiedBy: 'kmartinez',
+      });
+    });
+
+    it('lets a manager read the detail', async () => {
+      const id = await firstId();
+
+      await request(app.getHttpServer())
+        .get(`/products/${id}`)
+        .set(bearer(managerToken))
+        .expect(200);
+    });
+
+    it('answers 404 with a clear message for an unknown id', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/products/999999')
+        .set(bearer(adminToken))
+        .expect(404);
+
+      expect(response.body).toMatchObject({
+        statusCode: 404,
+        message: 'Product 999999 not found',
+      });
+    });
+
+    it('answers 404, not 500, for an id beyond the integer range', async () => {
+      await request(app.getHttpServer())
+        .get('/products/99999999999')
+        .set(bearer(adminToken))
+        .expect(404);
+    });
+
+    it.each(['abc', '0', '-3', '1.5'])(
+      'answers 400 for the malformed id %s',
+      async (id) => {
+        const response = await request(app.getHttpServer())
+          .get(`/products/${id}`)
+          .set(bearer(adminToken))
+          .expect(400);
+
+        expect(response.body.message).toBe('id must be a positive integer');
+      },
+    );
+
+    it('answers 401 without a token', async () => {
+      await request(app.getHttpServer()).get('/products/1').expect(401);
     });
   });
 });
