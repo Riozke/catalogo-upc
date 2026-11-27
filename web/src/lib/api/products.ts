@@ -5,3 +5,8 @@ import type { Product } from "./types";
 export function listProducts(): Promise<Product[]> {
   return apiFetch<Product[]>("/products");
 }
+
+/** `GET /products/:id`: 404 for an unknown id, 400 when the id is not a positive integer. */
+export function getProduct(id: string): Promise<Product> {
+  return apiFetch<Product>(`/products/${encodeURIComponent(id)}`);
+}
