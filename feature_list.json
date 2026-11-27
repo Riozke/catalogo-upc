@@ -92,7 +92,7 @@
       "layer": "api",
       "behavior": "Idempotent load command: records every source line, inserts valid rows with ON CONFLICT DO NOTHING (existing rows never overwritten), creates only the missing admin and manager users with bcrypt hashes from SEED_ADMIN_PASSWORD and SEED_MANAGER_PASSWORD (read in config.ts, listed in .env.example), prints the summary per the contract; a second run changes no counts or data (AC3-AC6).",
       "verification": "make db-up && npm run migrate -w api && npm run test:e2e -w api -- load",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F10",
         "F11"
