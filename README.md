@@ -98,14 +98,90 @@ password variable is not set.
 |---|---|---|
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | docker-compose | Database settings |
 | `DATABASE_URL` | api | PostgreSQL connection string |
-| `JWT_SECRET`, `JWT_EXPIRES_IN` | api | JWT signing (final handling decided in HU-03) |
+| `JWT_SECRET` | api | Signing secret of the access tokens. Required (the API refuses to start without it) and never exposed to the web app |
+| `JWT_EXPIRES_IN` | api | Token lifetime (default `1h`) |
+| `WEB_ORIGINS` | api | Comma-separated browser origins allowed by CORS (default `http://localhost:3001`) |
 | `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD` | api (initial load) | Initial passwords of `admin@prueba.local` and `manager@prueba.local`; used only when the user does not exist yet |
 | `PORT` | api | API port (default 3000) |
 | `NEXT_PUBLIC_API_URL` | web | API base URL (default http://localhost:3000) |
 
+## Authentication
+
+Every API route needs a token except `POST /auth/login`. Tokens are HS256
+JWTs signed with `JWT_SECRET` (API only) that carry the user's role and expire
+after `JWT_EXPIRES_IN` (default 1 hour). Roles are enforced in the API:
+`admin` can do everything, `manager` can only read (403 on create, edit, and
+delete).
+
+```bash
+# 1. Log in (JSON body, POST only)
+curl -s -X POST http://localhost:3000/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin@prueba.local","password":"Admin123!"}'
+# {"accessToken":"eyJhbGciOi..."}
+
+# 2. Call a protected route with the token (the products and categories
+#    routes arrive with HU-BE-02; GET / already requires it)
+curl -s http://localhost:3000/ -H "Authorization: Bearer <accessToken>"
+```
+
+Errors: `400` for an empty `username` or `password`; `401` with
+`Invalid username or password` for any failed login (the same message whether
+the user is unknown or the password is wrong); `401 Unauthorized` for a
+missing, malformed, forged, or expired token; `403 Forbidden resource` when
+the role is not allowed. `username` is case-insensitive.
+
+**Forgotten password.** Passwords are stored as bcrypt hashes and cannot be
+read back. Support sets a new one:
+
+```bash
+npm run user:reset-password -w api -- --username manager@prueba.local --password 'New-password-1'
+# a password that starts with a dash: --password='--value'
+```
+
+The command needs the database running and exits 1 with a message for an
+unknown user. A password typed on the command line stays in the shell
+history; clear it afterwards or use a throwaway password and change it.
+
+### Deviations from the assessment PDF
+
+The PDF prescribes several mechanisms that would let anyone forge an admin
+token or leak credentials. Each one was raised as an open question and
+decided by the developer (`specs/HU-BE-03.md`, `DECISIONS.md`):
+
+| PDF | Implemented | Why |
+|---|---|---|
+| `GET /auth/login?username=…&password=…` | `POST /auth/login` with a JSON body | Credentials in a URL leak through server logs, browser history, and proxies |
+| The front end sends `JWT_SECRET` in `X-Jwt-Secret` and the API signs with it | The secret lives only in the API's `.env`; the header is ignored | Otherwise anyone can mint an admin token with a secret of their own |
+| Tokens never expire | `JWT_EXPIRES_IN`, default `1h`; no refresh tokens | Limits the damage of a stolen token |
+| Passwords readable from the database | bcrypt hashes and the `user:reset-password` command | Plain-text storage exposes every account |
+| The 401 says whether the user or the password is wrong | One generic message, plus a dummy password comparison | Prevents listing valid usernames |
+| CORS open to any origin | Only the origins in `WEB_ORIGINS` | Defense in depth; the token is still the access control |
+
+The web app (HU-FE-03) follows the same contract: it calls `POST` only, never
+sends `X-Jwt-Secret`, sends the token in `Authorization: Bearer`, and returns
+to the login screen on a 401.
+
 ## Test credentials
 
-_Pending (HU-03)._
+The load creates two users with the passwords of `SEED_ADMIN_PASSWORD` and
+`SEED_MANAGER_PASSWORD` in `.env` (`.env.example` holds placeholders). To use
+the credentials of the assessment, set these two lines in `.env` **before**
+`make load` (the load never changes an existing user; on a database that is
+already loaded, use `user:reset-password` instead):
+
+```bash
+SEED_ADMIN_PASSWORD=Admin123!
+SEED_MANAGER_PASSWORD=Manager123!
+```
+
+| Username | Password | Role | Access |
+|---|---|---|---|
+| `admin@prueba.local` | `Admin123!` | `admin` | Full CRUD |
+| `manager@prueba.local` | `Manager123!` | `manager` | Read only |
+
+These are test credentials for local use only. `.env` is git-ignored and
+never committed.
 
 ## Commands
 
@@ -116,6 +192,7 @@ Run `make help` for the full list. The main ones:
 | `make dev` / `make dev-api` / `make dev-web` | Run the apps |
 | `make db-up` / `make db-down` / `make db-reset` | Manage PostgreSQL |
 | `make migrate` / `make load` | Create the tables / load the CSV |
+| `npm run user:reset-password -w api -- --username … --password …` | Set a new password for a user |
 | `make test` | Unit tests (Vitest, offline) |
 | `make check` | Done gate: harness doctor + specs + lint + typecheck + tests |
 
