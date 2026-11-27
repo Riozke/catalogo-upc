@@ -253,11 +253,11 @@
       "layer": "api",
       "behavior": "Products write endpoints per the contract: create, update (PUT and PATCH), delete with 400 (required fields, UPC format, unknown or mismatched Category and SubCategory), 404, 409 on a duplicate UPC even under parallel creates, server-side audit fields, admin-only with 401 and 403 checks that leave the data unchanged (AC2-AC6, AC8).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- products-write",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F21"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (140 unit tests), npm run test:e2e -w api -- products-write 52/52 on a throwaway database. Covers POST 201 with server-set audit fields (client dateAdded/addedBy/token ignored, the token in the body alone gives 401), each required field named in a 400, UPC format, blank and 256-character descriptions, unknown category / subcategory and a mismatched pair (400, nothing saved), 409 for an existing UPC and exactly one 201 + five 409 for six parallel creates; PUT replacing the editable fields and touching only updatedDate/modifiedBy, a product keeping its own UPC, 409 for another product UPC, updatedDate never before dateAdded for a product dated 2999; PATCH with a partial body, the pair checked against the merged state, an empty body gives 400; DELETE 204 then 404, no GET /products/:id/delete route; 404 for unknown and out-of-range ids, 400 for malformed ids; manager 403 with the data unchanged and no token 401 on every write. Six mutation checks (no @Roles on POST, no 23505 translation, no date floor, no pair check, PATCH ignoring the stored subcategory, delete without the 404) each failed tests. make check OK; the only failing e2e file is the known app.e2e-spec.ts. Commits 6531153, 6bd56d9, b62f250."
     },
     {
       "id": "F23",
