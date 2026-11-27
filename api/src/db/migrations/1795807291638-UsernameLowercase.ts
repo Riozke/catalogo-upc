@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class UsernameLowercase1795807291638 implements MigrationInterface {
   name = 'UsernameLowercase1795807291638';

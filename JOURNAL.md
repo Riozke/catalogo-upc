@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — TD-1 — Scaffold app e2e fails on migration load (F80)
+- Features: F80 → passing.
+- Verification: `make db-up && npm run test:e2e -w api` (8 files, 159 tests); `make check` OK.
+- Commits: see `fix/TD-1-app-e2e-fix` (intake, migration import fix, e2e update).
+- Notes: the migrations imported TypeORM types as values, which Node cannot resolve when TypeORM imports the `.ts` files itself, so the other e2e specs worked around it with explicit migration classes. They still do; replacing that workaround is optional cleanup, not done here.
+
 ## 2026-11-27 — HU-FE-04 — Manager read-only screens (F41, F42, F45)
 - Spec: `specs/HU-FE-04.md` (done). Features: F41, F42, F45 → passing.
 - Verification: F41 `make check-web && ! grep -rnE 'role ?={2,3} ?"admin"' web/src/app web/src/components` (51 web tests, 5 new for `canWrite`; a mutation returning true failed 4); F42 `make check-web && grep -q canWrite web/src/components/admin-only.tsx`; F45 `grep -q HU-FE-04 DECISIONS.md && grep -q canWrite README.md && make doctor`. Browser run as the seeded manager on the local API: list, detail, both write URLs, and forged POST, PUT, PATCH, DELETE answering 403 with the catalog still at 107; an admin session first showed the controls.
