@@ -9,7 +9,11 @@
 - Validate every input at the boundary (DTO + validation pipe) and return
   400 with the offending field; 404 for unknown ids; 401 / 403 for auth.
 - Use the Nest `Logger`, never `console.log` *(doctor-enforced)*.
-- Schema changes only through migrations (reproducible from a clean db).
+- Schema changes only through TypeORM migrations in `src/db/migrations/`
+  (`synchronize` is always off). Entities are `*.entity.ts` files registered
+  with `TypeOrmModule.forFeature()` in their feature module. Generate
+  migrations with `make migration-generate NAME=…` and commit them with the
+  entity change.
 
 ## Web (`web/`, Next.js App Router)
 
@@ -24,7 +28,8 @@
 `process.env` is read only in `api/src/config.ts` and `web/src/config.ts`
 *(doctor-enforced)*. To add a variable:
 
-1. Read it in the workspace's `config.ts` with a safe default.
+1. Read it in the workspace's `config.ts` with a safe default (the API's
+   `config.ts` loads the root `.env` with `process.loadEnvFile`).
 2. Add it to `.env.example` with a comment.
 3. Add a row to the README env table.
 

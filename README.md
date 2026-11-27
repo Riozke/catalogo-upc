@@ -30,6 +30,21 @@ make dev        # API on :3000 and web on :3001
 
 Without `make`: `cp .env.example .env && npm install && docker compose up -d && npm run dev`.
 
+## Database and migrations
+
+The API uses **TypeORM** with PostgreSQL. The schema changes only through
+migrations (`synchronize` is off). Migration files live in `api/src/db/migrations/`.
+
+```bash
+make db-up                                  # PostgreSQL must be running
+npm run migrate -w api                      # run pending migrations (make migrate)
+npm run migration:generate -w api -- src/db/migrations/CreateCatalog   # from entity changes
+npm run migration:revert -w api             # undo the last migration
+npm run migration:show -w api               # list executed / pending migrations
+```
+
+The API and the TypeORM CLI read `DATABASE_URL` from the root `.env`.
+
 ## Initial load
 
 _Pending (HU-01)._
