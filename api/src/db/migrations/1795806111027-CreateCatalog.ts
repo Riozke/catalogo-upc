@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateCatalog1795806111027 implements MigrationInterface {
   name = 'CreateCatalog1795806111027';
