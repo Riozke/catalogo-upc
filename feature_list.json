@@ -265,7 +265,7 @@
       "layer": "api",
       "behavior": "Global exception filter: an unexpected error answers the 500 shape of the contract with an errorId and logs the detail server-side under the same id; HTTP exceptions keep their own shape (AC9).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- errors",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F22"
       ],
