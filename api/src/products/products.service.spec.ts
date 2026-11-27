@@ -1,6 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
+import type { Category } from '../catalog/category.entity.js';
 import type { Product } from '../catalog/product.entity.js';
+import type { SubCategory } from '../catalog/sub-category.entity.js';
 import { ProductsService } from './products.service.js';
 
 function productRow(id: number): Product {
@@ -19,10 +21,13 @@ function productRow(id: number): Product {
 function build(rows: Product[]) {
   const find = vi.fn().mockResolvedValue(rows);
   const findOne = vi.fn().mockResolvedValue(rows[0] ?? null);
-  const service = new ProductsService({
-    find,
-    findOne,
-  } as unknown as Repository<Product>);
+  // Only the read paths are unit-tested here; the writes need a real database
+  // and are covered by api/test/products-write.e2e-spec.ts.
+  const service = new ProductsService(
+    { find, findOne } as unknown as Repository<Product>,
+    {} as Repository<Category>,
+    {} as Repository<SubCategory>,
+  );
   return { service, find, findOne };
 }
 
