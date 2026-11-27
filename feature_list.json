@@ -165,7 +165,7 @@
       "layer": "repo",
       "behavior": "README, .env.example, business rules, and DECISIONS document the test credentials, a curl login example, the new variables, the reset command, and the PDF deviations (AC8).",
       "verification": "grep -q 'admin@prueba.local' README.md && grep -q 'auth/login' README.md && grep -q user:reset-password README.md && grep -q WEB_ORIGINS README.md && grep -q JWT_SECRET .env.example && grep -q WEB_ORIGINS .env.example",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F31",
         "F36"
