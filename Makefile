@@ -97,9 +97,10 @@ check-api: ## Backend gate for an api task: lint + typecheck + unit tests + buil
 	npm test -w api
 	npm run build -w api
 
-check-web: ## Frontend gate for a web task: lint + typecheck + build (web/)
+check-web: ## Frontend gate for a web task: lint + typecheck + test + build (web/)
 	npm run lint -w web
 	npm run typecheck -w web
+	npm test -w web
 	npm run build -w web
 
 check: doctor spec-check lint typecheck test ## Full verification (done gate)

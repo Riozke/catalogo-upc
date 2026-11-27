@@ -289,7 +289,7 @@
       "layer": "web",
       "behavior": "Vitest in web/ wired into make check-web, with tested pure logic: product form validation (required fields, trimming, 255-character description, 12-digit UPC), UPC duplicate pre-check that excludes the edited product, API error to message mapping (400, 403, 404, 409, 500 with errorId), and UTC date formatting independent of the browser time zone (AC4, AC5, AC10, Q-3, Q-5, Q-6, Q-8).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F21",
         "F32"
