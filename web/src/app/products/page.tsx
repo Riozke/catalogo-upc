@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AuthGate } from "../../components/auth-gate";
 import { ApiError } from "../../lib/api/client";
@@ -97,7 +98,11 @@ function ProductsTable() {
               <tbody>
                 {rows.map((product) => (
                   <tr key={product.id} className="border-b border-current/10">
-                    <td className="px-3 py-2">{product.upcDescription}</td>
+                    <td className="px-3 py-2">
+                      <Link href={`/products/${product.id}`} className="underline-offset-4 hover:underline">
+                        {product.upcDescription}
+                      </Link>
+                    </td>
                     <td className="px-3 py-2 font-mono">{product.upcCode}</td>
                     <td className="px-3 py-2">{product.categoryCode}</td>
                     <td className="px-3 py-2">{product.subCategoryCode}</td>
