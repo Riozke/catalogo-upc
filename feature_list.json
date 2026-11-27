@@ -82,7 +82,7 @@
       "layer": "api",
       "behavior": "CSV parsing and row validation: RFC 4180 parsing, safe normalizations only, per-row valid/rejected classification with a reserved warnings channel, rejection of rows whose UpdatedDate is earlier than DateAdded, and duplicate handling (identical rows collapse, first UPC wins), covered by offline unit tests (AC3).",
       "verification": "npm test -w api -- src/load",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [],
       "evidence": null
     },
