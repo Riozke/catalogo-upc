@@ -141,7 +141,7 @@
       "layer": "api",
       "behavior": "Global JWT guard (401, HS256 only, X-Jwt-Secret ignored) and role guard (403), with CORS restricted to WEB_ORIGINS (AC3, AC4, AC5).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F30"
       ],
