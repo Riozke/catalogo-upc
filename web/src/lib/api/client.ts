@@ -1,37 +1,38 @@
 import { config } from "../../config";
 import { clearToken, getToken } from "../session";
+import { describeError, errorIdOf, NETWORK_MESSAGE } from "./errors";
 
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Reference of a 500, so support can find the server-side log (Q-5). */
+    readonly errorId?: string,
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-export const FORBIDDEN_MESSAGE = "You are not allowed to do this.";
-
-// Nest answers { message: string | string[] }; validation errors are arrays.
-function messageOf(body: unknown, fallback: string): string {
-  const message = (body as { message?: unknown } | null)?.message;
-  if (Array.isArray(message)) return message.join(", ");
-  return typeof message === "string" && message ? message : fallback;
-}
-
 async function send(path: string, init: RequestInit, headers: Headers): Promise<Response> {
   try {
     return await fetch(`${config.apiUrl}${path}`, { ...init, headers });
   } catch {
-    throw new ApiError(0, "Cannot reach the server. Try again.");
+    throw new ApiError(0, NETWORK_MESSAGE);
   }
 }
 
 async function parse<T>(response: Response): Promise<T> {
+  // 204 No Content (DELETE) has no body to read.
+  if (response.status === 204) return undefined as T;
   const body: unknown = await response.json().catch(() => null);
-  if (response.status === 403) throw new ApiError(403, FORBIDDEN_MESSAGE);
-  if (!response.ok) throw new ApiError(response.status, messageOf(body, response.statusText));
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      describeError(response.status, body, response.statusText),
+      errorIdOf(body),
+    );
+  }
   return body as T;
 }
 

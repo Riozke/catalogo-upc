@@ -3,6 +3,12 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — Product screens: routes, roles, checks, and tests (HU-FE-02)
+
+- **Decision:** separate routes (`/products`, `/products/[id]`, `/products/new`, `/products/[id]/edit`); `/` redirects to `/products` and the placeholder home page is gone. The role in the session decides whether New, Edit, and Delete render (admin only); the API stays the real gate (403) and its message is shown. The form mirrors the API's field rules and wording and pre-checks the UPC against the loaded list as a hint only (the edited product is excluded; the `409` is shown on the `upcCode` field). Delete confirmation is one HTML `dialog` component used by the table and the detail page. Dates are shown as `YYYY-MM-DD HH:mm UTC` by reading the ISO string, not through `Date`. Vitest was added to `web/` for pure logic and runs inside `make check-web`; the screens are verified by a recorded browser run.
+- **Why:** a URL per screen gives natural 404s and refresh behavior and maps one task to one page. Hiding write controls is a usability layer, never a security one, so the API keeps enforcing roles. Mirroring the API's rules avoids a form that accepts what the server rejects, while the unique index stays the only real duplicate check. A native `confirm` blocks browser automation and cannot be styled. Reading the UTC digits keeps the value identical in every time zone. A heavier front-end test stack was not worth it for one page set; testing the pure rules gives the coverage that matters.
+- **Small choices of the agent, open to overrule:** the table shows Category and SubCategory by code (the API returns the code as the name); a manager who opens a write URL sees the forbidden sentence instead of a redirect; the save confirmation travels in memory (`web/src/lib/flash.ts`) so it vanishes on refresh; a 500 shows its `errorId` as a reference in the message.
+
 ## 2026-11-27 — Small rules added while building the write endpoints (HU-BE-02 F22)
 
 - **Decision:** a `PATCH` with no editable field answers 400 `at least one editable field is required`; an update never sets `updatedDate` before `dateAdded` (it uses the later of the clock and `dateAdded`); the 255-character limit applies to the submitted description, and the service then trims it; ids beyond the integer range answer 404 and malformed ids 400.

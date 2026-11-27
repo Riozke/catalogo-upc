@@ -265,6 +265,40 @@ developer (`DECISIONS.md`):
 | `UpcDescription` is not among the required fields | `upcDescription` is required too | The column is `NOT NULL` and the load rejects an empty description |
 | (not stated) Pagination | `GET /products` returns everything, ordered by `id` | About 120 rows, and the story asks for all products |
 
+## Products screens (web)
+
+Signed-in users land on `/products` (`/` redirects there; a visitor without a
+session ends on `/login`). The screens consume the API contract above and
+send the token only in `Authorization: Bearer`.
+
+| Route | What it shows | Who |
+|---|---|---|
+| `/products` | Table of every product (UpcDescription, UpcCode, Category, SubCategory, date added, date modified) with client-side search and sortable columns | admin, manager |
+| `/products/[id]` | Every field of one product; "Product not found" for an unknown id | admin, manager |
+| `/products/new` | Create form | admin |
+| `/products/[id]/edit` | Edit form (PUT), audit fields shown read-only | admin |
+
+- **Roles.** New, Edit, and Delete are rendered only for `admin`; a manager who
+  types `/products/new` sees "You are not allowed to do this." The API still
+  answers 403 on every write and its message is what the UI shows.
+- **Form.** Category and SubCategory come from `GET /categories` and
+  `GET /categories/:code/subcategories`; changing the Category reloads and resets
+  the SubCategory. The form applies the API's rules before sending
+  (`upcDescription` required, trimmed, at most 255 characters; `upcCode` exactly
+  12 digits, kept as text; both codes required) with the API's wording. A quick
+  UPC check against the loaded list warns early (and skips the product being
+  edited); the API's `409` is the authority and appears under the `upcCode` field.
+  Audit fields are never sent.
+- **Delete.** A button opens one confirmation dialog (UPC and description,
+  Cancel / Delete) from the table and the detail page, then calls
+  `DELETE /products/:id`. A `404` is shown inside the dialog.
+- **Dates** are shown as `YYYY-MM-DD HH:mm UTC`, whatever the browser time zone.
+- **Errors.** A `500` shows "Unexpected error (reference <errorId>)" and nothing
+  technical; support looks the id up in the API log.
+- **Tests.** `make check-web` runs lint, typecheck, Vitest (validation, UPC
+  check, error mapping, dates, table search and sort), and the build. The screens
+  themselves are verified by a browser run recorded in `feature_list.json`.
+
 ## Test credentials
 
 The load creates two users with the passwords of `SEED_ADMIN_PASSWORD` and
@@ -296,7 +330,8 @@ Run `make help` for the full list. The main ones:
 | `make db-up` / `make db-down` / `make db-reset` | Manage PostgreSQL |
 | `make migrate` / `make load` | Create the tables / load the CSV |
 | `npm run user:reset-password -w api -- --username … --password …` | Set a new password for a user |
-| `make test` | Unit tests (Vitest, offline) |
+| `make test` | API unit tests (Vitest, offline) |
+| `make check-web` | Web gate: lint, typecheck, Vitest, build |
 | `make check` | Done gate: harness doctor + specs + lint + typecheck + tests |
 
 ## Development harness

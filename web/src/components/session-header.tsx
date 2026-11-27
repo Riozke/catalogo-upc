@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { clearToken } from "../lib/session";
 import { useSession } from "../lib/use-session";
@@ -16,7 +17,12 @@ export function SessionHeader() {
   }
 
   return (
-    <header className="flex items-center justify-end gap-3 border-b border-current/20 px-6 py-3 text-sm">
+    <header className="flex items-center gap-3 border-b border-current/20 px-6 py-3 text-sm">
+      <nav className="mr-auto">
+        <Link href="/products" className="font-medium underline-offset-4 hover:underline">
+          Products
+        </Link>
+      </nav>
       <span>
         {user.username} <span className="opacity-60">({user.role})</span>
       </span>

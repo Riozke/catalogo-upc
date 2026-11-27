@@ -282,6 +282,85 @@
         "F23"
       ],
       "evidence": "2026-11-27: verification passed — the grep chain (DELETE /products and subcategories in the README, no \"API pending (HU-02)\" left in docs/business-rules.md, \"recreate\" in both the README and business rules) and make doctor. The README has the Products and categories API section (endpoint table, product shape, curl create / patch / delete, error table, how to find an errorId, the delete-versus-load note) and a second deviations table with the eight PDF differences; every example was checked against the built API running on the local database (list of 107, create 201, duplicate 409, missing field 400, pair mismatch 400, PATCH, manager 403, no token 401, 404, GET delete route 404, DELETE 204; the catalog was back to 107 afterwards). Business rules: BR-CAT-001, 002, 003, BR-AUTH-002, BR-DATE-001 now enforced by the API, BR-LOAD-001 notes the recreation, BR-AUDIT-001 and BR-ERR-001 added. DECISIONS.md has ten entries (Q-1 to Q-9 plus the small rules added in F22). make check OK. Commits b273543, 16c51ee, 890a624."
+    },
+    {
+      "id": "F29",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Vitest in web/ wired into make check-web, with tested pure logic: product form validation (required fields, trimming, 255-character description, 12-digit UPC), UPC duplicate pre-check that excludes the edited product, API error to message mapping (400, 403, 404, 409, 500 with errorId), and UTC date formatting independent of the browser time zone (AC4, AC5, AC10, Q-3, Q-5, Q-6, Q-8).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F21",
+        "F32"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 3 files / 32 tests passing (form validation incl. 255-character and 12-digit rules, UPC pre-check excluding the edited product, 400/403/404/409/500 error mapping with errorId, UTC date formatting under four TZ values), next build compiled. `make check` OK. Commits eeef211, c41618e, 01f73a4, 51091b0."
+    },
+    {
+      "id": "F24",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Products table built on GET /products: all products with description, UPC, category, subcategory, date added and date modified in UTC, client-side search and sort, root route redirecting to /products and a Products link in the session header, write controls only for admin (AC1, Q-2, Q-5, Q-7).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F21",
+        "F29",
+        "F32"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 4 files / 43 tests (search and sort logic included), next build compiled /products. Browser run (Chrome, admin session, API on :3000, web on :3001): /products shows '107 of 107 products' with the six columns; every date matches `YYYY-MM-DD HH:mm UTC` in a UTC-6 browser; search 'BEB-GAS' -> 10 rows all BEB-GAS, 'zzzz' -> 'No products match your search.'; UpcCode and Date added sort ascending and descending correctly with aria-sort set; header has a Products link to /products; no New/Edit/Delete controls yet (F26/F27). Logout lands on /login and `/` for a signed-out visitor ends on /login. Not yet run as manager. Commits cb936df, d9469c0, 84cc6c1."
+    },
+    {
+      "id": "F25",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Product detail page built on GET /products/:id, with a clear not-found message on 404 (AC2, AC3).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F21",
+        "F24"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 43 tests, next build compiled /products/[id]. Browser run (Chrome, admin session, API :3000, web :3001): the first table row links to /products/66 and opens a page with Id, UpcCode, UpcDescription, Category, SubCategory, Date added, Added by, Date modified, Modified by (dates as `YYYY-MM-DD HH:mm UTC`, audit fields read-only); /products/3 renders its product; /products/999999 shows 'Product not found' / 'Product 999999 not found' (API 404 message); /products/abc shows 'Could not load the product' / 'id must be a positive integer' (API 400); the back link returns to /products. Not yet run as manager."
+    },
+    {
+      "id": "F26",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Create and edit pages: required-field validation mirroring the API, Category and SubCategory lists from the category endpoints, UPC pre-check, 400/403/404/409 messages on the form, read-only audit fields never sent, confirmation and refreshed list on save (AC4-AC7, AC9, AC10).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F20",
+        "F22",
+        "F25"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 46 tests (API-400-to-field mapping added), next build compiled /products/new and /products/[id]/edit. Browser run (Chrome, API :3000, web :3001): as admin, an empty submit flags upcCode, upcDescription, categoryCode, subCategoryCode by name; a 5-digit UPC says 'upcCode must be exactly 12 digits'; choosing BEB then SNK reloads the SubCategory list from the API (BEB-AGU..BEB-JUG, SNK-DUL..SNK-PAP) and resets the selection; an existing UPC is flagged by the pre-check; a UPC created through the API after the form loaded gets the API's 409 'UPC code ... already exists' under the field; a valid create (description trimmed) redirects to /products with 'Product created.' and 109 rows; edit opens prefilled with its subcategory list and read-only audit fields, does not flag its own UPC but flags another product's, saves with 'Product updated.' and a new modified date; /products/999999/edit shows 'Product not found'. As manager (manager@prueba.local): no New or Edit controls on the table or detail, /products/new and /products/3/edit show 'You are not allowed to do this.'. Test rows deleted afterwards (107 products). Not exercised in a browser: a 403 returned by the API for a forged write, and a 500."
+    },
+    {
+      "id": "F27",
+      "story": "HU-FE-02",
+      "layer": "web",
+      "behavior": "Delete from the table and the detail page through one shared dialog element showing the UPC and description; DELETE /products/:id on confirm, the product disappears on success, 404 and 403 messages shown (AC8, Q-4).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F22",
+        "F24"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, Vitest 46 tests, next build compiled. Browser run (Chrome, API :3000, web :3001): as manager, no Delete button on the table or the detail page. As admin, Delete on a table row opens one dialog element naming '999999999901 — Delete test 1'; Cancel and a programmatic close leave the row and the count (110) untouched; confirming sends DELETE /products/:id, the row disappears, the count drops to 109 and 'Product deleted.' shows. From the detail page, confirming deletes and returns to /products with 'Product deleted.' (107 products). With the dialog open, the product deleted through the API first: confirming shows 'Product 226 not found' inside the dialog (the API's 404). Test rows were removed; the catalog is back to 107 products. Not exercised in a browser: a 403 from a forged delete."
+    },
+    {
+      "id": "F39",
+      "story": "HU-FE-02",
+      "layer": "repo",
+      "behavior": "README and DECISIONS record the HU-FE-02 decisions (separate routes, role-based write controls with the API as authority, UPC pre-check as a hint, dialog-based delete confirmation, UTC date display, Vitest for pure logic, landing on /products, form rules mirroring the API) and the browser-run evidence.",
+      "verification": "grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor",
+      "state": "passing",
+      "depends_on": [
+        "F27"
+      ],
+      "evidence": "2026-11-27: README has a 'Products screens (web)' section (routes, roles, form rules, delete dialog, UTC dates, errors, tests) and the `make check-web` row; DECISIONS has the HU-FE-02 entry. `grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor` -> doctor OK. Commits 5e26862, c7a34a6."
     }
   ]
 }
