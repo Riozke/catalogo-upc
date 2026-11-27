@@ -41,3 +41,11 @@ Unit tests + browser run (Recommended)Avoid adding new dependencies just to test
 ## Prompt 8
 
 > Yes, start with F42
+
+## Prompt 9
+
+> Yes, start with F45
+
+## Prompt 10
+
+> Tool loaded.
