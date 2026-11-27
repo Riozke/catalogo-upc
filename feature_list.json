@@ -398,6 +398,45 @@
         "F43"
       ],
       "evidence": "2026-11-27: verification passed — greps for 'roles.e2e-spec' and 'token expires' in docs/business-rules.md and 'manager' in README.md, make doctor OK; make check OK (161 api unit tests, lint, typecheck, web build). BR-AUTH-002 lists both new tests, the three-field 403, the check-before-validation order, the stateless role limit (role change waits for the 1h token) and the 404 of the PDF delete link; the README Authentication and Products sections say the same; a DECISIONS entry records Q-1 to Q-5."
+    },
+    {
+      "id": "F41",
+      "story": "HU-FE-04",
+      "layer": "web",
+      "behavior": "A single canWrite rule, unit tested, drives every write control: managers see the list and the detail with every field and no New, Edit, or Delete (AC1, AC2, AC4, AC5).",
+      "verification": "make check-web && ! grep -rnE 'role ?={2,3} ?\"admin\"' web/src/app web/src/components",
+      "state": "not_started",
+      "depends_on": [
+        "F40",
+        "F26",
+        "F27"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F42",
+      "story": "HU-FE-04",
+      "layer": "web",
+      "behavior": "AdminOnly uses canWrite: a manager on the create or edit URL gets the forbidden sentence and a link to the list, with the form not rendered and no product fetched (AC3, AC4, Q-1).",
+      "verification": "make check-web && grep -q canWrite web/src/components/admin-only.tsx",
+      "state": "not_started",
+      "depends_on": [
+        "F40",
+        "F41"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F45",
+      "story": "HU-FE-04",
+      "layer": "repo",
+      "behavior": "README and DECISIONS record the manager experience (read-only screens, write URLs, canWrite, no component tests) and the browser run as manager that proved it (AC6, Q-1, Q-2, Q-3).",
+      "verification": "grep -q 'HU-FE-04' DECISIONS.md && grep -q 'canWrite' README.md && make doctor",
+      "state": "not_started",
+      "depends_on": [
+        "F42"
+      ],
+      "evidence": null
     }
   ]
 }

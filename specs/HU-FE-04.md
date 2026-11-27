@@ -4,7 +4,7 @@
 
 # SPEC HU-FE-04 — Read-only product screens for managers (frontend)
 
-Status: draft
+Status: in-progress
 Story: HU-FE-04
 Layer: web
 Sibling: HU-BE-04
