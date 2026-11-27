@@ -41,3 +41,7 @@ Yes, 403 first (Recommended)Keep the current guard execution order. Authorizatio
 (Answer to the Q-5 question, given through the question dialog.)
 
 No, 404 for every role (Recommended)The route does not exist, so it should return 404 regardless of the user's role. There is no reason to introduce a special handler for managers. Keep DELETE as the only supported deletion method and include a test confirming that the legacy GET route cannot accidentally become a write operation.
+
+## Prompt 8
+
+> Spec accepted, run the intake
