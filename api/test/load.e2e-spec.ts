@@ -3,10 +3,10 @@ import bcrypt from 'bcryptjs';
 import { DataSource } from 'typeorm';
 import { config } from '../src/config.js';
 import { CreateCatalog1795806111027 } from '../src/db/migrations/1795806111027-CreateCatalog.js';
-import { buildTypeOrmOptions } from '../src/db/typeorm.options.js';
 import { CsvParseError } from '../src/load/csv-parser.js';
 import { LoadError } from '../src/load/load.error.js';
 import { runLoad } from '../src/load/load-catalog.js';
+import type { SeedPasswords } from '../src/load/seed-users.js';
 
 // Needs the docker-compose PostgreSQL (make db-up). The load runs against a
 // throwaway database created and dropped here, so the developer's data is
@@ -29,10 +29,8 @@ describe('initial load (e2e)', () => {
 
   beforeAll(async () => {
     const admin = await new DataSource({
-      ...buildTypeOrmOptions(),
+      type: 'postgres',
       url: urlFor('postgres'),
-      entities: [],
-      migrations: [],
     }).initialize();
     await admin.query(`DROP DATABASE IF EXISTS ${E2E_DATABASE} WITH (FORCE)`);
     await admin.query(`CREATE DATABASE ${E2E_DATABASE}`);
@@ -80,7 +78,7 @@ describe('initial load (e2e)', () => {
     };
   }
 
-  const load = (csv = CSV, passwords = PASSWORDS) =>
+  const load = (csv = CSV, passwords: SeedPasswords = PASSWORDS) =>
     runLoad(db, csv, passwords);
 
   it('loads every valid row and records every source line', async () => {
