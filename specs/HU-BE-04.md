@@ -4,7 +4,7 @@
 
 # SPEC HU-BE-04 — Read-only access for managers (backend)
 
-Status: in-progress
+Status: done
 Story: HU-BE-04
 Layer: api
 Sibling: HU-FE-04
