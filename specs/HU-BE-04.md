@@ -60,19 +60,24 @@ screens are the sibling card HU-FE-04.
 ## Open questions
 - **Q-1** — HU-BE-02 already tests a manager 403 on POST, PUT, PATCH, and DELETE and a manager 200 on every read. Is a separate role matrix still worth a card task?
   - **Proposed:** yes, but only for what is not covered yet: one table of routes by role (admin, manager, no token) that also compares the manager and admin read bodies, plus a metadata test that fails if a write route loses `@Roles('admin')`. It does not repeat the per-field validation cases of `products-write`.
-  - **Answer:** _pending_
+  - **Answer:** Yes, only the gaps. It provides better coverage without duplicating existing tests.
+    - F40: a role matrix covering admin, manager, and no token across routes; it also verifies that admin and manager receive equivalent read response bodies.
+    - F43: a unit test ensuring every write route explicitly declares `@Roles('admin')`. This catches future regressions if someone adds a write endpoint without the proper authorization decorator.
+    - Existing tests: keep relying on `products-write` for validation scenarios and existing authorization cases.
+
+    The key benefit is that F43 protects against future authorization mistakes, not just current behavior.
 - **Q-2** — The role is read from the token's `role` claim and never from the database, so a user whose role changes keeps the old role until the token expires (1 hour, HU-BE-03). Accept it?
   - **Proposed:** keep it stateless (no database read per request) and document the limit in BR-AUTH-002 and the README. Revoking tokens or re-reading the role would be a new card.
-  - **Answer:** _pending_
+  - **Answer:** Keep stateless, document it. No need to query the database on every request. Accept that role changes will take effect once the current token expires (within 1 hour). Document this limitation in BR-AUTH-002 and the README. Any immediate role revocation can be handled as a separate future task.
 - **Q-3** — The 403 body Nest produces has three fields (`statusCode`, `message`, `error: "Forbidden"`), while the HU-BE-04 draft contract listed two. Which is the contract?
   - **Proposed:** the contract lists the three fields Nest really sends, as HU-BE-03 did for the 401 body; the test asserts all three and the UI keeps showing `message`.
-  - **Answer:** _pending_
+  - **Answer:** Three fields, as Nest sends. Keep the API contract aligned with Nest's actual 403 response: `statusCode`, `message`, and `error: "Forbidden"`. The test should assert all three fields, while the UI continues displaying only `message`. No need to introduce a custom exception filter or modify the API behavior.
 - **Q-4** — Guards run before validation and lookup, so a manager sending an invalid body or an unknown id gets 403, never 400 or 404. Keep that order?
   - **Proposed:** yes. A manager learns nothing about which ids exist or what the validation rules are; the matrix asserts 403 for a manager on `PUT /products/999999` and on a body with no fields.
-  - **Answer:** _pending_
+  - **Answer:** Yes, 403 first. Keep the current guard execution order. Authorization should happen before validation or resource lookup, so managers always receive a 403 when attempting write operations, regardless of whether the request body is invalid or the product ID exists. This also prevents exposing validation rules or resource existence to unauthorized users.
 - **Q-5** — The PDF's delete link (`GET /products/:id/delete`) does not exist since HU-BE-02 Q-2. Should a manager get 403 on it?
   - **Proposed:** no special case. The route does not exist, so it answers 404 for every role and deletes nothing; the matrix asserts that for a manager so the PDF's literal route can never become a write path by accident.
-  - **Answer:** _pending_
+  - **Answer:** No, 404 for every role. The route does not exist, so it should return 404 regardless of the user's role. There is no reason to introduce a special handler for managers. Keep DELETE as the only supported deletion method and include a test confirming that the legacy GET route cannot accidentally become a write operation.
 
 ## Acceptance criteria
 - [ ] AC1: A `manager` token gets 200 on GET /products, GET /products/:id, GET /categories, and GET /categories/:categoryCode/subcategories, and each body equals the body an `admin` token gets.
