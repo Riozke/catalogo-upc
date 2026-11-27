@@ -64,21 +64,30 @@ deviates from the PDF (HU-BE-03 Q-1, Q-2, Q-3, Q-5 and its "PDF deviations").
 ## Open questions
 - **Q-1** — Where does the web app keep the token? The PDF says `localStorage` (readable by any XSS).
   - **Proposed:** `localStorage` as requested, mitigated by the token expiry (HU-BE-03 Q-3) and by never rendering raw HTML; document the trade-off. Alternative if you prefer: an httpOnly cookie set by a Next.js route handler (more work, stronger).
-  - **Answer:** _pending_
+  - **Answer:** Option A: localStorage.
+
+    It complies with the PDF requirements (AC4). The one-hour token expiration limits the exposure window, and we should ensure that raw HTML is never rendered.
+
+    Please add a verification task to the spec to ensure dangerouslySetInnerHTML is not used.
+
+    Document the XSS trade-off and mitigation in both README.md and DECISIONS.md.
 
 ## Acceptance criteria
 - [ ] AC1: Given the login screen, When I log in with a valid user, Then I reach the catalog and the session survives a reload (per Q-1).
 - [ ] AC2: Given invalid credentials, Then the form shows "Invalid username or password" (the API's generic 401 message) and keeps the typed username; an empty username or password shows the 400 message without a request loop.
-- [ ] AC3: Every protected API request carries `Authorization: Bearer <token>`; no request sends `X-Jwt-Secret` and the web bundle holds no JWT secret.
+- [ ] AC3: Every protected API request carries `Authorization: Bearer` followed by the token; no request sends `X-Jwt-Secret` and the web bundle holds no JWT secret.
 - [ ] AC4: When I log out, Then the token is discarded and I am back on the login screen.
 - [ ] AC5: Any 401 from a protected endpoint (for example an expired token) discards the session and returns to login; a 401 from the login call itself only shows the form error.
 - [ ] AC6: A 403 shows a "not allowed" message and keeps the session.
 - [ ] AC7: Visiting a protected page without a session redirects to `/login`; visiting `/login` with a session redirects to the catalog.
+- [ ] AC8: The web source never renders raw HTML: `dangerouslySetInnerHTML` is absent from `web/src` and ESLint fails the build if it appears (Q-1).
+- [ ] AC9: The README and `DECISIONS.md` document the `localStorage` XSS trade-off and its mitigations (Q-1).
 
 ## Technical plan
 - `web/src/lib/session.ts`: token storage per Q-1; decodes the payload (no signature check, display only) for username and role.
 - `web/src/lib/api/client.ts`: fetch wrapper that attaches `Authorization: Bearer`, maps 401 (outside login) to session clear + redirect, and surfaces 403.
 - `web/src/app/login/page.tsx`; a logout action in the header; a client-side guard for protected routes.
+- `web/eslint.config.mjs`: `react/no-danger` set to `error` (Q-1 mitigation).
 - `web/src/config.ts` keeps the only `process.env` read (API base URL); `.env.example` gains no secret for the web app.
 - Unit tests for the session helpers and the client's 401/403 handling.
 
@@ -111,6 +120,28 @@ Consumes the contract in `specs/HU-BE-03.md`:
     "depends_on": [
       "F31",
       "F32"
+    ]
+  },
+  {
+    "id": "F37",
+    "story": "HU-FE-03",
+    "layer": "web",
+    "behavior": "No raw HTML rendering: ESLint `react/no-danger` is an error and `dangerouslySetInnerHTML` appears nowhere in `web/src` (AC8, Q-1).",
+    "verification": "make check-web && ! grep -rn dangerouslySetInnerHTML web/src",
+    "depends_on": [
+      "F31",
+      "F32"
+    ]
+  },
+  {
+    "id": "F38",
+    "story": "HU-FE-03",
+    "layer": "repo",
+    "behavior": "README and DECISIONS document the localStorage XSS trade-off, the 1h expiry, and the no-raw-HTML rule (AC9, Q-1).",
+    "verification": "grep -qi localStorage README.md && grep -qi 'localStorage' DECISIONS.md && grep -q dangerouslySetInnerHTML README.md && grep -q dangerouslySetInnerHTML DECISIONS.md",
+    "depends_on": [
+      "F32",
+      "F37"
     ]
   }
 ]
