@@ -368,11 +368,11 @@
       "layer": "api",
       "behavior": "A role matrix e2e proves that manager and admin read identical bodies, that every manager write answers 403 before validation and lookup and changes no data, that no token answers 401, and that the PDF delete link answers 404 (AC1-AC5).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- roles",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F22"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK, npm run test:e2e -w api -- roles 27/27 on a throwaway database. Covers GET /products, /products/:id, /categories and /categories/LAC/subcategories (manager body equals admin body, 401 without a token); POST, PUT, PATCH, DELETE by a manager answer exactly {statusCode:403, message:'Forbidden resource', error:'Forbidden'} and leave the products table identical, 401 without a token; 403 before validation (empty body, bad UPC), before the lookup (unknown id) and before the id check (malformed id) while an admin gets the real 404 and 400; GET /products/:id/delete answers 404 for manager and admin and deletes nothing. Four mutation checks each failed tests: PATCH without @Roles (3 cases), DELETE without @Roles (3), role checked after the validation pipe on POST (1), GET /products locked to admin (1); all reverted. No file under api/src changed."
     },
     {
       "id": "F43",
