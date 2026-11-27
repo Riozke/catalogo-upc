@@ -141,11 +141,11 @@
       "layer": "api",
       "behavior": "Global JWT guard (401, HS256 only, X-Jwt-Secret ignored) and role guard (403), with CORS restricted to WEB_ORIGINS (AC3, AC4, AC5).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F30"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (84 unit tests; 18 new for the guards and origin parsing) and the auth e2e passes 13 checks on a throwaway database with a probe controller: valid login, case-insensitive username, identical 401 for wrong password and unknown user, 400, no GET login; 401 without a token and for malformed, forged, expired and HS512 tokens; X-Jwt-Secret ignored; manager reads (200) and gets 403 on write, admin writes (201); CORS allows both WEB_ORIGINS entries and sends no header to another origin. Mutation checks (removing the HS256 pin, disabling the role check, opening CORS to any origin) each made one e2e test fail. Smoke test of the built app: GET / is 401 without a token and 200 with one. Commits baa8d37, ce37798."
     },
     {
       "id": "F36",
