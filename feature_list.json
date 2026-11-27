@@ -241,7 +241,7 @@
       "layer": "api",
       "behavior": "Products read endpoints per the contract: list ordered by id and detail, 400 for a malformed id, 404 for an unknown id, UTC ISO 8601 dates without milliseconds, 401 without a token, 200 for a manager (AC1, AC2, AC6, AC8).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F20"
       ],
