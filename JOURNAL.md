@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-FE-03 — Login and logout screens (F32, F33, F37, F38)
+- Spec: `specs/HU-FE-03.md` (done). Features: F32, F33, F37, F38 → passing.
+- Verification: F32, F33 `make check-web` plus a run against the live API (CORS preflight, 401 generic message, token decoded by the web helper, 401 without and 200 with Bearer); F37 `make check-web && ! grep -rn dangerouslySetInnerHTML web/src` with a mutation check; F38 greps over README and DECISIONS.
+- Commits: 2c80475 (F32); cfab9d7 (F33); 7e7a512 (F37); 97aca5e (F38), on `feature/HU-FE-03-login`.
+- Notes: Q-1 answered as `localStorage`. The web app calls `POST` only and never sends `X-Jwt-Secret`. The screens were not clicked through in a browser (the Chrome extension was not connected), and `web/` has no test runner yet, so the session and client helpers have no unit tests. A 403 raises an `ApiError` with a not-allowed message, but no screen shows it until HU-BE-02 / HU-FE-02.
+
 ## 2026-11-27 — HU-BE-03 — Authentication with JWT and roles (F30, F31, F34, F35, F36)
 - Spec: `specs/HU-BE-03.md` (done). Features: F35, F30, F31, F36, F34 → passing.
 - Verification: F35 `make check-api && make db-up && npm run test:e2e -w api -- schema` (21 checks on a throwaway database); F30 `make check-api` (login service, DTO, username normalization); F31 and F36 `make check-api && make db-up && npm run test:e2e -w api -- auth` (17 checks: login, 401 and 403 cases, CORS, reset command); F34 README and `.env.example` greps. `make check` OK. Mutation checks (drop the HS256 pin, disable the role check, open CORS, store the plain password) each failed the matching tests. Real runs against the dev database: login, a protected route with and without a token, CORS preflights, and the reset command on a temporary user.

@@ -171,6 +171,57 @@
         "F36"
       ],
       "evidence": "2026-11-27: verification passed — README has the Authentication section (login curl, protected call, errors, reset command, the six PDF deviations), the Test credentials table and the user:reset-password command; .env.example documents JWT_SECRET, JWT_EXPIRES_IN and WEB_ORIGINS; the README env table lists them. Business rules BR-AUTH-001 to 006 and seven DECISIONS entries written. make check OK. Commits 81fd6ae, b91ad2a, 1ae76ae."
+    },
+    {
+      "id": "F32",
+      "story": "HU-FE-03",
+      "layer": "web",
+      "behavior": "Login page and API client: calls the login endpoint per the contract, stores the session per Q-1, attaches `Authorization: Bearer` to every request without X-Jwt-Secret, redirects unauthenticated visitors to login, persists across reloads (AC1, AC2, AC3, AC7).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F31"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, next build compiled /, /login. Against the running API: CORS preflight from http://localhost:3001 allows content-type and authorization; POST /auth/login answers 401 `Invalid username or password` for bad credentials and a 201-character token for the seed admin; the web `decodeToken` reads username, role and exp from that token; GET / answers 401 without a token and 200 with Authorization: Bearer. Not exercised in a browser (the Chrome extension was not connected)."
+    },
+    {
+      "id": "F33",
+      "story": "HU-FE-03",
+      "layer": "web",
+      "behavior": "Logout and session expiry: logout discards the token and returns to login; any 401 from a protected endpoint does the same, and a 403 shows a not-allowed message (AC4, AC5, AC6).",
+      "verification": "make check-web",
+      "state": "passing",
+      "depends_on": [
+        "F31",
+        "F32"
+      ],
+      "evidence": "2026-11-27: `make check-web` -> eslint clean, tsc clean, next build compiled. Logout clears the token and replaces the route with /login; a 401 from apiFetch clears the session (F32) so the gate redirects; a 403 raises ApiError with \"You are not allowed to do this.\" and keeps the session. Not exercised in a browser (Chrome extension not connected) and no 403 endpoint exists yet (HU-BE-02)."
+    },
+    {
+      "id": "F37",
+      "story": "HU-FE-03",
+      "layer": "web",
+      "behavior": "No raw HTML rendering: ESLint `react/no-danger` is an error and `dangerouslySetInnerHTML` appears nowhere in `web/src` (AC8, Q-1).",
+      "verification": "make check-web && ! grep -rn dangerouslySetInnerHTML web/src",
+      "state": "passing",
+      "depends_on": [
+        "F31",
+        "F32"
+      ],
+      "evidence": "2026-11-27: `make check-web && ! grep -rn dangerouslySetInnerHTML web/src` passes. Mutation check: a throwaway file using dangerouslySetInnerHTML made eslint fail with react/no-danger (error), then the file was deleted."
+    },
+    {
+      "id": "F38",
+      "story": "HU-FE-03",
+      "layer": "repo",
+      "behavior": "README and DECISIONS document the localStorage XSS trade-off, the 1h expiry, and the no-raw-HTML rule (AC9, Q-1).",
+      "verification": "grep -qi localStorage README.md && grep -qi 'localStorage' DECISIONS.md && grep -q dangerouslySetInnerHTML README.md && grep -q dangerouslySetInnerHTML DECISIONS.md",
+      "state": "passing",
+      "depends_on": [
+        "F32",
+        "F37"
+      ],
+      "evidence": "2026-11-27: the verification greps pass (localStorage and dangerouslySetInnerHTML in README.md and DECISIONS.md); `make doctor` OK."
     }
   ]
 }
