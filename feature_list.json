@@ -241,11 +241,11 @@
       "layer": "api",
       "behavior": "Products read endpoints per the contract: list ordered by id and detail, 400 for a malformed id, 404 for an unknown id, UTC ISO 8601 dates without milliseconds, 401 without a token, 200 for a manager (AC1, AC2, AC6, AC8).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- catalog-read",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F20"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (115 unit tests), npm run test:e2e -w api -- catalog-read 22/22 on a throwaway database. The e2e covers the list ordered by id with the contract shape, dates as UTC ISO 8601 without milliseconds (the seed has .789), leading zeros kept, detail, 404 \"Product 999999 not found\", 404 (not 500) for an id beyond the integer range, 400 for abc / 0 / -3 / 1.5, a manager reads (200), no token gives 401. Mutation checks (loose id parsing, no integer-range guard, keeping milliseconds, no ORDER BY) each failed tests; the ORDER BY one first survived the e2e (a small joined query returns id order anyway), so a service unit test now asserts the ordering. make check OK. Commits 4bcab7e, cf51222."
     },
     {
       "id": "F22",
