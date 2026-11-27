@@ -24,6 +24,7 @@
     "migration:create": "typeorm migration:create --esm",
     "migrate": "nest build && typeorm migration:run -d dist/db/data-source.js",
     "load": "nest build && node dist/load/load.command.js",
+    "user:reset-password": "nest build && node dist/auth/reset-password.command.js",
     "migration:revert": "nest build && typeorm migration:revert -d dist/db/data-source.js",
     "migration:show": "nest build && typeorm migration:show -d dist/db/data-source.js"
   },

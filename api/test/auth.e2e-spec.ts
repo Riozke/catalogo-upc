@@ -9,6 +9,10 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AuthModule } from '../src/auth/auth.module.js';
+import {
+  resetPassword,
+  ResetPasswordError,
+} from '../src/auth/reset-password.js';
 import { Roles } from '../src/auth/roles.decorator.js';
 import { config } from '../src/config.js';
 import { buildCorsOptions } from '../src/cors.js';
@@ -253,6 +257,84 @@ describe('authentication (e2e)', () => {
         .set('Access-Control-Request-Method', 'GET');
 
       expect(response.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
+  describe('password reset command', () => {
+    const SUPPORT_USER = {
+      username: 'forgetful@prueba.local',
+      password: 'Old-password-1',
+    };
+
+    beforeEach(async () => {
+      await app.get(DataSource).query(
+        `INSERT INTO users (username, password_hash, role) VALUES ($1, $2, 'manager')
+           ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+        [SUPPORT_USER.username, await bcrypt.hash(SUPPORT_USER.password, 4)],
+      );
+    });
+
+    const login = (password: string) =>
+      request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: SUPPORT_USER.username, password });
+
+    it('lets the user log in with the new password and not with the old one', async () => {
+      await resetPassword(
+        app.get(DataSource),
+        SUPPORT_USER.username,
+        'New-password-2',
+      );
+
+      await login('New-password-2').expect(200);
+      await login(SUPPORT_USER.password).expect(401);
+    });
+
+    it('stores a bcrypt hash, never the plain password', async () => {
+      await resetPassword(
+        app.get(DataSource),
+        SUPPORT_USER.username,
+        'New-password-2',
+      );
+
+      const [row] = await app
+        .get(DataSource)
+        .query(`SELECT password_hash FROM users WHERE username = $1`, [
+          SUPPORT_USER.username,
+        ]);
+      expect(row.password_hash).toMatch(/^\$2[aby]\$\d\d\$/);
+      expect(row.password_hash).not.toContain('New-password-2');
+      expect(await bcrypt.compare('New-password-2', row.password_hash)).toBe(
+        true,
+      );
+    });
+
+    it('finds the user whatever the case of the given username', async () => {
+      await resetPassword(
+        app.get(DataSource),
+        ' Forgetful@PRUEBA.local ',
+        'New-password-2',
+      );
+
+      await login('New-password-2').expect(200);
+    });
+
+    it('fails clearly for an unknown user and changes nobody', async () => {
+      const before = await app
+        .get(DataSource)
+        .query(`SELECT username, password_hash FROM users ORDER BY id`);
+
+      await expect(
+        resetPassword(app.get(DataSource), 'ghost@prueba.local', 'whatever'),
+      ).rejects.toThrow(
+        new ResetPasswordError('No user named "ghost@prueba.local"'),
+      );
+
+      expect(
+        await app
+          .get(DataSource)
+          .query(`SELECT username, password_hash FROM users ORDER BY id`),
+      ).toEqual(before);
     });
   });
 });
