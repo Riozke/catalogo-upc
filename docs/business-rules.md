@@ -6,18 +6,19 @@
 > Source: assessment PDF, section 6 and the user stories.
 
 ### BR-CAT-001 — UpcCode, CategoryCode, and SubCategoryCode are required on create and edit
-- Enforced by: CSV row validator `api/src/load/row-validator.ts` for the load; pending (HU-02) — API validation (400) and the web form
-- Since: pending
-- Notes: the API names are `upcCode`, `categoryCode`, `subCategoryCode`.
+- Enforced by: CSV row validator `api/src/load/row-validator.ts` for the load; `CreateProductDto` / `PatchProductDto` (`api/src/products/product-input.dto.ts`) answer 400 naming the field; `api/test/products-write.e2e-spec.ts`; the web form is pending (HU-FE-02)
+- Since: 2026-11-27 (HU-BE-02 F22)
+- Notes: the API names are `upcCode`, `categoryCode`, `subCategoryCode`. `upcDescription` is required too (HU-BE-02 Q-8): the column is `NOT NULL` and the load rejects an empty description. `upcCode` must be exactly 12 digits, sent as a string; the description is trimmed and at most 255 characters. `PATCH` may omit fields, but the ones it sends are validated the same way.
 
 ### BR-CAT-002 — UpcCode is unique across the whole catalog
-- Enforced by: unique index `UQ_products_upc_code` and `CHK_products_upc_code_format` on `products.upc_code` (migration `CreateCatalog`); API pending (HU-02)
-- Since: pending
-- Notes: always 12 digits, stored as `char(12)` so leading zeros survive (HU-BE-01 Q-3).
+- Enforced by: unique index `UQ_products_upc_code` and `CHK_products_upc_code_format` on `products.upc_code` (migration `CreateCatalog`); the API turns PostgreSQL error 23505 on that index into 409 (`isUniqueViolation`, `ProductsService`), on create and on update; `api/test/products-write.e2e-spec.ts`
+- Since: 2026-11-27 (HU-BE-01 F10; API HU-BE-02 F22)
+- Notes: always 12 digits, stored as `char(12)` so leading zeros survive (HU-BE-01 Q-3). The index is the only authority (HU-BE-02 Q-4): six parallel creates of one UPC give one 201 and five 409. A web pre-check against the loaded list is only a UX hint.
 
 ### BR-CAT-003 — A product's SubCategory must belong to the given Category
-- Enforced by: schema (a product stores only its SubCategory, whose single Category is a NOT NULL foreign key, so a mismatch cannot be stored); CSV row validator for the load; API pending (HU-02)
-- Since: pending
+- Enforced by: schema (a product stores only its SubCategory, whose single Category is a NOT NULL foreign key, so a mismatch cannot be stored); CSV row validator for the load; `ProductsService.resolveSubCategory` answers 400 for an unknown code or a SubCategory outside the Category; `api/test/products-write.e2e-spec.ts`
+- Since: 2026-11-27 (HU-BE-01 F10; API HU-BE-02 F22)
+- Notes: `PATCH` checks the pair against the merged state, so sending only a new `categoryCode` fails when the stored SubCategory belongs to another Category.
 
 ### BR-CAT-004 — A product belongs to exactly one SubCategory
 - Enforced by: `products.subcategory_id` NOT NULL foreign key to `subcategories` (migration `CreateCatalog`)
@@ -26,7 +27,7 @@
 ### BR-LOAD-001 — The initial load can run repeatedly without duplicating data
 - Enforced by: `api/src/load/load-catalog.ts` (`INSERT ... ON CONFLICT DO NOTHING` on the natural keys; staging rows upserted by line) and `api/test/load.e2e-spec.ts`
 - Since: 2026-11-27 (HU-BE-01 F12)
-- Notes: a re-run never modifies an existing product, category, subcategory, or user; corrections go through an explicit update process, not the load. Seed users are created only when missing.
+- Notes: a re-run never modifies an existing product, category, subcategory, or user; corrections go through an explicit update process, not the load. Seed users are created only when missing. A product deleted through `DELETE /products/:id` is recreated by the next load if it is still in the CSV (HU-BE-02 Q-9): deletion is permanent in the database but the CSV stays the official source (BR-LOAD-002).
 
 ### BR-LOAD-002 — The CSV is the official business source; the load must include all its rows
 - Enforced by: `api/src/load/` — every source line is recorded verbatim in `product_import_rows`; valid rows become products
@@ -39,8 +40,8 @@
 - Notes: the guard protects every route by default, so the product and category endpoints of HU-BE-02 are covered without extra code. The token is checked only with the API's own `JWT_SECRET` and only as HS256; `X-Jwt-Secret` is never read (HU-BE-03 Q-2).
 
 ### BR-AUTH-002 — Role `admin` can read, create, edit, and delete products; role `manager` can only read (403 on writes)
-- Enforced by: `RolesGuard` + `@Roles('admin')` (`api/src/auth/roles.guard.ts`), proven in `api/test/auth.e2e-spec.ts` with a probe controller; the product write endpoints must carry `@Roles('admin')` (pending HU-BE-02 / HU-BE-04) — enforced in the API, not only in the UI
-- Since: 2026-11-27 (HU-BE-03 F31); per-endpoint use pending
+- Enforced by: `RolesGuard` + `@Roles('admin')` (`api/src/auth/roles.guard.ts`), proven in `api/test/auth.e2e-spec.ts` with a probe controller; `POST`, `PUT`, `PATCH`, and `DELETE` on `/products` carry `@Roles('admin')` and `api/test/products-write.e2e-spec.ts` proves a manager token gets 403 and the data is unchanged — enforced in the API, not only in the UI
+- Since: 2026-11-27 (HU-BE-03 F31; product writes HU-BE-02 F22)
 - Notes: a route without `@Roles` is open to any logged-in user.
 
 ### BR-AUTH-003 — Access tokens are HS256 JWTs signed with the API's secret and expire
@@ -64,6 +65,16 @@
 - Notes: deliberate deviation from the PDF, which asks for passwords readable from the database (HU-BE-03 Q-4). Support restores access by setting a new password.
 
 ### BR-DATE-001 — Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:mm:ssZ`) in and out of the API
-- Enforced by: CSV row validator `api/src/load/row-validator.ts` (HU-BE-01); schema CHECK and API pending (HU-BE-01 F10 / HU-02)
-- Since: pending
+- Enforced by: CSV row validator `api/src/load/row-validator.ts` (HU-BE-01); schema CHECK `CHK_products_dates_order` (HU-BE-01 F10); `toIsoUtc` (`api/src/common/iso-date.ts`) writes every date the API returns without milliseconds; `ProductsService.update` never sets `updatedDate` before `dateAdded`; `api/test/catalog-read.e2e-spec.ts` and `api/test/products-write.e2e-spec.ts`
+- Since: 2026-11-27 (HU-BE-01 F10; API HU-BE-02 F21, F22)
 - Notes: a record whose `UpdatedDate` is earlier than its `DateAdded` is rejected (CSV Id 117); there is no warning behavior. Dates that are not real calendar days (Id 115) or not in this format (Id 116) are rejected too.
+
+### BR-AUDIT-001 — The server sets the audit fields; the client cannot forge them
+- Enforced by: `ProductsService.create` / `update` (`api/src/products/products.service.ts`): `dateAdded` and `updatedDate` come from the server's UTC clock and `addedBy` / `modifiedBy` from the token's username; the DTOs do not declare these fields, so the global `ValidationPipe` (`whitelist`) drops them; `api/test/products-write.e2e-spec.ts`
+- Since: 2026-11-27 (HU-BE-02 F22)
+- Notes: deliberate deviation from the PDF, whose form sends the four fields (HU-BE-02 Q-3). On update only `updatedDate` and `modifiedBy` change; `dateAdded` and `addedBy` never do. The same rule drops a `token` field sent in the body (Q-1): the token is read only from `Authorization: Bearer`.
+
+### BR-ERR-001 — An unexpected error never exposes its technical detail to the client
+- Enforced by: `UnexpectedErrorFilter` (`api/src/common/unexpected-error.filter.ts`), registered globally in `AppModule`; `api/test/errors.e2e-spec.ts` and `api/src/common/unexpected-error.filter.spec.ts`
+- Since: 2026-11-27 (HU-BE-02 F23)
+- Notes: deliberate deviation from the PDF, which returns the full message and detail (HU-BE-02 Q-5). The body is `{ statusCode: 500, message: "Unexpected error", errorId }`; the message, SQLSTATE code, and detail are logged under the same `errorId`. Deliberate HTTP errors (400, 401, 403, 404, 409) keep their own bodies.
