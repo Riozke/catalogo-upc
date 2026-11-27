@@ -37,3 +37,7 @@ Unit tests + browser run (Recommended)Avoid adding new dependencies just to test
 ## Prompt 7
 
 > Yes, start with F41
+
+## Prompt 8
+
+> Yes, start with F42
