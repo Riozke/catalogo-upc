@@ -153,7 +153,7 @@
       "layer": "api",
       "behavior": "user:reset-password command: sets a new bcrypt hash for an existing username and fails clearly for an unknown one (AC7).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- auth",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F35"
       ],
