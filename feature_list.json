@@ -329,7 +329,7 @@
       "layer": "web",
       "behavior": "Create and edit pages: required-field validation mirroring the API, Category and SubCategory lists from the category endpoints, UPC pre-check, 400/403/404/409 messages on the form, read-only audit fields never sent, confirmation and refreshed list on save (AC4-AC7, AC9, AC10).",
       "verification": "make check-web",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F20",
         "F22",
