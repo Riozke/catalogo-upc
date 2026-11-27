@@ -29,3 +29,7 @@ Yes, centralize (Recommended)Centralize the permission logic in canWrite(user) i
 (Answer to the Q-3 question, given through the question dialog.)
 
 Unit tests + browser run (Recommended)Avoid adding new dependencies just to test a few conditional UI elements. Use unit tests to verify canWrite(user) and perform a manual browser verification using manager@prueba.local. Document the results, including list columns, detail fields, absence of New/Edit/Delete controls, both write URLs, and a forged POST returning 403.
+
+## Prompt 6
+
+> I accepted the spec file, start with the intake
