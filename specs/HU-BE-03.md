@@ -168,11 +168,11 @@ any other 401 clears the session and redirects to login.
 - 200: `{ "accessToken": "eyJ…" }` — HS256 JWT, claims
   `{ "sub": 1, "username": "admin@prueba.local", "role": "admin", "iat": …, "exp": … }`.
 - 400: `{ "statusCode": 400, "message": ["username should not be empty"], "error": "Bad Request" }`
-- 401: `{ "statusCode": 401, "message": "Invalid username or password" }` — same body for unknown user and wrong password.
+- 401: `{ "statusCode": 401, "message": "Invalid username or password", "error": "Unauthorized" }` — same body for unknown user and wrong password.
 
 Every protected endpoint (products, categories):
 - Request header `Authorization: Bearer` followed by the token (HU-BE-02 Q-1). `X-Jwt-Secret` is ignored.
-- 401 `{ "statusCode": 401, "message": "Unauthorized" }` — missing, invalid, expired, forged, or non-HS256 token.
+- 401 `{ "statusCode": 401, "message": "Unauthorized" }` (Nest adds `"error"` on exception bodies) — missing, invalid, expired, forged, or non-HS256 token.
 - 403 `{ "statusCode": 403, "message": "Forbidden resource" }` — role not allowed.
 
 CORS: only the origins in `WEB_ORIGINS` (comma-separated, trimmed, empties ignored).
