@@ -122,3 +122,11 @@ Once that's done, proceed with creating the feature branch using git switch -c f
 Then run make spec-intake and verify that the generated tasks and spec are correctly registered.
 
 Please don't use --no-verify or bypass any other harness protections.
+
+## Prompt 17
+
+Yes, commit it with that message
+
+## Prompt 18
+
+Activate F11 and start building it
