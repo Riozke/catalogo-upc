@@ -253,7 +253,7 @@
       "layer": "api",
       "behavior": "Products write endpoints per the contract: create, update (PUT and PATCH), delete with 400 (required fields, UPC format, unknown or mismatched Category and SubCategory), 404, 409 on a duplicate UPC even under parallel creates, server-side audit fields, admin-only with 401 and 403 checks that leave the data unchanged (AC2-AC6, AC8).",
       "verification": "make check-api && make db-up && npm run test:e2e -w api -- products-write",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F21"
       ],
