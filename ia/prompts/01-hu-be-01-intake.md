@@ -134,3 +134,7 @@ Activate F11 and start building it
 ## Prompt 19
 
 Continue with the next step
+
+## Prompt 20
+
+Continue with F12
