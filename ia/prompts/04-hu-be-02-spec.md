@@ -95,3 +95,7 @@ Continue with the Q9
 (Answer to the Q-9 question, given through the question dialog.)
 
 Keep DELETE /products/:id as a permanent hard delete.- Backend: Remove the product row permanently from the database.- CSV load: Preserve the existing insert-or-skip-by-UPC behavior (BR-LOAD-001).- Expected behavior: If a deleted product still exists in the official CSV source, running make load will recreate it.- Documentation: Clearly document this behavior in README.md and BR-LOAD-001.The CSV remains the official source of truth (BR-LOAD-002).This avoids introducing soft-delete logic, additional database tables, or migrations that would reopen the already completed HU-BE-01 scope.
+
+## Prompt 20
+
+I accepted the spec, run the intake and start F20
