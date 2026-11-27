@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-FE-04 — Manager read-only screens (F41, F42, F45)
+- Spec: `specs/HU-FE-04.md` (done). Features: F41, F42, F45 → passing.
+- Verification: F41 `make check-web && ! grep -rnE 'role ?={2,3} ?"admin"' web/src/app web/src/components` (51 web tests, 5 new for `canWrite`; a mutation returning true failed 4); F42 `make check-web && grep -q canWrite web/src/components/admin-only.tsx`; F45 `grep -q HU-FE-04 DECISIONS.md && grep -q canWrite README.md && make doctor`. Browser run as the seeded manager on the local API: list, detail, both write URLs, and forged POST, PUT, PATCH, DELETE answering 403 with the catalog still at 107; an admin session first showed the controls.
+- Commits: 85fecc2 (F41); e8a30de (F42, evidence only); 3cd55f8 (F45), on `feature/HU-FE-04-manager-readonly-ui`.
+- Notes: most of the card already existed from HU-FE-02 (admin-only controls, `AdminOnly`), so the new code is `web/src/lib/permissions.ts` and its tests. Q-1 kept the forbidden sentence instead of the draft's redirect. F41's grep covers `web/src/components`, so `AdminOnly` was switched in F41 and F42 needed no source change. Not exercised in a browser: the UI text for a 403 on a real write (`describeError` is unit tested) and a stale `admin` token after a demotion. The seeded passwords in the local database are the `.env.example` placeholders, not the README's `Admin123!` / `Manager123!`.
+
 ## 2026-11-27 — HU-BE-04 — Read-only access for managers, backend (F40, F43, F44)
 - Spec: `specs/HU-BE-04.md` (done). Features: F40, F43, F44 → passing.
 - Verification: F40 `make check-api && make db-up && npm run test:e2e -w api -- roles` (27 cases on a throwaway database); F43 `make check-api && npm run test -w api -- products.roles` (8 tests); F44 greps over `docs/business-rules.md` and the README plus `make doctor`. `make check` OK. Eight mutation checks failed the matching tests (PATCH or DELETE without `@Roles`, the role checked after the validation pipe, reads locked to admin, POST without `@Roles`, a new unprotected `POST /products/bulk`, a class-level role, a role on `list`).
