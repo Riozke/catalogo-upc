@@ -105,7 +105,7 @@
       "layer": "repo",
       "behavior": "README documents migrations, the load command, and the seed password variables in its environment table (AC7).",
       "verification": "grep -q 'npm run load' README.md && grep -q 'npm run migrate' README.md && grep -q SEED_ADMIN_PASSWORD README.md && grep -q SEED_MANAGER_PASSWORD README.md && grep -q SEED_ADMIN_PASSWORD .env.example",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F12"
       ],
