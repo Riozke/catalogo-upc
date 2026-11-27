@@ -41,8 +41,9 @@
 
 ### BR-AUTH-002 — Role `admin` can read, create, edit, and delete products; role `manager` can only read (403 on writes)
 - Enforced by: `RolesGuard` + `@Roles('admin')` (`api/src/auth/roles.guard.ts`), proven in `api/test/auth.e2e-spec.ts` with a probe controller; `POST`, `PUT`, `PATCH`, and `DELETE` on `/products` carry `@Roles('admin')` and `api/test/products-write.e2e-spec.ts` proves a manager token gets 403 and the data is unchanged — enforced in the API, not only in the UI
-- Since: 2026-11-27 (HU-BE-03 F31; product writes HU-BE-02 F22)
-- Notes: a route without `@Roles` is open to any logged-in user.
+- Since: 2026-11-27 (HU-BE-03 F31; product writes HU-BE-02 F22; role matrix HU-BE-04 F40, F43)
+- Also proven by: `api/test/roles.e2e-spec.ts` (every product and category route against admin, manager, and no token: a manager reads the same bodies as an admin, every manager write answers `403 { statusCode, message: "Forbidden resource", error: "Forbidden" }` and changes no row, no token answers 401, and the role is checked before validation and lookup, so a manager learns nothing about ids or field rules) and `api/src/products/products.roles.spec.ts` (fails when a write handler of `ProductsController` lacks `@Roles('admin')`).
+- Notes: a route without `@Roles` is open to any logged-in user, which is why the unit test exists. The role is read from the token's `role` claim and never from the database, so a role change applies only when the token expires (default 1 hour, BR-AUTH-003); revoking a role earlier would need a new card. `GET /products/:id/delete` from the PDF does not exist and answers 404 for every role (HU-BE-02 Q-2).
 
 ### BR-AUTH-003 — Access tokens are HS256 JWTs signed with the API's secret and expire
 - Enforced by: `api/src/auth/auth.module.ts` (algorithm pinned on sign and verify, secret from `JWT_SECRET`, expiry from `JWT_EXPIRES_IN`, default `1h`); `api/src/auth/auth.service.spec.ts`
