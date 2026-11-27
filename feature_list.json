@@ -356,7 +356,7 @@
       "layer": "repo",
       "behavior": "README and DECISIONS record the HU-FE-02 decisions (separate routes, role-based write controls with the API as authority, UPC pre-check as a hint, dialog-based delete confirmation, UTC date display, Vitest for pure logic, landing on /products, form rules mirroring the API) and the browser-run evidence.",
       "verification": "grep -q 'products/new' README.md && grep -q 'HU-FE-02' DECISIONS.md && make doctor",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F27"
       ],
