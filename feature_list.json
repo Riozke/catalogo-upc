@@ -70,7 +70,7 @@
       "layer": "api",
       "behavior": "Schema through migrations: categories, subcategories, products (UpcCode as char(12) with a 12-digit CHECK and a unique index, a CHECK that updated_date is not earlier than date_added, source_id not unique), users, import rows, with FKs Category → SubCategory → Product (AC1, AC2).",
       "verification": "make db-up && npm run migrate -w api && npm run test:e2e -w api -- schema",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F14"
       ],
