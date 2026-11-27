@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AuthGate } from "../../components/auth-gate";
+import { DeleteProductDialog } from "../../components/delete-product-dialog";
 import { ApiError } from "../../lib/api/client";
 import { listProducts } from "../../lib/api/products";
 import type { Product } from "../../lib/api/types";
@@ -26,6 +27,7 @@ function ProductsTable() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<Product | null>(null);
   const { user } = useSession();
   const isAdmin = user?.role === "admin";
   const [sort, setSort] = useState<Sort>({ key: "upcDescription", direction: "asc" });
@@ -131,9 +133,18 @@ function ProductsTable() {
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.updatedDate)}</td>
                     {isAdmin && (
                       <td className="px-3 py-2">
-                        <Link href={`/products/${product.id}/edit`} className="underline-offset-4 hover:underline">
-                          Edit
-                        </Link>
+                        <div className="flex gap-3">
+                          <Link href={`/products/${product.id}/edit`} className="underline-offset-4 hover:underline">
+                            Edit
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => setToDelete(product)}
+                            className="text-red-600 underline-offset-4 hover:underline"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     )}
                   </tr>
@@ -149,6 +160,17 @@ function ProductsTable() {
             </table>
           </div>
         </>
+      )}
+      {toDelete && (
+        <DeleteProductDialog
+          product={toDelete}
+          onCancel={() => setToDelete(null)}
+          onDeleted={(deleted) => {
+            setProducts((current) => current && current.filter((item) => item.id !== deleted.id));
+            setNotice("Product deleted.");
+            setToDelete(null);
+          }}
+        />
       )}
     </main>
   );

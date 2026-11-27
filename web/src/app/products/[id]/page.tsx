@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AuthGate } from "../../../components/auth-gate";
+import { DeleteProductDialog } from "../../../components/delete-product-dialog";
 import { ApiError } from "../../../lib/api/client";
 import { getProduct } from "../../../lib/api/products";
 import type { Product } from "../../../lib/api/types";
+import { setFlash } from "../../../lib/flash";
 import { formatUtc } from "../../../lib/format-date";
 import { useSession } from "../../../lib/use-session";
 
@@ -22,6 +24,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function ProductDetail() {
   const { id } = useParams<{ id: string }>();
   const { user } = useSession();
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
   const [loaded, setLoaded] = useState<{ id: string; product: Product } | null>(null);
   const [failed, setFailed] = useState<{ id: string; error: ApiError | null } | null>(null);
 
@@ -74,6 +78,15 @@ function ProductDetail() {
                 Edit
               </Link>
             )}
+            {user?.role === "admin" && (
+              <button
+                type="button"
+                onClick={() => setConfirming(true)}
+                className="rounded border border-red-600 px-3 py-1 text-sm text-red-600"
+              >
+                Delete
+              </button>
+            )}
           </div>
           <dl className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Id">{product.id}</Field>
@@ -88,6 +101,16 @@ function ProductDetail() {
             <Field label="Date modified">{formatUtc(product.updatedDate)}</Field>
             <Field label="Modified by">{product.modifiedBy ?? "—"}</Field>
           </dl>
+          {confirming && (
+            <DeleteProductDialog
+              product={product}
+              onCancel={() => setConfirming(false)}
+              onDeleted={() => {
+                setFlash("Product deleted.");
+                router.push("/products");
+              }}
+            />
+          )}
         </>
       )}
     </main>
