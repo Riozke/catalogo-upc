@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-FE-02 — Product management screens (F24, F25, F26, F27, F29, F39)
+- Spec: `specs/HU-FE-02.md` (done). Features: F29, F24, F25, F26, F27, F39 → passing.
+- Verification: F29, F24, F25, F26, F27 `make check-web` (lint, typecheck, 46 Vitest tests, build) plus a browser run in Chrome against the live API (admin and manager): table with 107 rows, UTC dates, search and sort, detail with 404 and 400 messages, create and edit with field errors, the Category-to-SubCategory list, the UPC hint, a real 409, the delete dialog (cancel, confirm, 404), and no write controls for the manager; F39 greps over README and DECISIONS plus `make doctor`. Test rows were deleted afterwards (107 products).
+- Commits: eeef211, c41618e, 01f73a4, 51091b0 (F29); cb936df, d9469c0, 84cc6c1 (F24); f01e9e5, 744f31e (F25); c41287a, 419bf80, d820020, 1075b07, 1fda130, 858a31b (F26); 36360db, 5ee8f19 (F27); 5e26862, c7a34a6 (F39), on `feature/HU-FE-02-products-ui`.
+- Notes: all eight open questions were answered as proposed (routes, admin-only controls, UPC hint, dialog, UTC format, Vitest for pure logic, landing on `/products`, form rules mirroring the API). The audit fields are read-only and the token only travels in `Authorization: Bearer`. Not exercised in a browser: a 403 returned for a forged write and a 500 with its `errorId` (both covered by unit tests of the error mapping). `api/test/app.e2e-spec.ts` is still failing as before. HU-FE-04 only adds manager-specific polish on top of the admin-only controls built here.
+
 ## 2026-11-27 — HU-BE-02 — Product management API (F20, F21, F22, F23, F28)
 - Spec: `specs/HU-BE-02.md` (done). Features: F20, F21, F22, F23, F28 → passing.
 - Verification: F20 and F21 `make check-api && make db-up && npm run test:e2e -w api -- catalog-read` (22 checks); F22 `... -- products-write` (52 checks); F23 `... -- errors` (5 checks); F28 the README / business-rules grep chain and `make doctor`. Unit tests grew from 96 to 153. Mutation checks on every task (ordering, id and range guards, date format, `@Roles`, 23505 mapping, date floor, pair check, PATCH merge, delete 404, error leak, logging, filter wiring) each failed tests; two of the first attempts survived or were invalid and were fixed (see `ia/README.md` rows 23 and 25). The built API was also smoke-tested against the local database.
