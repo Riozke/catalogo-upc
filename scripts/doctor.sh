@@ -16,7 +16,7 @@ for f in AGENTS.md CLAUDE.md STARTUP.md PROGRESS.md DECISIONS.md JOURNAL.md \
          docs/architecture.md docs/git-workflow.md docs/session-exit-checklist.md \
          docs/engineering-standards.md docs/integrations.md docs/business-rules.md \
          docs/task-intake.md docs/spec-driven.md docs/ai-usage.md \
-         specs/_template.md specs/_example.md \
+         specs/_template.md specs/_example.md specs/_example-fe.md \
          scripts/doctor.sh scripts/spec-validate.sh scripts/spec-intake.sh \
          scripts/spec-branch.sh scripts/story-ref.sh scripts/registration-guard.sh \
          scripts/layer-guard.sh \

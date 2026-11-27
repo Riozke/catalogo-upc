@@ -9,9 +9,10 @@
 set -euo pipefail
 cd "${REPO_DIR:-"$(dirname "$0")/.."}"
 
-# Story keys: HU-01..HU-04, HU-E1..HU-E3 (from the assessment), TD-n for
-# emergent tech debt, TEST-n for harness smoke tests.
-KEY_RE='^[A-Z]+-[A-Z]?[0-9]+$'
+# Card keys: one card per layer of an assessment story — HU-BE-01 (backend)
+# and HU-FE-01 (frontend), HU-BE-E1 / HU-FE-E1 for extras — plus TD-n for
+# emergent tech debt and TEST-n for harness smoke tests.
+KEY_RE='^[A-Z]+(-[A-Z]+)?-[A-Z]?[0-9]+$'
 
 require_clean() {
   if [ -n "$(git status --porcelain)" ]; then
@@ -21,7 +22,7 @@ require_clean() {
 
 ensure_branch() {
   local key="$1" slug="${2:-}" type="${3:-feature}" base="${BASE_BRANCH:-main}"
-  [[ "$key" =~ $KEY_RE ]] || { echo "x invalid story key: '$key' (expected e.g. HU-01, HU-E1, TD-1)"; exit 2; }
+  [[ "$key" =~ $KEY_RE ]] || { echo "x invalid story key: '$key' (expected e.g. HU-BE-01, HU-FE-01, HU-BE-E1, TD-1)"; exit 2; }
 
   local current; current="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')"
   if [[ "$current" == *"$key"* ]]; then
@@ -51,19 +52,23 @@ if [ "${1:-}" = "--self-test" ]; then
   git -C "$tmp" -c user.email=t@t -c user.name=t commit --allow-empty -qm init
   if REPO_DIR="$tmp" bash "$0" not-a-key >/dev/null 2>&1; then echo "  x accepted invalid key"; exit 1; fi
   echo "  ✔ refuses an invalid key"
-  REPO_DIR="$tmp" bash "$0" HU-01 "Initial Load!" >/dev/null
+  REPO_DIR="$tmp" bash "$0" HU-BE-01 "Initial Load!" >/dev/null
   b="$(git -C "$tmp" rev-parse --abbrev-ref HEAD)"
-  [ "$b" = "feature/HU-01-initial-load" ] || { echo "  x got '$b'"; exit 1; }
-  echo "  ✔ creates 'feature/HU-01-initial-load' (slugified) from main"
-  REPO_DIR="$tmp" bash "$0" HU-01 >/dev/null
-  [ "$(git -C "$tmp" rev-parse --abbrev-ref HEAD)" = "feature/HU-01-initial-load" ] || { echo "  x not idempotent"; exit 1; }
+  [ "$b" = "feature/HU-BE-01-initial-load" ] || { echo "  x got '$b'"; exit 1; }
+  echo "  ✔ creates 'feature/HU-BE-01-initial-load' (slugified) from main"
+  REPO_DIR="$tmp" bash "$0" HU-BE-01 >/dev/null
+  [ "$(git -C "$tmp" rev-parse --abbrev-ref HEAD)" = "feature/HU-BE-01-initial-load" ] || { echo "  x not idempotent"; exit 1; }
   echo "  ✔ idempotent when already on a branch containing the key"
   git -C "$tmp" switch -q main
-  REPO_DIR="$tmp" bash "$0" HU-E1 tests >/dev/null
-  [ "$(git -C "$tmp" rev-parse --abbrev-ref HEAD)" = "feature/HU-E1-tests" ] || { echo "  x extra-story key failed"; exit 1; }
-  echo "  ✔ accepts extra-story keys (HU-E1)"
+  REPO_DIR="$tmp" bash "$0" HU-FE-E3 selector >/dev/null
+  [ "$(git -C "$tmp" rev-parse --abbrev-ref HEAD)" = "feature/HU-FE-E3-selector" ] || { echo "  x extra-card key failed"; exit 1; }
+  echo "  ✔ accepts frontend and extra-card keys (HU-FE-E3)"
+  git -C "$tmp" switch -q main
+  REPO_DIR="$tmp" bash "$0" TD-1 >/dev/null
+  [ "$(git -C "$tmp" rev-parse --abbrev-ref HEAD)" = "feature/TD-1" ] || { echo "  x TD key failed"; exit 1; }
+  echo "  ✔ accepts tech-debt keys (TD-1)"
   git -C "$tmp" switch -q main; echo dirty > "$tmp/x.txt"
-  if REPO_DIR="$tmp" bash "$0" HU-02 >/dev/null 2>&1; then echo "  x switched with a dirty tree"; exit 1; fi
+  if REPO_DIR="$tmp" bash "$0" HU-FE-02 >/dev/null 2>&1; then echo "  x switched with a dirty tree"; exit 1; fi
   echo "  ✔ refuses to switch away from a dirty tree"
   echo "spec-branch self-test: OK"
   exit 0

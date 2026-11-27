@@ -28,6 +28,35 @@ const status = st ? st[1] : null;
 const machine = ['draft', 'accepted', 'in-progress', 'done'];
 if (!status || !machine.includes(status)) errs.push(`Status missing or invalid (got: ${status}; machine: ${machine.join('→')})`);
 if (!/^Story:\s*\S+/m.test(body)) errs.push('missing "Story: <KEY>" line');
+const key = (body.match(/^#\s+SPEC\s+(\S+)/m) || [])[1] || '';
+const layer = (body.match(/^Layer:\s*(\S+)/m) || [])[1];
+const sibling = (body.match(/^Sibling:\s*(\S+)/m) || [])[1];
+if (!['api', 'web'].includes(layer)) errs.push(`"Layer:" must be "api" or "web" (got: ${layer})`);
+if (/-BE-/.test(key) && layer !== 'api') errs.push(`backend card ${key} must have "Layer: api"`);
+if (/-FE-/.test(key) && layer !== 'web') errs.push(`frontend card ${key} must have "Layer: web"`);
+if (!sibling) errs.push('missing "Sibling: <KEY or none>" line');
+if (layer === 'web' && (!sibling || sibling === 'none')) errs.push('a frontend card must name its backend sibling ("Sibling: HU-BE-…")');
+
+// Task ids of the sibling card: its spec (any file in specs/ with that
+// heading, examples included) plus features already intaken from it.
+function siblingTaskIds() {
+  const path = require('path');
+  const dir = 'specs';
+  let ids = null;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    if (!f.endsWith('.md')) continue;
+    const t = fs.readFileSync(path.join(dir, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    if (!new RegExp(`^#\\s+SPEC\\s+${sibling}\\s`, 'm').test(t)) continue;
+    const m = t.match(/```json tasks\n([\s\S]*?)```/);
+    ids = new Set();
+    try { for (const x of JSON.parse(m[1])) ids.add(x.id); } catch {}
+  }
+  try {
+    const fl = JSON.parse(fs.readFileSync('feature_list.json', 'utf8'));
+    for (const x of fl.features) if (x.story === sibling) (ids = ids || new Set()).add(x.id);
+  } catch {}
+  return ids;
+}
 
 const placeholders = (body.match(/<[^>\n]+>/g) || []);
 if (placeholders.length) errs.push(`unfilled placeholder(s): ${[...new Set(placeholders)].slice(0, 5).join(', ')}`);
@@ -59,13 +88,19 @@ else {
       if (!Array.isArray(t.depends_on)) errs.push(`task ${t.id || '?'}: depends_on must be an array`);
       if (!['api', 'web', 'repo'].includes(t.layer)) errs.push(`task ${t.id || '?'}: layer must be "api", "web", or "repo" (got: ${t.layer})`);
     }
-    // Frontend consumes the backend contract: when a spec has api tasks,
-    // every web task must depend on at least one of them.
-    const apiIds = new Set(tasks.filter((t) => t.layer === 'api').map((t) => t.id));
-    if (apiIds.size > 0)
-      for (const t of tasks.filter((x) => x.layer === 'web'))
-        if (!Array.isArray(t.depends_on) || !t.depends_on.some((d) => apiIds.has(d)))
-          errs.push(`task ${t.id}: web task must depend on an api task of this spec (it implements the API contract)`);
+    // One card per layer: tasks belong to the card's layer (or repo).
+    for (const t of tasks)
+      if (layer && t.layer && t.layer !== layer && t.layer !== 'repo')
+        errs.push(`task ${t.id}: layer "${t.layer}" does not match the card's Layer "${layer}" (only "repo" may mix in)`);
+    // Frontend cards consume the backend sibling's contract: every web task
+    // must depend on at least one task of the sibling backend card.
+    if (layer === 'web') {
+      const sib = siblingTaskIds();
+      if (sib === null) errs.push(`sibling card "${sibling}" not found in specs/ (a frontend card needs its backend sibling)`);
+      else for (const t of tasks.filter((x) => x.layer === 'web'))
+        if (!t.depends_on.some((d) => sib.has(d)))
+          errs.push(`task ${t.id}: web task must depend on a task of the backend sibling ${sibling} (it implements that card's API contract)`);
+    }
   } catch (e) { errs.push(`tasks block is not valid JSON: ${e.message}`); }
 }
 
@@ -81,6 +116,7 @@ NODE
 case "${1:-}" in
   --all)
     validate_one specs/_example.md
+    validate_one specs/_example-fe.md
     shopt -s nullglob
     for f in specs/*.md; do
       base="$(basename "$f")"
@@ -91,21 +127,26 @@ case "${1:-}" in
   --self-test)
     echo "spec-validate self-test:"
     validate_one specs/_example.md >/dev/null || { echo "  x FAILED: example rejected"; exit 1; }
+    validate_one specs/_example-fe.md >/dev/null || { echo "  x FAILED: frontend example rejected"; exit 1; }
     tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
     ex="specs/_example.md"
     perl -0pe 's/^Status: accepted$/Status: shipping/m' "$ex" > "$tmp/bad-status.md"
     perl -0pe 's/\*\*Answer:\*\* best-effort per item, as proposed\./**Answer:** _pending_/' "$ex" > "$tmp/pending-accepted.md"
     perl -0pe 's/```json tasks/```json tasks\nBROKEN/' "$ex" > "$tmp/broken-tasks.md"
     { cat "$ex"; printf '\n<LEFTOVER>\n'; } > "$tmp/placeholder.md"
+    fe="specs/_example-fe.md"
     perl -0pe 's/"layer": "api"/"layer": "backend"/' "$ex" > "$tmp/bad-layer.md"
-    perl -0pe 's/"depends_on": \["F9990"\]/"depends_on": []/' "$ex" > "$tmp/web-without-api.md"
+    perl -0pe 's/"layer": "api"/"layer": "web"/' "$ex" > "$tmp/layer-mismatch.md"
+    perl -0pe 's/"depends_on": \["F9990"\]/"depends_on": []/' "$fe" > "$tmp/web-without-backend.md"
+    perl -0pe 's/^Sibling: PROJ-BE-101$/Sibling: none/m' "$fe" > "$tmp/fe-without-sibling.md"
+    perl -0pe 's/^Layer: web$/Layer: api/m' "$fe" > "$tmp/fe-key-wrong-layer.md"
     perl -0pe 's/^## API contract$/## Contract notes/m' "$ex" > "$tmp/no-contract.md"
     fails=0
-    for f in bad-status pending-accepted broken-tasks placeholder bad-layer web-without-api no-contract; do
+    for f in bad-status pending-accepted broken-tasks placeholder bad-layer layer-mismatch web-without-backend fe-without-sibling fe-key-wrong-layer no-contract; do
       if validate_one "$tmp/$f.md" >/dev/null 2>&1; then echo "  x FAILED: bad spec '$f' accepted"; fails=1
       else echo "  ✔ correctly rejected: $f"; fi
     done
-    [ "$fails" -eq 0 ] && echo "  ✔ correctly accepted: example" && echo "spec-validate self-test: OK" || exit 1
+    [ "$fails" -eq 0 ] && echo "  ✔ correctly accepted: backend and frontend examples" && echo "spec-validate self-test: OK" || exit 1
     ;;
   '') echo "usage: $0 <file> | --all | --self-test" >&2; exit 2 ;;
   *) validate_one "$1" ;;

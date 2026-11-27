@@ -80,11 +80,14 @@ The project is built with an agent harness and spec-driven development:
 
 - `AGENTS.md` — entry point for agent sessions (router to `docs/`).
 - `feature_list.json` — features with executable verification commands (WIP=1).
-- `specs/` — one spec per user story (`HU-01` …); the human answers open
-  questions and accepts each spec before its tasks are executed.
+- `specs/` — each user story is split into a backend card (`HU-BE-01` …)
+  that owns the API contract and a frontend card (`HU-FE-02` …) that
+  consumes it; the human answers open questions and accepts each spec
+  before its tasks are executed.
 - `PROGRESS.md`, `DECISIONS.md`, `JOURNAL.md` — status, decisions, history.
 - Git hooks: Conventional Commits (commitlint), registration guard, and an
-  automatic `Refs: <story>` trailer from the branch name.
+  automatic `Refs: <card>` trailer from the branch name, and a guard that
+  keeps backend (`api/`) and frontend (`web/`) changes in separate commits.
 
 ## Assumptions and decisions
 

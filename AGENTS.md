@@ -31,7 +31,9 @@ grading) and `docs/architecture.md`.
   provided `docker-compose.yml`. A solution on any other framework is not
   evaluated. Never swap them.
 - **The PDF is the source of demand.** Stories `HU-01` … `HU-04` are Must;
-  `HU-E1` … `HU-E3` are Extra and only after every Must is `passing`.
+  `HU-E1` … `HU-E3` are Extra and only after every Must is `passing`. Each
+  story is split into a backend card `HU-BE-nn` and a frontend card
+  `HU-FE-nn` (`docs/spec-driven.md` → "Cards").
 - **Requirements that look insecure or contradictory** (`docs/assessment.md`
   → "Requirements that need a human decision") are raised as spec open
   questions with a proposed default. Never implement them silently and never
@@ -40,7 +42,7 @@ grading) and `docs/architecture.md`.
   `.env.example` and the README table.
 - Git workflow is mandatory: `main` is the integration branch, work happens on
   `feature/*` / `fix/*` / `chore/*` branches, commits follow Conventional
-  Commits and carry the story key (`make branch KEY=HU-01 …`; the
+  Commits and carry the card key (`make branch KEY=HU-BE-01 …`; the
   `prepare-commit-msg` hook adds `Refs: KEY`). **The commit history is graded**:
   small, incremental commits. Read `docs/git-workflow.md` **before your first commit**.
 - **Spec gate:** the agent NEVER fills a spec's `Answer:` fields and NEVER
@@ -48,10 +50,11 @@ grading) and `docs/architecture.md`.
   `feature_list.json` from a spec exclusively via `make spec-intake`.
   See `docs/spec-driven.md`.
 - WIP=1: only one feature `active` at a time (`feature_list.json`).
-- **Tasks are split by layer** (`api` / `web` / `repo`): the spec's
-  `## API contract` comes first, backend tasks implement it, frontend tasks
-  depend on them and build the UI against it. A commit never mixes `api/`
-  and `web/` — `scripts/layer-guard.sh` blocks it. Use `make check-api` /
+- **One card per layer:** `HU-BE-nn` (Layer `api`) owns the `## API
+  contract` and implements it; `HU-FE-nn` (Layer `web`) names it as
+  `Sibling:` and builds the UI on that contract, with every web task
+  depending on a backend-sibling task. A commit never mixes `api/` and
+  `web/` — `scripts/layer-guard.sh` blocks it. Use `make check-api` /
   `make check-web` while working on a task, `make check` before closing it.
 - **No unregistered changes:** `.husky/pre-commit` runs
   `scripts/registration-guard.sh`, which blocks a commit touching non-exempt

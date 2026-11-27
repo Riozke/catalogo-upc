@@ -12,8 +12,8 @@
     ],
     "transition_control": "harness-only: a feature moves to 'passing' ONLY when its 'verification' command passes and 'evidence' is recorded.",
     "layers": {
-      "api": "backend task: only files under api/ (plus root files)",
-      "web": "frontend task: only files under web/ (plus root files); implements an api task's contract",
+      "api": "backend card (HU-BE-nn): only files under api/ (plus root files)",
+      "web": "frontend card (HU-FE-nn): only files under web/ (plus root files); implements the backend sibling's contract",
       "repo": "root-level work: harness, docs, tooling"
     }
   },
@@ -56,7 +56,7 @@
     },
     {
       "id": "F14",
-      "story": "HU-01",
+      "story": "HU-BE-01",
       "layer": "api",
       "behavior": "TypeORM is wired to PostgreSQL: the API reads DATABASE_URL through config.ts, registers TypeOrmModule (no synchronize), and exposes a data source plus npm scripts to generate, run, and revert migrations.",
       "verification": "npm test -w api -- src/db && npm run typecheck -w api && npm run build -w api",

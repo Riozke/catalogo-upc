@@ -52,7 +52,7 @@ NODE
 if [ "${1:-}" = "--self-test" ]; then
   echo "spec-intake self-test:"
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-  sed 's/^# SPEC PROJ-101/# SPEC TEST-1/' specs/_example.md > "$tmp/TEST-1.md"
+  sed 's/^# SPEC PROJ-BE-101/# SPEC TEST-BE-1/' specs/_example.md > "$tmp/TEST-1.md"
   cp feature_list.json "$tmp/fl.json"; touch "$tmp/journal.md"
   before="$(node -e 'console.log(require(process.argv[1]).features.length)' "$tmp/fl.json")"
   perl -0pe 's/^Status: accepted$/Status: draft/m' "$tmp/TEST-1.md" > "$tmp/DRAFT-1.md"

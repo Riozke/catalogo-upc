@@ -1,53 +1,54 @@
-<!-- Golden worked example for the spec-driven flow (docs/spec-driven.md).
-     Fictional story, kept in the `accepted` shape so the validator has a full
-     sample to check; the leading underscore keeps it out of spec-intake.
-     Do not delete. The self-tests rely on: the "# SPEC PROJ-101" heading,
-     "Status: accepted", exactly two tasks (F9990 api, F9991 web depending on
-     F9990), the "## API contract" heading, and the Q-1 answer line. -->
+<!-- Golden worked example (backend card) for the spec-driven flow
+     (docs/spec-driven.md). Fictional story, kept in the `accepted` shape so
+     the validator has a full sample to check; the leading underscore keeps it
+     out of spec-intake. Do not delete. Its frontend sibling is
+     specs/_example-fe.md. The self-tests rely on: the "# SPEC PROJ-BE-101"
+     heading, "Status: accepted", "Layer: api", exactly two api tasks
+     (F9990, F9991), the "## API contract" heading, and the Q-1 answer line. -->
 
-# SPEC PROJ-101 — Bulk delete of products
+# SPEC PROJ-BE-101 — Bulk delete of products (backend)
 
 Status: accepted
-Story: PROJ-101
+Story: PROJ-BE-101
+Layer: api
+Sibling: PROJ-FE-101
 
 ## Card (raw)
 As a catalog administrator I want to delete many products at once instead of
 one by one. The table should show the result per product.
 
 ## Restated goal
-An admin can select multiple products in the products table and delete them
-in one action, with per-row feedback about what succeeded. Value: removes a
-repetitive manual task and its error surface.
+The API lets an admin delete several products in one request and reports the
+result per product, so the frontend card can offer a bulk action with per-row
+feedback.
 
 ## Scope
 **In scope**
-- Multi-select on the products table plus a "Delete selected" action.
-- Per-row result feedback; failed rows stay selected.
+- A bulk delete endpoint, best-effort per id, admin-only.
 
 **Out of scope**
+- The table selection UI (sibling PROJ-FE-101).
 - Bulk edits other than delete.
 
 ## Open questions
 - **Q-1** — Is the bulk delete atomic (all-or-nothing) or best-effort per item?
-  - **Proposed:** best-effort per item, failed rows remain listed and selected.
+  - **Proposed:** best-effort per item; each id gets its own result.
   - **Answer:** best-effort per item, as proposed.
-- **Q-2** — Maximum selection size per action?
-  - **Proposed:** 100 rows; the action is disabled beyond that with a counter hint.
+- **Q-2** — Maximum ids per request?
+  - **Proposed:** 100; more is a 400.
   - **Answer:** 100 is fine.
 
 ## Acceptance criteria
-- [ ] AC1: Given N selected products, When "Delete selected" is confirmed,
-      Then each product is deleted and the table shows N per-row results.
-- [ ] AC2: Given a mix of existing and already-deleted products, Then the
-      existing ones succeed and each 404 is reported on its row.
-- [ ] AC3: With more than 100 rows selected the action is disabled.
-- [ ] AC4: Only the admin role sees the action; a manager gets 403 from the API.
+- [ ] AC1: Given N existing ids, When an admin calls the endpoint, Then each product is deleted and N results come back.
+- [ ] AC2: Given a mix of existing and unknown ids, Then existing ones are deleted and unknown ones report not_found.
+- [ ] AC3: More than 100 ids or an empty list answers 400.
+- [ ] AC4: A manager token answers 403.
 
 ## Technical plan
-Backend: a bulk endpoint in the products module that deletes best-effort per
-id (Q-1), capped at 100 ids (Q-2), admin-only. Frontend: a selection model on
-the products table in `web/src/app` that calls the bulk endpoint and renders
-the per-row results. Unit tests cover the mixed-result batch and the cap.
+Add the bulk endpoint to the products module: validate the id list (1 to
+100), delete per id inside the service collecting per-id results (Q-1), and
+reuse the admin role guard. Unit tests cover the mixed-result batch and the
+cap; an e2e test covers 403 for a manager.
 
 ## API contract
 `POST /products/bulk-delete` — role admin (manager: 403).
@@ -61,18 +62,18 @@ the per-row results. Unit tests cover the mixed-result batch and the cap.
 [
   {
     "id": "F9990",
-    "story": "PROJ-101",
+    "story": "PROJ-BE-101",
     "layer": "api",
-    "behavior": "Bulk delete endpoint per the contract: best-effort per id, 100-id cap, admin-only (AC1, AC2, AC4).",
+    "behavior": "Bulk delete endpoint per the contract: best-effort per id with per-id results (AC1, AC2).",
     "verification": "make check-api",
     "depends_on": []
   },
   {
     "id": "F9991",
-    "story": "PROJ-101",
-    "layer": "web",
-    "behavior": "Bulk delete UI: multi-select with a 100-row cap, hidden for managers, rendering the per-row results from the contract (AC1-AC4).",
-    "verification": "make check-web",
+    "story": "PROJ-BE-101",
+    "layer": "api",
+    "behavior": "Bulk delete limits and roles: 400 outside 1-100 ids, 403 for a manager (AC3, AC4).",
+    "verification": "make check-api",
     "depends_on": ["F9990"]
   }
 ]

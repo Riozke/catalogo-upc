@@ -8,9 +8,9 @@
 #   (c) every staged file is in the exemption list (lockfile bumps, env
 #       templates, harness-bookkeeping docs, AI-usage log — never product code), or
 #   (d) every remaining staged specs/*.md file's staged content has
-#       "Status: draft" or "Status: done" (drafting a plan for the human and
-#       closing out a spec are bookkeeping; accepted/in-progress specs move
-#       together with feature_list.json via spec-intake).
+#       "Status: draft" or "Status: done" — or, for a deleted spec, had it
+#       (drafting, replacing, or closing out a plan is bookkeeping;
+#       accepted/in-progress specs move with feature_list.json via spec-intake).
 # Invoked by .husky/pre-commit. No network needed.
 # Usage:
 #   scripts/registration-guard.sh check        run the guard (default)
@@ -28,7 +28,9 @@ spec_bookkeeping_only() {
     specs/*.md) ;;
     *) return 1 ;;
   esac
-  git show ":$1" 2>/dev/null | grep -qE '^Status:[[:space:]]*(draft|done)[[:space:]]*$'
+  # Staged content, or — for a deleted spec — the content being removed.
+  { git show ":$1" 2>/dev/null || git show "HEAD:$1" 2>/dev/null; } \
+    | grep -qE '^Status:[[:space:]]*(draft|done)[[:space:]]*$'
 }
 
 has_active_feature() {
@@ -137,7 +139,11 @@ self_test() {
   git -C "$tmp" add specs/HU-02.md
   REPO_DIR="$tmp" bash "$0" check >/dev/null || { echo "  x blocked a draft-spec commit"; exit 1; }
   echo "  ✔ allows a specs/*.md commit whose staged content is Status: draft"
-  git -C "$tmp" restore --staged specs/HU-02.md
+  git -C "$tmp" commit -qm draft
+  git -C "$tmp" rm -q specs/HU-02.md
+  REPO_DIR="$tmp" bash "$0" check >/dev/null || { echo "  x blocked deleting a draft spec"; exit 1; }
+  echo "  ✔ allows deleting a draft spec"
+  git -C "$tmp" reset -q --hard
 
   printf 'Status: in-progress\nStory: HU-01\n' > "$tmp/specs/HU-01.md"
   git -C "$tmp" add specs/HU-01.md
