@@ -40,8 +40,8 @@
 
 - Jest (`ts-jest`, native ESM) is the runner in `api/`. Unit tests live next to
   the code as `*.spec.ts`; e2e tests in `api/test/` (`*.e2e-spec.ts`). Import
-  `jest` from `@jest/globals`; it is not a global in ESM. `web/` still uses
-  Vitest until HU-FE-E1.
+  `jest` from `@jest/globals`; it is not a global in ESM. `web/` keeps Vitest
+  for its UI helpers (HU-FE-E1 was dropped, see DECISIONS.md).
 - `npm test` must stay offline: no database, no network. Tests that need
   Postgres belong to the e2e suite.
 - Every feature's `verification` command must be executable and exit 0.
