@@ -517,6 +517,53 @@
         "F53"
       ],
       "evidence": "2026-11-27: verification passed — the five greps hold (README has npm test and Jest and no API-tests-use-Vitest line; engineering-standards, architecture and the Makefile help no longer call the API Vitest; business-rules points to products.service.spec) and make check OK (doctor, spec-check, lint, typecheck, 183 Jest tests). README has a new Automated tests section: the single command, e2e, coverage and watch commands, that web keeps Vitest until HU-FE-E1, and a table mapping required fields, UPC uniqueness, login and role permissions to their unit and e2e tests. DECISIONS has the new entry and marks the Vitest one superseded."
+    },
+    {
+      "id": "F82",
+      "story": "HU-BE-E2",
+      "layer": "api",
+      "behavior": "GET /health is a public endpoint that runs SELECT 1 with a 2 s timeout and answers 200 {status, db} when the database is up and 503 with the same shape when it is down or too slow, with Cache-Control no-store on both statuses and no error text in the body; unit tests mock the DataSource (AC1, AC2, AC3, AC5, AC7).",
+      "verification": "make check-api && npm test -w api -- health",
+      "state": "not_started",
+      "depends_on": [],
+      "evidence": null
+    },
+    {
+      "id": "F83",
+      "story": "HU-BE-E2",
+      "layer": "api",
+      "behavior": "The e2e suite proves /health against a real PostgreSQL (200 without a token, 503 within 3 s when the connection is gone, Cache-Control no-store asserted on both, other routes still 401) and public-routes.spec.ts expects exactly two public handlers, AuthController.login and HealthController.check; mutation checks recorded (AC2, AC3, AC4).",
+      "verification": "make db-up && npm run test:e2e -w api -- health && npm test -w api -- public-routes",
+      "state": "not_started",
+      "depends_on": [
+        "F82"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F84",
+      "story": "HU-BE-E2",
+      "layer": "repo",
+      "behavior": "An API Dockerfile, a .dockerignore, an api service behind the app compose profile and make api-up: the service waits for a healthy db, takes DATABASE_URL from an override and the rest from .env, and uses GET /health as its healthcheck (10s, 3s, 5 retries, 20s start period); the compose file validates and the default flow still starts only the db (AC6).",
+      "verification": "docker compose --profile app config -q && grep -q '/health' docker-compose.yml && grep -q 'profiles' docker-compose.yml && grep -q 'service_healthy' docker-compose.yml && test -f api/Dockerfile && test -f api/.dockerignore && grep -q '^api-up:' Makefile",
+      "state": "not_started",
+      "depends_on": [
+        "F82"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F85",
+      "story": "HU-BE-E2",
+      "layer": "repo",
+      "behavior": "README, integrations, business rules (BR-HEALTH-001, BR-AUTH-001 with two public routes) and DECISIONS document the health endpoint, its responses, and the compose healthcheck (AC8).",
+      "verification": "grep -q 'GET /health' README.md && grep -q 'BR-HEALTH-001' docs/business-rules.md && grep -qi 'health' docs/integrations.md && grep -qi 'HU-BE-E2' DECISIONS.md && make check",
+      "state": "not_started",
+      "depends_on": [
+        "F83",
+        "F84"
+      ],
+      "evidence": null
     }
   ]
 }
