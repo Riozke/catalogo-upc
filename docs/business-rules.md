@@ -6,17 +6,17 @@
 > Source: assessment PDF, section 6 and the user stories.
 
 ### BR-CAT-001 — UpcCode, CategoryCode, and SubCategoryCode are required on create and edit
-- Enforced by: CSV row validator `api/src/load/row-validator.ts` for the load; `CreateProductDto` / `PatchProductDto` (`api/src/products/product-input.dto.ts`) answer 400 naming the field; `api/test/products-write.e2e-spec.ts`; the web form is pending (HU-FE-02)
+- Enforced by: CSV row validator `api/src/load/row-validator.ts` for the load; `CreateProductDto` / `PatchProductDto` (`api/src/products/product-input.dto.ts`) answer 400 naming the field; `api/test/products-write.e2e-spec.ts`; `api/src/products/products.service.spec.ts` (description trimming); the web form is pending (HU-FE-02)
 - Since: 2026-11-27 (HU-BE-02 F22)
 - Notes: the API names are `upcCode`, `categoryCode`, `subCategoryCode`. `upcDescription` is required too (HU-BE-02 Q-8): the column is `NOT NULL` and the load rejects an empty description. `upcCode` must be exactly 12 digits, sent as a string; the description is trimmed and at most 255 characters. `PATCH` may omit fields, but the ones it sends are validated the same way.
 
 ### BR-CAT-002 — UpcCode is unique across the whole catalog
-- Enforced by: unique index `UQ_products_upc_code` and `CHK_products_upc_code_format` on `products.upc_code` (migration `CreateCatalog`); the API turns PostgreSQL error 23505 on that index into 409 (`isUniqueViolation`, `ProductsService`), on create and on update; `api/test/products-write.e2e-spec.ts`
+- Enforced by: unique index `UQ_products_upc_code` and `CHK_products_upc_code_format` on `products.upc_code` (migration `CreateCatalog`); the API turns PostgreSQL error 23505 on that index into 409 (`isUniqueViolation`, `ProductsService`), on create and on update; `api/src/products/products.service.spec.ts` (409 on create and update, other errors rethrown) and `api/test/products-write.e2e-spec.ts`
 - Since: 2026-11-27 (HU-BE-01 F10; API HU-BE-02 F22)
 - Notes: always 12 digits, stored as `char(12)` so leading zeros survive (HU-BE-01 Q-3). The index is the only authority (HU-BE-02 Q-4): six parallel creates of one UPC give one 201 and five 409. A web pre-check against the loaded list is only a UX hint.
 
 ### BR-CAT-003 — A product's SubCategory must belong to the given Category
-- Enforced by: schema (a product stores only its SubCategory, whose single Category is a NOT NULL foreign key, so a mismatch cannot be stored); CSV row validator for the load; `ProductsService.resolveSubCategory` answers 400 for an unknown code or a SubCategory outside the Category; `api/test/products-write.e2e-spec.ts`
+- Enforced by: schema (a product stores only its SubCategory, whose single Category is a NOT NULL foreign key, so a mismatch cannot be stored); CSV row validator for the load; `ProductsService.resolveSubCategory` answers 400 for an unknown code or a SubCategory outside the Category; `api/src/products/products.service.spec.ts` and `api/test/products-write.e2e-spec.ts`
 - Since: 2026-11-27 (HU-BE-01 F10; API HU-BE-02 F22)
 - Notes: `PATCH` checks the pair against the merged state, so sending only a new `categoryCode` fails when the stored SubCategory belongs to another Category.
 
@@ -35,7 +35,7 @@
 - Notes: rows that break BR-CAT-001/002/003 or BR-DATE-001 are not promoted but are never lost: they are stored with their reason and listed in the load summary so the source can be corrected and reprocessed (HU-BE-01 Q-4, Q-5).
 
 ### BR-AUTH-001 — Product and category endpoints require a valid token (401 otherwise)
-- Enforced by: global `JwtAuthGuard` (`api/src/auth/jwt-auth.guard.ts`): every route needs `Authorization: Bearer <token>` unless it is marked `@Public()` (only `POST /auth/login`); `api/test/auth.e2e-spec.ts` covers missing, malformed, forged, expired, and HS512 tokens
+- Enforced by: global `JwtAuthGuard` (`api/src/auth/jwt-auth.guard.ts`): every route needs `Authorization: Bearer <token>` unless it is marked `@Public()` (only `POST /auth/login`); `api/test/auth.e2e-spec.ts` covers missing, malformed, forged, expired, and HS512 tokens; `api/src/auth/public-routes.spec.ts` fails when any route other than the login becomes `@Public()`
 - Since: 2026-11-27 (HU-BE-03 F31)
 - Notes: the guard protects every route by default, so the product and category endpoints of HU-BE-02 are covered without extra code. The token is checked only with the API's own `JWT_SECRET` and only as HS256; `X-Jwt-Secret` is never read (HU-BE-03 Q-2).
 
@@ -71,7 +71,7 @@
 - Notes: a record whose `UpdatedDate` is earlier than its `DateAdded` is rejected (CSV Id 117); there is no warning behavior. Dates that are not real calendar days (Id 115) or not in this format (Id 116) are rejected too.
 
 ### BR-AUDIT-001 — The server sets the audit fields; the client cannot forge them
-- Enforced by: `ProductsService.create` / `update` (`api/src/products/products.service.ts`): `dateAdded` and `updatedDate` come from the server's UTC clock and `addedBy` / `modifiedBy` from the token's username; the DTOs do not declare these fields, so the global `ValidationPipe` (`whitelist`) drops them; `api/test/products-write.e2e-spec.ts`
+- Enforced by: `ProductsService.create` / `update` (`api/src/products/products.service.ts`): `dateAdded` and `updatedDate` come from the server's UTC clock and `addedBy` / `modifiedBy` from the token's username; the DTOs do not declare these fields, so the global `ValidationPipe` (`whitelist`) drops them; `api/src/products/products.service.spec.ts` and `api/test/products-write.e2e-spec.ts`
 - Since: 2026-11-27 (HU-BE-02 F22)
 - Notes: deliberate deviation from the PDF, whose form sends the four fields (HU-BE-02 Q-3). On update only `updatedDate` and `modifiedBy` change; `dateAdded` and `addedBy` never do. The same rule drops a `token` field sent in the body (Q-1): the token is read only from `Authorization: Bearer`.
 

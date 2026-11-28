@@ -1,6 +1,6 @@
 {
   "project": "catalogo-upc",
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-11-28",
   "goal": "A NestJS + Next.js + PostgreSQL app that loads the UPC product CSV and lets authenticated users browse and manage products by role, with every capability proven by an executable check.",
   "rules": {
     "wip_limit": 1,
@@ -457,6 +457,66 @@
       "state": "passing",
       "depends_on": [],
       "evidence": "2026-11-27: verification passed — the three greps match; make check OK (doctor, spec-check, lint, typecheck, 161 api unit tests). From an empty database with .env copied from .env.example unchanged: make migrate + make load created 5 categories, 17 subcategories, 107 products and 2 users, and POST /auth/login answered 200 for admin@prueba.local / Admin123! and manager@prueba.local / Manager123! (before the fix both answered 401)."
+    },
+    {
+      "id": "F50",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "Jest replaces Vitest as the API unit runner: jest.config.ts, ts-jest ESM, scripts, dependencies and tsconfig types are in place, the four files that used vi use jest, and every existing unit test still passes offline (at least 161) (AC1, AC2, AC3).",
+      "verification": "make check-api && ! grep -rEn \"vitest|vi\\.(fn|spyOn|restoreAllMocks)\" api/src && grep -q '\"jest\"' api/package.json && test ! -e api/vitest.config.ts && make check-web",
+      "state": "passing",
+      "depends_on": [],
+      "evidence": "2026-11-27: verification passed — make check-api (oxlint, tsc, 18 files / 161 Jest tests offline, nest build), no vitest or vi. left in api/src, jest in api/package.json, api/vitest.config.ts gone, make check-web OK. Jest 30.5.2 + ts-jest 29.4.15 run the ESM sources natively (node --experimental-vm-modules, .js import suffix mapped by moduleNameMapper); import.meta.dirname and decorator metadata worked with no workaround, so the spike risks did not materialize. Deviations from the spec: config is jest.config.js, not .ts (a .ts config needs ts-node); jest is not a global in ESM, so four files import it from @jest/globals; expect(value, message) in products.roles.spec.ts is Vitest-only, so it became a named object compare (the spec's claim that no test used a Vitest-only feature was wrong on that one point)."
+    },
+    {
+      "id": "F51",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "The e2e suite runs under Jest with the same fixed environment, the Vitest e2e config and the remaining Vitest dependencies are gone, and the 159 e2e tests of the F80 baseline pass (AC2, AC3).",
+      "verification": "make db-up && npm run test:e2e -w api && test ! -e api/vitest.config.e2e.ts && ! grep -Eq 'vitest|\"vite\"' api/package.json && ! grep -rEn \"vitest|vi\\.\" api/test",
+      "state": "passing",
+      "depends_on": [
+        "F50"
+      ],
+      "evidence": "2026-11-27: verification passed — npm run test:e2e -w api: 8 files, 159 tests on Jest (same count as the F80 baseline), vitest.config.e2e.ts gone, no vitest or \"vite\" in api/package.json, no vitest or vi. in api/test; make check-api and make check-web OK. Root cause found on the way: Jest sandboxes process, so process.loadEnvFile in src/config.ts does not reach the env the tests read and the e2e fell back to port 5432; test/e2e-env.js now loads the root .env (util.parseEnv, real env wins) and sets the fixed JWT_SECRET, JWT_EXPIRES_IN and WEB_ORIGINS. No src/ change. web/ still resolves its own vitest."
+    },
+    {
+      "id": "F52",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "ProductsService write rules are unit-tested without a database: 23505 on the UPC index gives a 409 naming the UPC on create and update, other errors are rethrown, unknown category, unknown SubCategory, and a SubCategory of another Category give a 400 and never write, audit fields come from the server and the token, the description is trimmed (AC5, AC6, AC7, AC10).",
+      "verification": "make check-api && npm test -w api -- products.service",
+      "state": "passing",
+      "depends_on": [
+        "F50"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (177 Jest tests, was 161: 16 new in products.service.spec.ts, 20 in the file) and npm test -w api -- products.service passes offline. Mutation checks (each applied, one Jest test failed, then reverted): UPC - the 409 translation disabled failed 2 tests (create and update); SubCategory - the category match skipped failed 3; audit - addedBy no longer from the username failed 1; trimming removed failed 2; required fields - the 12-digit upcCode rule dropped failed the DTO upcCode cases; login - a distinct message for an unknown user failed the generic 401 test; roles - @Roles('admin') removed from PATCH failed 2 role tests."
+    },
+    {
+      "id": "F53",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "A unit test fails when any handler other than AuthController.login is public (AC9, AC10).",
+      "verification": "make check-api && npm test -w api -- public-routes",
+      "state": "passing",
+      "depends_on": [
+        "F50"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-api OK (183 Jest tests, 6 new in api/src/auth/public-routes.spec.ts) and npm test -w api -- public-routes passes offline. It reflects the @Public() metadata of AppController, AuthController, CategoriesController and ProductsController, expects exactly AuthController.login, and checks no class is public (a class-level @Public() also opens every route, as the guard reads handler and class). Mutation checks, each reverted: @Public() on a products read failed the only-login test; @Public() on the categories class failed the class test."
+    },
+    {
+      "id": "F54",
+      "story": "HU-BE-E1",
+      "layer": "repo",
+      "behavior": "The README documents the single Jest command, the e2e and coverage commands, which runner each workspace uses, and the map from required fields, UPC uniqueness, login, and role permissions to their tests; engineering standards, architecture, the Makefile help, business rules, and DECISIONS no longer describe the API as Vitest (AC11).",
+      "verification": "grep -q 'npm test' README.md && grep -qi 'jest' README.md && ! grep -qi 'API tests use Vitest' README.md && ! grep -qi 'Vitest is the runner in' docs/engineering-standards.md && ! grep -qi 'ESM, Vitest' docs/architecture.md && grep -q 'products.service.spec' docs/business-rules.md && make check",
+      "state": "passing",
+      "depends_on": [
+        "F51",
+        "F52",
+        "F53"
+      ],
+      "evidence": "2026-11-27: verification passed — the five greps hold (README has npm test and Jest and no API-tests-use-Vitest line; engineering-standards, architecture and the Makefile help no longer call the API Vitest; business-rules points to products.service.spec) and make check OK (doctor, spec-check, lint, typecheck, 183 Jest tests). README has a new Automated tests section: the single command, e2e, coverage and watch commands, that web keeps Vitest until HU-FE-E1, and a table mapping required fields, UPC uniqueness, login and role permissions to their unit and e2e tests. DECISIONS has the new entry and marks the Vitest one superseded."
     }
   ]
 }

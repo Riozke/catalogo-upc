@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-BE-E1 — Automated unit tests with Jest (F50–F54)
+- Spec: `specs/HU-BE-E1.md` (done). Features: F50, F51, F52, F53, F54 → passing.
+- Verification: F50 `make check-api` + `make check-web` (161 unit tests on Jest, offline); F51 `npm run test:e2e -w api` (8 files, 159 tests, same as the F80 baseline); F52 `npm test -w api -- products.service` (16 new tests); F53 `npm test -w api -- public-routes` (6 new tests); F54 README/docs greps + `make check`. 183 unit tests now. Mutation checks, each reverted and each failed a Jest test: the UPC 409 translation, the SubCategory/Category match, the server-set `addedBy`, description trimming, the 12-digit UPC rule, the unknown-user login message, `@Roles('admin')` on PATCH, `@Public()` on a read and on a controller class.
+- Commits: b1d9d08, dd194ed (F50); a336c18 (F51); bd6f33a (F52); 39a85bf (F53); 2a94a99 (F54), plus the intake and close-out commits, on `feature/HU-BE-E1-unit-tests` (not merged, not pushed).
+- Notes: all five questions were answered by the developer (Q-1 replace Vitest completely in `api/`, Q-2 move `web/` to Jest in the sibling card HU-FE-E1, Q-3 to Q-5 as proposed). **HU-FE-E1 does not exist yet:** it needs its own spec with `Sibling: HU-BE-E1`. Things that differed from the spec: the config is `jest.config.js` (a `.ts` config needs `ts-node`); the spec said no test used a Vitest-only feature, but `expect(value, message)` in `products.roles.spec.ts` is Vitest-only (now a named object compare); Jest sandboxes `process`, so `process.loadEnvFile` in `src/config.ts` does not reach the tests and the e2e fell back to port 5432 until `api/test/e2e-env.js` loaded the root `.env`. `make spec-new` fails on macOS (`sed -i -e` is GNU-only), so the spec's `Layer` and `Sibling` were filled by hand.
+
 ## 2026-11-27 — TD-1 — Scaffold app e2e fails on migration load (F80)
 - Features: F80 → passing.
 - Verification: `make db-up && npm run test:e2e -w api` (8 files, 159 tests); `make check` OK.

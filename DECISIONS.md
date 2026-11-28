@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — Jest replaces Vitest in api/ (HU-BE-E1)
+
+- **Decision:** `api/` runs on Jest 30 with `ts-jest` in native ESM (`node --experimental-vm-modules`), for both the unit suite and the e2e suite; `vitest`, `@vitest/coverage-v8`, `vite` and both Vitest configs are gone from `api/` (Q-1). `web/` keeps Vitest for now and moves in the sibling card HU-FE-E1 (Q-2). The config is `jest.config.js` (not `.ts`, which would need `ts-node`); `jest` is imported from `@jest/globals` in the four files that mock; the e2e setup file `test/e2e-env.js` loads the root `.env` and sets the fixed JWT and CORS values. Coverage is on demand (`test:cov`), with no threshold and no CI (Q-4). New unit tests cover the product write rules (`products.service.spec.ts`, Q-3) and that only `POST /auth/login` is public (`public-routes.spec.ts`, Q-5).
+- **Why:** the HU-E1 story names Jest, and the earlier entry said to revisit if the owner preferred literal Jest; two runners in one workspace would double the dependencies and the syntax to know. The migration was cheap (11 mock calls) with one catch: `expect(value, message)` is Vitest-only and became a named object compare. Jest sandboxes `process`, so `process.loadEnvFile` in `src/config.ts` does not reach the tests: the e2e setup loads the `.env` instead of changing `src/`.
+
 ## 2026-11-27 — Manager screens: one write rule, no redirect, browser proof (HU-FE-04)
 
 - **Decision:** the write rule lives in one function, `canWrite(user)` in `web/src/lib/permissions.ts` (true only for `admin`), replacing five inline `role === "admin"` comparisons; a grep in the F41 verification fails if one returns. A manager on `/products/new` or `/products/[id]/edit` is not redirected: the URL stays and the page shows "You are not allowed to do this." with a "Back to products" link, and no form or fetch happens (the draft AC3 said redirect; Q-1 kept the HU-FE-02 behavior). No component-test dependency was added (Q-3): `canWrite` has unit tests and the rendering was proved in a browser run as the seeded manager on the local API: the list (6 columns, 107 rows, no actions column, no New), the detail (every field, no Edit or Delete), both write URLs (sentence and link, no inputs, no request to the API), and forged `POST`, `PUT`, `PATCH`, and `DELETE` sent from the page with the manager's token, all answering the three-field 403 with the catalog still at 107. An admin session showed New, Edit, and Delete and the same 107 rows.
@@ -169,7 +174,7 @@
 - **Decision:** dropped `@nestjs/observe` (and `@nestjs/mau`) from the API scaffold and `next/font/google` from the web scaffold.
 - **Why:** external telemetry needs an account link and is not required; the web build should not depend on downloading fonts.
 
-## 2026-11-27 — Vitest instead of Jest for API tests
+## 2026-11-27 — Vitest instead of Jest for API tests *(superseded by "Jest replaces Vitest in api/")*
 
 - **Decision:** keep Vitest, the NestJS 12 default.
 - **Why:** HU-E1 mentions Jest; Vitest has a Jest-compatible API and avoids reconfiguring an ESM project. Revisit if the human prefers literal Jest.

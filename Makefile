@@ -55,7 +55,7 @@ lint: ## Lint api (oxlint) and web (eslint)
 typecheck: ## tsc --noEmit in api and web
 	npm run typecheck
 
-test: ## Run all offline unit tests (Vitest, api)
+test: ## Run all offline unit tests (Jest, api)
 	npm test
 
 harness-selftest: ## Self-tests of the harness scripts (temp git repos, no network)

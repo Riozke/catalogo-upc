@@ -7,12 +7,14 @@
 - HU-FE-02 (product screens) is complete: F24, F25, F26, F27, F29, F39 passing, spec `done`, JOURNAL entry written, merged into `main` (pull request #4). `make check-web` now includes Vitest.
 - HU-BE-04 (read-only access for managers, backend) is complete: F40, F43, F44 passing, spec `done`, JOURNAL entry written, on `feature/HU-BE-04-manager-readonly` (not merged, not pushed). No endpoint or guard was added; the card proves the roles with a 27-case role matrix e2e and a metadata unit test. The role is stateless (a role change waits up to 1 hour).
 - HU-FE-04 (manager read-only screens, web) is complete: F41, F42, F45 passing, spec `done`, JOURNAL entry written, on `feature/HU-FE-04-manager-readonly-ui` (not merged, not pushed). The only new code is `canWrite` (`web/src/lib/permissions.ts`); a manager on a write URL sees the forbidden sentence (no redirect). All four Must stories now have both cards done.
+- HU-BE-E1 (automated unit tests, API) is complete: F50–F54 passing, spec `done`, JOURNAL entry written, on `feature/HU-BE-E1-unit-tests` (not merged, not pushed). The API runs on Jest (unit and e2e), 183 unit tests, new `ProductsService` write-rule tests and a public-routes test; the README has the single command and a story-to-test map. `web/` still uses Vitest. Active feature: none.
 - Local database runs on port 5433 through the git-ignored `.env`, which also holds the seed passwords (copied from `.env.example`).
 
 ## Blocked
 - Nothing.
 
 ## Next steps
+0. HU-FE-E1 (move `web/` to Jest, HU-BE-E1 Q-2) has no spec yet: draft it with `Sibling: HU-BE-E1`; its web tasks depend on the backend card's tasks. Harness: `make spec-new` fails on macOS (`sed -i -e` is GNU-only) and needs a TD card.
 1. TD-2 (F81) fixed on `fix/TD-2-setup-credentials`: `.env.example` ships the assessment's test credentials and the README setup path without `make` runs the migrations and the load. Pending: pull request and merge.
 2. Not exercised in a browser: the UI text for a 403 on a real write and a stale `admin` token after a demotion (both low risk, `describeError` is unit tested).
 3. Harness: `feature_list.json` is well past the ~15 archival threshold; archive the passing features nobody depends on into `JOURNAL.md`.

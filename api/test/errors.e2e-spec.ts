@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { APP_PIPE } from '@nestjs/core';
 import {
   Controller,
@@ -81,7 +82,7 @@ describe('unexpected error handling (e2e)', () => {
   let db: DataSource;
   let adminToken: string;
   let longToken: string;
-  let logged: ReturnType<typeof vi.spyOn>;
+  let logged: jest.SpiedFunction<Logger['error']>;
 
   async function withAdminConnection(
     work: (admin: DataSource) => Promise<void>,
@@ -134,7 +135,7 @@ describe('unexpected error handling (e2e)', () => {
   });
 
   beforeEach(() => {
-    logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    logged = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {

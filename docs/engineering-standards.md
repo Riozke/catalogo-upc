@@ -38,8 +38,10 @@
 
 ## Testing
 
-- Vitest is the runner in `api/` (NestJS 12 default). Unit tests live next to
-  the code as `*.spec.ts`; e2e tests in `api/test/`.
+- Jest (`ts-jest`, native ESM) is the runner in `api/`. Unit tests live next to
+  the code as `*.spec.ts`; e2e tests in `api/test/` (`*.e2e-spec.ts`). Import
+  `jest` from `@jest/globals`; it is not a global in ESM. `web/` still uses
+  Vitest until HU-FE-E1.
 - `npm test` must stay offline: no database, no network. Tests that need
   Postgres belong to the e2e suite.
 - Every feature's `verification` command must be executable and exit 0.

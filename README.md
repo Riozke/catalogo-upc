@@ -342,6 +342,37 @@ These are test credentials for local use only. The PDF asks to commit
 carries every value the evaluator needs, so the project starts without any
 configuration and no real secret ends up in the repository.
 
+## Automated tests
+
+The API tests run on **Jest** (with `ts-jest`, native ESM). One command from the
+repository root runs the unit suite, offline: no database, no network.
+
+```bash
+npm test            # same as: make test
+```
+
+| Command | What it runs |
+|---|---|
+| `npm test` / `make test` | API unit tests (`api/src/**/*.spec.ts`), offline |
+| `npm run test:e2e -w api` | API e2e tests (`api/test/*.e2e-spec.ts`); needs `make db-up`, creates and drops throwaway databases |
+| `npm run test:cov -w api` | Unit tests with V8 coverage (no threshold) |
+| `npm run test:watch -w api` | Unit tests in watch mode |
+
+`web/` keeps its own Vitest suite (`npm test -w web`, part of `make check-web`)
+until the HU-FE-E1 card moves it to Jest.
+
+Where each area of the HU-E1 story is tested:
+
+| Area | Unit tests (offline) | Also proven against PostgreSQL (e2e) |
+|---|---|---|
+| Required product fields (BR-CAT-001) | `products/product-input.dto.spec.ts`, `load/row-validator.spec.ts`, `products/products.service.spec.ts` (trimming) | `products-write.e2e-spec.ts` |
+| UPC uniqueness (BR-CAT-002) | `products/products.service.spec.ts` (409 on the unique index, other errors rethrown), `common/pg-errors.spec.ts` | `products-write.e2e-spec.ts` (index, parallel creates), `schema.e2e-spec.ts` |
+| Login and authentication (BR-AUTH-001, 003, 004, 005) | `auth/auth.service.spec.ts`, `auth/guards.spec.ts` (`JwtAuthGuard`), `auth/public-routes.spec.ts`, `auth/reset-password.spec.ts` | `auth.e2e-spec.ts` |
+| Role permissions (BR-AUTH-002) | `auth/guards.spec.ts` (`RolesGuard`), `products/products.roles.spec.ts` | `roles.e2e-spec.ts`, `products-write.e2e-spec.ts` |
+
+The tests live next to the code as `*.spec.ts`. In ESM, `jest` is not a global:
+import it with `import { jest } from '@jest/globals'` when a test needs mocks.
+
 ## Commands
 
 Run `make help` for the full list. The main ones:
@@ -352,7 +383,7 @@ Run `make help` for the full list. The main ones:
 | `make db-up` / `make db-down` / `make db-reset` | Manage PostgreSQL |
 | `make migrate` / `make load` | Create the tables / load the CSV |
 | `npm run user:reset-password -w api -- --username … --password …` | Set a new password for a user |
-| `make test` | API unit tests (Vitest, offline) |
+| `make test` | API unit tests (Jest, offline) |
 | `make check-web` | Web gate: lint, typecheck, Vitest, build |
 | `make check` | Done gate: harness doctor + specs + lint + typecheck + tests |
 
@@ -377,4 +408,4 @@ See `DECISIONS.md` for the full list with rationale. Highlights:
 
 - Monorepo with npm workspaces (no Nx/Turborepo) for a simple setup.
 - `.npmrc` sets `legacy-peer-deps=true` so `npm install` works across workspaces.
-- API tests use Vitest (NestJS 12 default).
+- API tests use Jest (the HU-E1 story asks for it); `web/` still uses Vitest until HU-FE-E1.
