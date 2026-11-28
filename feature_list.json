@@ -594,10 +594,10 @@
       "story": "TD-3",
       "layer": "repo",
       "behavior": "The docs no longer promise a web move to Jest: README, docs/engineering-standards.md and PROGRESS.md state that web/ keeps Vitest for its UI helpers and that HU-E1 (business rules and authentication) is covered by the API's Jest suites; DECISIONS.md records that HU-FE-E1 is dropped and why.",
-      "verification": "! grep -n 'HU-FE-E1' README.md docs/engineering-standards.md PROGRESS.md && grep -q 'HU-FE-E1 dropped' DECISIONS.md && make doctor && make spec-check",
-      "state": "active",
+      "verification": "! grep -rn 'until HU-FE-E1\\|still has no spec' README.md docs/engineering-standards.md PROGRESS.md && grep -q 'HU-FE-E1 dropped' DECISIONS.md && make doctor && make spec-check",
+      "state": "passing",
       "depends_on": [],
-      "evidence": ""
+      "evidence": "2026-11-27: verification passed — no doc still says web/ moves to Jest until HU-FE-E1 or that the card has no spec; DECISIONS.md has the 'HU-FE-E1 dropped' entry; doctor OK and spec-check OK. Docs only, no code change. The grep was narrowed from any HU-FE-E1 mention to the stale wording, because the new text names the dropped card on purpose."
     }
   ]
 }
