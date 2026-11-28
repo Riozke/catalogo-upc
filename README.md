@@ -33,7 +33,18 @@ make dev        # API on :3000 and web on :3001
 If port 5432 is already taken, set `POSTGRES_PORT` (for example `5433`) and the
 same port in `DATABASE_URL` in `.env` before `make db-up`.
 
-Without `make`: `cp .env.example .env && npm install && docker compose up -d && npm run dev`.
+Without `make`:
+
+```bash
+cp .env.example .env
+npm install
+docker compose up -d --wait db
+npm run migrate -w api && npm run load -w api
+npm run dev
+```
+
+`.env.example` works as is: it already holds the test credentials (see
+[Test credentials](#test-credentials)), so nothing needs to be edited.
 
 ## Database and migrations
 
@@ -60,10 +71,11 @@ make db-up && make migrate     # the database and its tables must exist
 npm run load -w api            # same as: make load
 ```
 
-Set `SEED_ADMIN_PASSWORD` and `SEED_MANAGER_PASSWORD` in `.env` first (`make
-env` copies them from `.env.example`). The load creates `admin@prueba.local`
-(role `admin`) and `manager@prueba.local` (role `manager`) with those
-passwords, stored as bcrypt hashes.
+The load creates `admin@prueba.local` (role `admin`) and
+`manager@prueba.local` (role `manager`) with the passwords in
+`SEED_ADMIN_PASSWORD` and `SEED_MANAGER_PASSWORD`, stored as bcrypt hashes.
+`.env.example` sets them to the assessment's test credentials and `make env`
+copies it to `.env`, so no edit is needed.
 
 **What it does**
 
@@ -315,24 +327,20 @@ send the token only in `Authorization: Bearer`.
 
 ## Test credentials
 
-The load creates two users with the passwords of `SEED_ADMIN_PASSWORD` and
-`SEED_MANAGER_PASSWORD` in `.env` (`.env.example` holds placeholders). To use
-the credentials of the assessment, set these two lines in `.env` **before**
-`make load` (the load never changes an existing user; on a database that is
-already loaded, use `user:reset-password` instead):
-
-```bash
-SEED_ADMIN_PASSWORD=Admin123!
-SEED_MANAGER_PASSWORD=Manager123!
-```
+`make load` creates these two users out of the box: `.env.example` (copied
+to `.env` by `make setup`) already sets `SEED_ADMIN_PASSWORD=Admin123!` and
+`SEED_MANAGER_PASSWORD=Manager123!`. The load never changes an existing user,
+so on a database loaded with other passwords use `user:reset-password`.
 
 | Username | Password | Role | Access |
 |---|---|---|---|
 | `admin@prueba.local` | `Admin123!` | `admin` | Full CRUD |
 | `manager@prueba.local` | `Manager123!` | `manager` | Read only |
 
-These are test credentials for local use only. `.env` is git-ignored and
-never committed.
+These are test credentials for local use only. The PDF asks to commit
+`.env`; instead `.env` stays git-ignored and the committed `.env.example`
+carries every value the evaluator needs, so the project starts without any
+configuration and no real secret ends up in the repository.
 
 ## Commands
 

@@ -447,6 +447,16 @@
       "state": "passing",
       "depends_on": [],
       "evidence": "2026-11-27: verification passed — npm run test:e2e -w api: 8 files, 159 tests (was 1 failed). Root cause: the migrations imported MigrationInterface and QueryRunner as values, so Node failed to import the .ts files TypeORM globs under Vitest; both are now import type. The root route test now expects 401 without a token and 200 with a signed token. make check OK."
+    },
+    {
+      "id": "F81",
+      "story": "TD-2",
+      "layer": "repo",
+      "behavior": "A fresh clone starts with the assessment's test credentials and no manual configuration: .env.example sets SEED_ADMIN_PASSWORD=Admin123! and SEED_MANAGER_PASSWORD=Manager123!, so make setup + make load create admin@prueba.local / manager@prueba.local that log in with those passwords; the README's setup path without make also runs the migrations and the initial load, and the Test credentials section no longer asks to edit .env.",
+      "verification": "grep -qx 'SEED_ADMIN_PASSWORD=Admin123!' .env.example && grep -qx 'SEED_MANAGER_PASSWORD=Manager123!' .env.example && grep -q 'npm run migrate -w api && npm run load -w api' README.md && make check",
+      "state": "passing",
+      "depends_on": [],
+      "evidence": "2026-11-27: verification passed — the three greps match; make check OK (doctor, spec-check, lint, typecheck, 161 api unit tests). From an empty database with .env copied from .env.example unchanged: make migrate + make load created 5 categories, 17 subcategories, 107 products and 2 users, and POST /auth/login answered 200 for admin@prueba.local / Admin123! and manager@prueba.local / Manager123! (before the fix both answered 401)."
     }
   ]
 }
