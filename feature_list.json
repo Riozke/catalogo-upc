@@ -498,11 +498,11 @@
       "layer": "api",
       "behavior": "A unit test fails when any handler other than AuthController.login is public (AC9, AC10).",
       "verification": "make check-api && npm test -w api -- public-routes",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F50"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (183 Jest tests, 6 new in api/src/auth/public-routes.spec.ts) and npm test -w api -- public-routes passes offline. It reflects the @Public() metadata of AppController, AuthController, CategoriesController and ProductsController, expects exactly AuthController.login, and checks no class is public (a class-level @Public() also opens every route, as the guard reads handler and class). Mutation checks, each reverted: @Public() on a products read failed the only-login test; @Public() on the categories class failed the class test."
     },
     {
       "id": "F54",
@@ -510,7 +510,7 @@
       "layer": "repo",
       "behavior": "The README documents the single Jest command, the e2e and coverage commands, which runner each workspace uses, and the map from required fields, UPC uniqueness, login, and role permissions to their tests; engineering standards, architecture, the Makefile help, business rules, and DECISIONS no longer describe the API as Vitest (AC11).",
       "verification": "grep -q 'npm test' README.md && grep -qi 'jest' README.md && ! grep -qi 'API tests use Vitest' README.md && ! grep -qi 'Vitest is the runner in' docs/engineering-standards.md && ! grep -qi 'ESM, Vitest' docs/architecture.md && grep -q 'products.service.spec' docs/business-rules.md && make check",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F51",
         "F52",
