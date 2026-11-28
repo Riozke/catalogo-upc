@@ -534,11 +534,11 @@
       "layer": "api",
       "behavior": "The e2e suite proves /health against a real PostgreSQL (200 without a token, 503 within 3 s when the connection is gone, Cache-Control no-store asserted on both, other routes still 401) and public-routes.spec.ts expects exactly two public handlers, AuthController.login and HealthController.check; mutation checks recorded (AC2, AC3, AC4).",
       "verification": "make db-up && npm run test:e2e -w api -- health && npm test -w api -- public-routes",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F82"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — npm run test:e2e -w api -- health (5 e2e cases on a throwaway database: 200 {status:ok, db:up} without a token with no-store; a bad token is ignored; POST and DELETE give 404; GET /products still 401; after DROP DATABASE WITH (FORCE) the answer is 503 {status:error, db:down} with no-store in under 3 s, no database name or driver text in the body, one warning logged) and npm test -w api -- public-routes (exactly AuthController.login and HealthController.check public; that spec change landed with F82). Mutation checks, each reverted and each failed tests: remove @Public (3 e2e + 1 unit), always report up (1 e2e + 3 unit), add the error text to the body (1 e2e + 4 unit), drop the no-store header (2 e2e + 2 unit)."
     },
     {
       "id": "F84",
