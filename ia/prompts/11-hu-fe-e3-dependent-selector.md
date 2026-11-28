@@ -82,3 +82,19 @@ by the paste in places; they are kept as received.
 ## Prompt 10
 
 > yes, do AC3b, then docs, ia log and commits
+
+## Prompt 11
+
+> accepted, run the spec intake
+
+## Prompt 12
+
+> Show me the spec file
+
+## Prompt 13
+
+> Start with that card
+
+## Prompt 14
+
+> yes, go on with F87 and the close-out
