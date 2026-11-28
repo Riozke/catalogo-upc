@@ -10,7 +10,7 @@ Next.js front end with role-based access. Full brief: `docs/assessment.md`.
 
 | Workspace | What it is | Exposes | Consumed by |
 | --- | --- | --- | --- |
-| `api/` | NestJS 12 app (TypeScript, ESM, Vitest) | REST API on :3000 | `web/`, the evaluator (Postman / curl) |
+| `api/` | NestJS 12 app (TypeScript, ESM, Jest) | REST API on :3000 | `web/`, the evaluator (Postman / curl) |
 | `web/` | Next.js 16 App Router (TypeScript, Tailwind) | UI on :3001 | end users (admin, manager) |
 | `docker-compose.yml` | PostgreSQL 16 (+ optional Adminer on :8080) | :5432 | `api/` |
 | `data/productos.csv` | Source data for the initial load (120 rows) | mounted read-only at `/data` in the db container | the load mechanism (HU-01) |
