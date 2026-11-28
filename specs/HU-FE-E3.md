@@ -1,10 +1,8 @@
-<!-- Draft written by the agent. HUMAN: answer every **Answer:** field
-     (or write "as proposed"), edit anything else freely, then flip
-     Status: draft → accepted and run `make spec-intake SPEC=specs/HU-FE-E3.md`. -->
+<!-- Closed: both questions answered, spec accepted, F86 and F87 passing. -->
 
 # SPEC HU-FE-E3 — Dependent Category → SubCategory selection (frontend)
 
-Status: in-progress
+Status: done
 Story: HU-FE-E3
 Layer: web
 Sibling: HU-BE-02
@@ -55,20 +53,20 @@ cascade. There is no backend work, so the sibling is only the contract it consum
   - **Answer:** As proposed — unit-test the pure ordering guard and prove the wiring with a browser run; no jsdom or Testing Library. The browser run must actually reproduce the race, not just switch categories: delay the first `GET /categories/:code/subcategories` response (for example Playwright `page.route` on the first Category's request, fulfilled about 1.5 s later), switch to a second Category immediately, and assert that after the delayed response arrives the SubCategory list still shows only the second Category's codes and the selection is empty. Record the steps and the result as the task's evidence.
 
 ## Acceptance criteria
-- [ ] AC1: Given the form with no Category, the SubCategory select is disabled and says "Select a category first".
-- [ ] AC2: Given a Category is chosen, the SubCategory select lists only the SubCategories returned for that Category.
-- [ ] AC3: Given a SubCategory is selected, when the Category changes (to another one or to empty), then the SubCategory value and its error are cleared and the list is replaced (Q-1).
-- [ ] AC3b: Given a Category and a SubCategory are selected, when the same Category is selected again, then nothing changes: the SubCategory value and the list are kept (Q-1).
-- [ ] AC4: Given two Category changes in quick succession, when the first answer arrives after the second (reproduced with a delayed first response), then it is ignored, the list holds only the second Category's codes, and the selection is empty.
-- [ ] AC5: Given the edit page, when another Category is chosen before the initial SubCategory list arrives, then the initial answer does not overwrite the new list.
-- [ ] AC6: A failed SubCategory request for a Category the user already left does not show an error.
-- [ ] AC7: Saving a mismatched pair is still refused by the API with a 400 (HU-BE-02, unchanged).
+- [x] AC1: Given the form with no Category, the SubCategory select is disabled and says "Select a category first".
+- [x] AC2: Given a Category is chosen, the SubCategory select lists only the SubCategories returned for that Category.
+- [x] AC3: Given a SubCategory is selected, when the Category changes (to another one or to empty), then the SubCategory value and its error are cleared and the list is replaced (Q-1).
+- [x] AC3b: Given a Category and a SubCategory are selected, when the same Category is selected again, then nothing changes: the SubCategory value and the list are kept (Q-1).
+- [x] AC4: Given two Category changes in quick succession, when the first answer arrives after the second (reproduced with a delayed first response), then it is ignored, the list holds only the second Category's codes, and the selection is empty.
+- [x] AC5: Given the edit page, when another Category is chosen before the initial SubCategory list arrives, then the initial answer does not overwrite the new list.
+- [x] AC6: A failed SubCategory request for a Category the user already left does not show an error.
+- [x] AC7: Saving a mismatched pair is still refused by the API with a 400 (HU-BE-02, unchanged).
 
 ## Technical plan
 - `web/src/lib/category-cascade.ts`: `withCategory(values, code)` sets the Category and clears the SubCategory; `createLatestGuard()` returns `begin()` (a ticket that reports whether it is still the newest) and `cancel()` (unmount).
 - `web/src/components/product-form.tsx`: `onCategoryChange` and the initial-load effect take a ticket and apply the result only if it is current; an unmount effect cancels. A ref holds the guard.
 - `web/src/lib/category-cascade.test.ts`: reset rule, ordering, cancel, and a slow-A/fast-B scenario with timers.
-- Browser run (F86 evidence, Q-2): as `admin`, open `/products/new`, delay the first Category's `GET /categories/:code/subcategories` response by about 1.5 s (Playwright `page.route`), switch to a second Category immediately, wait for the delayed response, and assert the list holds only the second Category's codes and the selection is empty; open an edit page and change the Category; confirm a mismatched forged `PUT` returns 400.
+- Browser run (F86 evidence, Q-2): as `admin`, open `/products/new`, delay the first Category's `GET /categories/:code/subcategories` response by about 1.5 s (the Chrome tools with `window.fetch` patched, since no browser-test dependency was added), switch to a second Category immediately, wait for the delayed response, and assert the list holds only the second Category's codes and the selection is empty; open an edit page and change the Category; confirm a mismatched forged `PUT` returns 400.
 - Docs: README (form behavior) and a `DECISIONS.md` entry for Q-1 and Q-2.
 
 ## API contract
