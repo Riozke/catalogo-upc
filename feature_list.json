@@ -583,11 +583,11 @@
       "layer": "repo",
       "behavior": "README and DECISIONS document the dependent selector and the browser run that proved it (AC7, Q-1, Q-2).",
       "verification": "grep -qi 'HU-FE-E3' DECISIONS.md && grep -qi 'subcategor' README.md && make check",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F86"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — the greps hold (DECISIONS.md has the HU-FE-E3 entry with Q-1, Q-2 and the browser-run result; README.md's Form paragraph says the SubCategory resets on a Category change, that re-selecting the same Category changes nothing, and that a slow answer for a Category the user left is ignored) and make check OK (doctor, spec-check, lint, typecheck, 61 web tests, Jest API tests). Commits 71fbe0c, and the README commit on this branch."
     }
   ]
 }
