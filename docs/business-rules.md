@@ -35,9 +35,9 @@
 - Notes: rows that break BR-CAT-001/002/003 or BR-DATE-001 are not promoted but are never lost: they are stored with their reason and listed in the load summary so the source can be corrected and reprocessed (HU-BE-01 Q-4, Q-5).
 
 ### BR-AUTH-001 — Product and category endpoints require a valid token (401 otherwise)
-- Enforced by: global `JwtAuthGuard` (`api/src/auth/jwt-auth.guard.ts`): every route needs `Authorization: Bearer <token>` unless it is marked `@Public()` (only `POST /auth/login`); `api/test/auth.e2e-spec.ts` covers missing, malformed, forged, expired, and HS512 tokens; `api/src/auth/public-routes.spec.ts` fails when any route other than the login becomes `@Public()`
+- Enforced by: global `JwtAuthGuard` (`api/src/auth/jwt-auth.guard.ts`): every route needs `Authorization: Bearer <token>` unless it is marked `@Public()` (exactly two: `POST /auth/login` and `GET /health`); `api/test/auth.e2e-spec.ts` covers missing, malformed, forged, expired, and HS512 tokens; `api/src/auth/public-routes.spec.ts` fails when any route other than the login and the health probe becomes `@Public()`
 - Since: 2026-11-27 (HU-BE-03 F31)
-- Notes: the guard protects every route by default, so the product and category endpoints of HU-BE-02 are covered without extra code. The token is checked only with the API's own `JWT_SECRET` and only as HS256; `X-Jwt-Secret` is never read (HU-BE-03 Q-2).
+- Notes: `GET /health` is public because a Docker healthcheck cannot carry a token (HU-BE-E2 Q-1, BR-HEALTH-001). The guard protects every route by default, so the product and category endpoints of HU-BE-02 are covered without extra code. The token is checked only with the API's own `JWT_SECRET` and only as HS256; `X-Jwt-Secret` is never read (HU-BE-03 Q-2).
 
 ### BR-AUTH-002 — Role `admin` can read, create, edit, and delete products; role `manager` can only read (403 on writes)
 - Enforced by: `RolesGuard` + `@Roles('admin')` (`api/src/auth/roles.guard.ts`), proven in `api/test/auth.e2e-spec.ts` with a probe controller; `POST`, `PUT`, `PATCH`, and `DELETE` on `/products` carry `@Roles('admin')` and `api/test/products-write.e2e-spec.ts` proves a manager token gets 403 and the data is unchanged — enforced in the API, not only in the UI
@@ -79,3 +79,8 @@
 - Enforced by: `UnexpectedErrorFilter` (`api/src/common/unexpected-error.filter.ts`), registered globally in `AppModule`; `api/test/errors.e2e-spec.ts` and `api/src/common/unexpected-error.filter.spec.ts`
 - Since: 2026-11-27 (HU-BE-02 F23)
 - Notes: deliberate deviation from the PDF, which returns the full message and detail (HU-BE-02 Q-5). The body is `{ statusCode: 500, message: "Unexpected error", errorId }`; the message, SQLSTATE code, and detail are logged under the same `errorId`. Deliberate HTTP errors (400, 401, 403, 404, 409) keep their own bodies.
+
+### BR-HEALTH-001 — `GET /health` reports the API and the database without leaking detail
+- Enforced by: `api/src/health/health.service.ts` (`SELECT 1` in a transaction with `SET LOCAL statement_timeout`, raced against a 2 s timer) and `health.controller.ts` (200 `{ status: "ok", db: "up" }` or 503 `{ status: "error", db: "down" }`, `Cache-Control: no-store` on both, public); `api/src/health/health.service.spec.ts`, `health.controller.spec.ts`; `api/test/health.e2e-spec.ts` (real PostgreSQL: 200 without a token, 503 in under 3 s after the database is dropped, no detail in the body, other routes still 401)
+- Since: 2026-11-27 (HU-BE-E2 F82)
+- Notes: one endpoint only; compose has no readiness concept (HU-BE-E2 Q-4). The failure detail goes to the Nest `Logger`, never the body. The 2 s limits apply to the Nest runtime pool (`connectionTimeoutMillis`), not to `make load` or `make migrate`.

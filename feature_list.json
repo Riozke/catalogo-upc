@@ -550,7 +550,7 @@
       "depends_on": [
         "F82"
       ],
-      "evidence": "2026-11-27: verification passed (docker compose --profile app config -q, the greps for /health, profiles, service_healthy, api/Dockerfile, api/.dockerignore, make api-up) and the live proof: API_PORT=3002 make api-up built the image and reached (healthy); /health answered {status:ok, db:up}; after docker compose stop db the container went (unhealthy) in about 50 s (interval 10 s x retries) and /health answered 503 {status:error, db:down} with no-store. The default docker compose up -d / make db-up start only the database (profile app). Added by the agent: API_PORT (default 3000) for the host port, because a host dev API already held 3000; Dockerfile installs with --ignore-scripts (the root prepare script runs husky); .dockerignore is at the repo root because the build context is the root."
+      "evidence": "2026-11-27: verification passed (docker compose --profile app config -q, the greps for /health, profiles, service_healthy, api/Dockerfile, the root .dockerignore, make api-up) and the live proof: API_PORT=3002 make api-up built the image and reached (healthy); /health answered {status:ok, db:up}; after docker compose stop db the container went (unhealthy) in about 50 s (interval 10 s x retries) and /health answered 503 {status:error, db:down} with no-store. The default docker compose up -d / make db-up start only the database (profile app). Added by the agent: API_PORT (default 3000) for the host port, because a host dev API already held 3000; Dockerfile installs with --ignore-scripts (the root prepare script runs husky); .dockerignore is at the repo root because the build context is the root."
     },
     {
       "id": "F85",
@@ -558,12 +558,12 @@
       "layer": "repo",
       "behavior": "README, integrations, business rules (BR-HEALTH-001, BR-AUTH-001 with two public routes) and DECISIONS document the health endpoint, its responses, and the compose healthcheck (AC8).",
       "verification": "grep -q 'GET /health' README.md && grep -q 'BR-HEALTH-001' docs/business-rules.md && grep -qi 'health' docs/integrations.md && grep -qi 'HU-BE-E2' DECISIONS.md && make check",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [
         "F83",
         "F84"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — the greps hold (README has GET /health, business-rules has BR-HEALTH-001, integrations mentions health, DECISIONS has HU-BE-E2) and make check OK (doctor, spec-check, lint, typecheck, 194 Jest tests). README has a Health check section (the two answers, the 2 s limit, the api container, make api-up, API_PORT, the manual migrate/load prerequisite, what unhealthy looks like); BR-AUTH-001 now says exactly two public routes; BR-HEALTH-001 added; DECISIONS records Q-1 to Q-5 including the no-split line."
     }
   ]
 }

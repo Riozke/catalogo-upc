@@ -104,6 +104,46 @@ The first line counts what this run created, so a second run prints
 read, the database is unreachable, or a seed user must be created and its
 password variable is not set.
 
+## Health check
+
+`GET /health` tells an operator whether the API is up and can reach PostgreSQL.
+It is public (no token) and its body holds statuses only: no version, host,
+uptime, or error text. Any failure detail goes to the API log.
+
+```bash
+curl -i http://localhost:3000/health
+```
+
+| Database | Status | Body |
+|---|---|---|
+| reachable | `200` | `{ "status": "ok", "db": "up" }` |
+| unreachable, or no answer within 2 s | `503` | `{ "status": "error", "db": "down" }` |
+
+Both answers carry `Cache-Control: no-store`. The check runs `SELECT 1` with a
+2 s limit that PostgreSQL enforces too, so a hung database cannot pile up
+pending health queries.
+
+### The API as a container
+
+`docker-compose.yml` has an `api` service behind the `app` profile, so
+`docker compose up` and `make db-up` start only the database and never collide
+with `npm run dev` on port 3000. Its healthcheck is `GET /health` (every 10 s,
+3 s timeout, 5 retries, 20 s start period; it fails on a non-2xx answer or a
+network error).
+
+```bash
+make db-up && make migrate && make load   # first: the container does not run them
+make api-up                               # builds the image, waits until (healthy)
+docker compose ps                         # api shows (healthy) / (unhealthy)
+docker compose stop db                    # after about 50 s api turns (unhealthy)
+```
+
+The container reads `.env` (so it must exist: `make setup`) and overrides
+`DATABASE_URL` to point at the `db` service. If port 3000 is taken (for example
+by `make dev`), start it with `API_PORT=3002 make api-up`. Compose does not
+restart a container only because it is unhealthy; the status is what an
+operator or an orchestrator reads.
+
 ## Environment variables
 
 | Variable | Used by | Description |
@@ -115,6 +155,7 @@ password variable is not set.
 | `WEB_ORIGINS` | api | Comma-separated browser origins allowed by CORS (default `http://localhost:3001`) |
 | `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD` | api (initial load) | Initial passwords of `admin@prueba.local` and `manager@prueba.local`; used only when the user does not exist yet |
 | `PORT` | api | API port (default 3000) |
+| `API_PORT` | docker-compose | Host port of the `api` container (default 3000) |
 | `NEXT_PUBLIC_API_URL` | web | API base URL (default http://localhost:3000) |
 
 ## Authentication
@@ -382,6 +423,7 @@ Run `make help` for the full list. The main ones:
 | `make dev` / `make dev-api` / `make dev-web` | Run the apps |
 | `make db-up` / `make db-down` / `make db-reset` | Manage PostgreSQL |
 | `make migrate` / `make load` | Create the tables / load the CSV |
+| `make api-up` | Build and start the API container (profile `app`) and wait until `/health` is healthy |
 | `npm run user:reset-password -w api -- --username … --password …` | Set a new password for a user |
 | `make test` | API unit tests (Jest, offline) |
 | `make check-web` | Web gate: lint, typecheck, Vitest, build |

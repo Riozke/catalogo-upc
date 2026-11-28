@@ -4,7 +4,7 @@
 
 # SPEC HU-BE-E2 — Health monitoring
 
-Status: in-progress
+Status: done
 Story: HU-BE-E2
 Layer: api
 Sibling: none
@@ -99,7 +99,7 @@ healthy or unhealthy. There is no UI, so the card has no frontend sibling.
 - Mutation checks (record in the evidence): remove `@Public()` (401); make the check always return up (database-down test fails); return `error.message` in the body (leak test fails).
 
 ### Docker (F84)
-- `api/Dockerfile` (multi-stage: build stage with dev dependencies runs `nest build`; run stage installs production dependencies only, Node alpine, non-root user, `CMD ["node","dist/main.js"]`) and `.dockerignore` (`node_modules`, `.next`, `dist`, `.git`, `.env`). Build context is the repo root, because the workspace needs the root `package-lock.json` (`build: { context: ., dockerfile: api/Dockerfile }`).
+- `api/Dockerfile` (multi-stage: build stage with dev dependencies runs `nest build`; run stage installs production dependencies only, Node alpine, non-root user, `CMD ["node","dist/main.js"]`) and a root `.dockerignore` (Docker reads it from the build context; `node_modules`, `.next`, `dist`, `.git`, `.env`). Build context is the repo root, because the workspace needs the root `package-lock.json` (`build: { context: ., dockerfile: api/Dockerfile }`).
 - `docker-compose.yml`: `api` service with `profiles: ["app"]`, `env_file: .env`, `environment: DATABASE_URL=postgresql://prueba:prueba123@db:5432/productos_upc` (overrides the host-based value; `JWT_SECRET`, `JWT_EXPIRES_IN`, `WEB_ORIGINS` come from `.env`), `depends_on: db: condition: service_healthy`, port `3000`, and the `node -e fetch(...)` healthcheck (interval 10s, timeout 3s, retries 5, start_period 20s; fails on non-2xx or a network error).
 - `Makefile`: `api-up` runs `docker compose --profile app up -d --wait api`; `make db-up` and `docker compose up -d` are unchanged.
 - Verification needs Docker: the task runs `docker compose --profile app config -q` and the greps; the live proof of AC6 (`--wait` reaches healthy, stopping `db` turns it unhealthy) is recorded as evidence, and the agent says so if Docker is unavailable.
