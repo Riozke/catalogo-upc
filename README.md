@@ -350,7 +350,9 @@ send the token only in `Authorization: Bearer`.
   token expires (1 hour).
 - **Form.** Category and SubCategory come from `GET /categories` and
   `GET /categories/:code/subcategories`; changing the Category reloads and resets
-  the SubCategory. The form applies the API's rules before sending
+  the SubCategory (re-selecting the same Category changes nothing, and a slow
+  answer for a Category the user already left is ignored, so the list always
+  matches the Category shown). The form applies the API's rules before sending
   (`upcDescription` required, trimmed, at most 255 characters; `upcCode` exactly
   12 digits, kept as text; both codes required) with the API's wording. A quick
   UPC check against the loaded list warns early (and skips the product being

@@ -564,6 +564,30 @@
         "F84"
       ],
       "evidence": "2026-11-27: verification passed — the greps hold (README has GET /health, business-rules has BR-HEALTH-001, integrations mentions health, DECISIONS has HU-BE-E2) and make check OK (doctor, spec-check, lint, typecheck, 194 Jest tests). README has a Health check section (the two answers, the 2 s limit, the api container, make api-up, API_PORT, the manual migrate/load prerequisite, what unhealthy looks like); BR-AUTH-001 now says exactly two public routes; BR-HEALTH-001 added; DECISIONS records Q-1 to Q-5 including the no-split line."
+    },
+    {
+      "id": "F86",
+      "story": "HU-FE-E3",
+      "layer": "web",
+      "behavior": "The Category change clears the SubCategory and ignores stale SubCategory answers, with the rule and the ordering guard unit tested (AC1 to AC6).",
+      "verification": "make check-web && grep -q 'createLatestGuard' web/src/components/product-form.tsx && test -f web/src/lib/category-cascade.test.ts",
+      "state": "passing",
+      "depends_on": [
+        "F20"
+      ],
+      "evidence": "2026-11-27: verification passed — make check-web OK (61 Vitest tests; 10 new in category-cascade.test.ts for the reset rule, the same-Category no-op, the ordering guard, cancel and a slow-A/fast-B scenario). Browser run with the Chrome tools as admin on the local app, window.fetch patched to delay the first /categories/:code/subcategories request by 1.5 s: on /products/new, selecting BEB then LAC at once, then waiting 2.5 s. Before the guard (product-form.tsx stashed) it FAILED: Category LAC with the options BEB-AGU, BEB-ENE, BEB-GAS, BEB-JUG. With the guard it PASSED: LAC with only LAC-* options and an empty selection (screenshot taken). On /products/1/edit (BEB, BEB-ENE) with the initial SubCategory request delayed, switching to LAC before it arrived also passed (LAC-* options, empty selection); that run was not repeated on the old code. A forged PUT /products/1 with LAC and BEB-ENE answered 400 'subCategoryCode BEB-ENE does not belong to category LAC' and left the product unchanged. Mutation check: removing the same-Category rule in withCategory failed one test and was reverted. Added by the agent: the initial-load request also takes a ticket. Commits f258079, 5fb2d2b."
+    },
+    {
+      "id": "F87",
+      "story": "HU-FE-E3",
+      "layer": "repo",
+      "behavior": "README and DECISIONS document the dependent selector and the browser run that proved it (AC7, Q-1, Q-2).",
+      "verification": "grep -qi 'HU-FE-E3' DECISIONS.md && grep -qi 'subcategor' README.md && make check",
+      "state": "passing",
+      "depends_on": [
+        "F86"
+      ],
+      "evidence": "2026-11-27: verification passed — the greps hold (DECISIONS.md has the HU-FE-E3 entry with Q-1, Q-2 and the browser-run result; README.md's Form paragraph says the SubCategory resets on a Category change, that re-selecting the same Category changes nothing, and that a slow answer for a Category the user left is ignored) and make check OK (doctor, spec-check, lint, typecheck, 61 web tests, Jest API tests). Commits 71fbe0c, and the README commit on this branch."
     }
   ]
 }

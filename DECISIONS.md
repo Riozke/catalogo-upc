@@ -183,3 +183,9 @@
 
 - **Decision:** keep Vitest, the NestJS 12 default.
 - **Why:** HU-E1 mentions Jest; Vitest has a Jest-compatible API and avoids reconfiguring an ESM project. Revisit if the human prefers literal Jest.
+
+## 2026-11-27 — Dependent Category → SubCategory selector (HU-FE-E3)
+
+- **Decision:** the cascade already shipped with HU-FE-02, so HU-FE-E3 only closes its gaps. Changing the Category always clears the SubCategory, in create and edit (Q-1); re-selecting the same Category is not a change and keeps it. A "latest wins" guard (`createLatestGuard`, `web/src/lib/category-cascade.ts`) makes only the answer for the Category currently shown fill the SubCategory list, including the edit page's initial load. The rule and the guard are unit tested; the wiring is proved by a browser run, with no jsdom or Testing Library (Q-2).
+- **Why:** a slow answer for a Category the user had left could replace the list of the current one, so a SubCategory of the wrong Category could be offered. The API already refuses a mismatched pair with 400, so this is a UX guarantee, not the only defense.
+- **Evidence:** with `window.fetch` patched to delay the first SubCategory request by 1.5 s and the Category switched immediately, the old code showed `LAC` with `BEB-*` options and the guarded code showed only `LAC-*` options with an empty selection. The same on the edit page of product 1 passed with the guard (the old code was not re-run there). A forged `PUT` with `LAC` and `BEB-ENE` answered 400 and left the product unchanged.

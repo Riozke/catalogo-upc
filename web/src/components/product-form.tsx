@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listCategories, listSubCategories } from "../lib/api/categories";
 import { ApiError } from "../lib/api/client";
 import { createProduct, listProducts, updateProduct } from "../lib/api/products";
 import type { Category, Product, ProductInput, SubCategory } from "../lib/api/types";
+import { createLatestGuard, withCategory } from "../lib/category-cascade";
 import { formatUtc } from "../lib/format-date";
 import { setFlash } from "../lib/flash";
 import {
@@ -50,6 +51,7 @@ export function ProductForm({ product }: { product?: Product }) {
   const [existing, setExisting] = useState<Product[]>([]);
 
   const initialCategory = product?.categoryCode;
+  const subCategoryRequests = useRef(createLatestGuard());
 
   useEffect(() => {
     let active = true;
@@ -64,14 +66,22 @@ export function ProductForm({ product }: { product?: Product }) {
       .then((loaded) => active && setExisting(loaded))
       .catch(() => undefined);
     if (initialCategory) {
+      // Same guard as a Category change: picking another Category before this
+      // answer arrives must not let it overwrite the new list.
+      const isCurrent = subCategoryRequests.current.begin();
       listSubCategories(initialCategory)
-        .then((loaded) => active && setSubCategories(loaded))
-        .catch(fail);
+        .then((loaded) => active && isCurrent() && setSubCategories(loaded))
+        .catch((caught) => isCurrent() && fail(caught));
     }
     return () => {
       active = false;
     };
   }, [initialCategory]);
+
+  useEffect(() => {
+    const requests = subCategoryRequests.current;
+    return () => requests.cancel();
+  }, []);
 
   function setField(field: ProductField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -79,14 +89,21 @@ export function ProductForm({ product }: { product?: Product }) {
   }
 
   async function onCategoryChange(code: string) {
-    setValues((current) => ({ ...current, categoryCode: code, subCategoryCode: "" }));
+    // Re-selecting the current Category is not a change: keep the SubCategory and the list.
+    if (code === values.categoryCode) return;
+    setValues((current) => withCategory(current, code));
     setErrors((current) => ({ ...current, categoryCode: undefined, subCategoryCode: undefined }));
     setSubCategories([]);
+    // Always begin a ticket, even for an empty code, so an older answer is dropped.
+    const isCurrent = subCategoryRequests.current.begin();
     if (!code) return;
     try {
-      setSubCategories(await listSubCategories(code));
+      const loaded = await listSubCategories(code);
+      if (isCurrent()) setSubCategories(loaded);
     } catch (caught) {
-      setFormError(caught instanceof ApiError ? caught.message : "Something went wrong. Try again.");
+      if (isCurrent()) {
+        setFormError(caught instanceof ApiError ? caught.message : "Something went wrong. Try again.");
+      }
     }
   }
 
