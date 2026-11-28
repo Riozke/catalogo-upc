@@ -74,7 +74,7 @@
 - Spec: `specs/HU-FE-E3.md` (done). Features: F86, F87 → passing.
 - Verification: F86 `make check-web` plus the guard and test file greps (61 Vitest tests, 10 new); a browser run with the Chrome tools and a patched `window.fetch` reproduced the race (before the guard: Category `LAC` with `BEB-*` options; after: `LAC-*` options and an empty selection), the edit page passed, and a forged mismatched `PUT` answered 400. F87 greps plus `make check` OK.
 - Commits: f258079, 5fb2d2b (F86), 8142aa0 (evidence), cb847cf (F87), on `feature/HU-FE-E3-dependent-selector` (not merged, not pushed).
-- Notes: the cascade itself shipped with HU-FE-02; this card added the latest-wins guard (`createLatestGuard`), the pure `withCategory` rule and the tests. Re-selecting the same Category keeps the SubCategory (Q-1). The edit-page run was not repeated on the old code. The `.env.example` admin password did not match the seeded database, so the browser run used the one from the local `.env`. The language check in `make doctor` flags the code `LAC-QUE` as non-English, so evidence text avoids it.
+- Notes: the cascade itself shipped with HU-FE-02; this card added the latest-wins guard (`createLatestGuard`), the pure `withCategory` rule and the tests. Re-selecting the same Category keeps the SubCategory (Q-1). The edit-page run was not repeated on the old code. The `.env.example` admin password did not match the seeded database, so the browser run used the one from the local `.env`. The language check in `make doctor` flags one SubCategory code as non-English, so evidence text avoids it.
 
 <!-- Entry template:
 
