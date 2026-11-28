@@ -464,9 +464,9 @@
       "layer": "api",
       "behavior": "Jest replaces Vitest as the API unit runner: jest.config.ts, ts-jest ESM, scripts, dependencies and tsconfig types are in place, the four files that used vi use jest, and every existing unit test still passes offline (at least 161) (AC1, AC2, AC3).",
       "verification": "make check-api && ! grep -rEn \"vitest|vi\\.(fn|spyOn|restoreAllMocks)\" api/src && grep -q '\"jest\"' api/package.json && test ! -e api/vitest.config.ts && make check-web",
-      "state": "active",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api (oxlint, tsc, 18 files / 161 Jest tests offline, nest build), no vitest or vi. left in api/src, jest in api/package.json, api/vitest.config.ts gone, make check-web OK. Jest 30.5.2 + ts-jest 29.4.15 run the ESM sources natively (node --experimental-vm-modules, .js import suffix mapped by moduleNameMapper); import.meta.dirname and decorator metadata worked with no workaround, so the spike risks did not materialize. Deviations from the spec: config is jest.config.js, not .ts (a .ts config needs ts-node); jest is not a global in ESM, so four files import it from @jest/globals; expect(value, message) in products.roles.spec.ts is Vitest-only, so it became a named object compare (the spec's claim that no test used a Vitest-only feature was wrong on that one point)."
     },
     {
       "id": "F51",
@@ -474,7 +474,7 @@
       "layer": "api",
       "behavior": "The e2e suite runs under Jest with the same fixed environment, the Vitest e2e config and the remaining Vitest dependencies are gone, and the 159 e2e tests of the F80 baseline pass (AC2, AC3).",
       "verification": "make db-up && npm run test:e2e -w api && test ! -e api/vitest.config.e2e.ts && ! grep -Eq 'vitest|\"vite\"' api/package.json && ! grep -rEn \"vitest|vi\\.\" api/test",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F50"
       ],
