@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
@@ -11,7 +12,9 @@ const SECRET = 'unit-test-secret';
 const PASSWORD = 'Admin123!';
 
 function buildService(user: User | null, expiresIn: string | number = '1h') {
-  const findOneBy = vi.fn().mockResolvedValue(user);
+  const findOneBy = jest
+    .fn<() => Promise<User | null>>()
+    .mockResolvedValue(user);
   const jwt = new JwtService({
     secret: SECRET,
     signOptions: { algorithm: 'HS256', expiresIn: expiresIn as never },
@@ -36,7 +39,7 @@ describe('AuthService.login', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    jest.restoreAllMocks();
   });
 
   it('returns an HS256 token carrying the subject, username and role', async () => {
@@ -113,7 +116,7 @@ describe('AuthService.login', () => {
   });
 
   it('still runs a bcrypt comparison when the user does not exist', async () => {
-    const compare = vi.spyOn(bcrypt, 'compare');
+    const compare = jest.spyOn(bcrypt, 'compare');
     const { service } = buildService(null);
 
     await expect(service.login('ghost', PASSWORD)).rejects.toThrow(

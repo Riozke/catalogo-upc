@@ -53,7 +53,10 @@ describe('ProductsController roles', () => {
 
   it('leaves every read handler open to any logged-in user', () => {
     for (const handler of reads) {
-      expect(handler.roles, handler.name).toBeUndefined();
+      expect({ name: handler.name, roles: handler.roles }).toEqual({
+        name: handler.name,
+        roles: undefined,
+      });
     }
   });
 
@@ -63,7 +66,10 @@ describe('ProductsController roles', () => {
 
   it('requires admin on any write handler, whatever its name', () => {
     for (const handler of writes) {
-      expect(handler.roles, handler.name).toEqual(['admin']);
+      expect({ name: handler.name, roles: handler.roles }).toEqual({
+        name: handler.name,
+        roles: ['admin'],
+      });
     }
   });
 });

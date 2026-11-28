@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import type { Category } from '../catalog/category.entity.js';
@@ -19,8 +20,10 @@ function productRow(id: number): Product {
 }
 
 function build(rows: Product[]) {
-  const find = vi.fn().mockResolvedValue(rows);
-  const findOne = vi.fn().mockResolvedValue(rows[0] ?? null);
+  const find = jest.fn<() => Promise<Product[]>>().mockResolvedValue(rows);
+  const findOne = jest
+    .fn<() => Promise<Product | null>>()
+    .mockResolvedValue(rows[0] ?? null);
   // Only the read paths are unit-tested here; the writes need a real database
   // and are covered by api/test/products-write.e2e-spec.ts.
   const service = new ProductsService(

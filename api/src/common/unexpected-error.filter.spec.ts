@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import {
   type ArgumentsHost,
   HttpException,
@@ -12,9 +13,15 @@ import {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+interface ErrorBody {
+  statusCode: number;
+  message: string;
+  errorId: string;
+}
+
 function fakeHost() {
-  const json = vi.fn();
-  const status = vi.fn(() => ({ json }));
+  const json = jest.fn<(body: ErrorBody) => void>();
+  const status = jest.fn((_code: number) => ({ json }));
   const host = {
     switchToHttp: () => ({
       getResponse: () => ({ status }),
@@ -26,10 +33,10 @@ function fakeHost() {
 
 describe('UnexpectedErrorFilter', () => {
   const filter = new UnexpectedErrorFilter();
-  let logged: ReturnType<typeof vi.spyOn>;
+  let logged: jest.SpiedFunction<Logger['error']>;
 
   beforeEach(() => {
-    logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    logged = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
   });
   afterEach(() => {
     logged.mockRestore();
