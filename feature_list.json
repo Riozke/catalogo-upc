@@ -517,6 +517,53 @@
         "F53"
       ],
       "evidence": "2026-11-27: verification passed — the five greps hold (README has npm test and Jest and no API-tests-use-Vitest line; engineering-standards, architecture and the Makefile help no longer call the API Vitest; business-rules points to products.service.spec) and make check OK (doctor, spec-check, lint, typecheck, 183 Jest tests). README has a new Automated tests section: the single command, e2e, coverage and watch commands, that web keeps Vitest until HU-FE-E1, and a table mapping required fields, UPC uniqueness, login and role permissions to their unit and e2e tests. DECISIONS has the new entry and marks the Vitest one superseded."
+    },
+    {
+      "id": "F82",
+      "story": "HU-BE-E2",
+      "layer": "api",
+      "behavior": "GET /health is a public endpoint that runs SELECT 1 with a 2 s timeout and answers 200 {status, db} when the database is up and 503 with the same shape when it is down or too slow, with Cache-Control no-store on both statuses and no error text in the body; unit tests mock the DataSource (AC1, AC2, AC3, AC5, AC7).",
+      "verification": "make check-api && npm test -w api -- health",
+      "state": "passing",
+      "depends_on": [],
+      "evidence": "2026-11-27: verification passed — make check-api OK (194 unit tests, 21 suites) and npm test -w api -- health (10 new tests: service up, SET LOCAL statement_timeout before SELECT 1, timer cleared on success and failure, runner always released, rollback on error, connection failure, never-resolving query gives down after 2000 ms with fake timers, failure logged but never returned; controller 200 and 503 each with Cache-Control no-store set on the response). New src/health module (HealthService probe in a transaction, HealthController with @Res passthrough, HealthModule) imported in AppModule; DatabaseModule runtime factory sets connectionTimeoutMillis 2000 (shared buildTypeOrmOptions untouched). public-routes.spec.ts now expects exactly AuthController.login and HealthController.check (moved here from F83 because adding the public route would otherwise break make check-api). No database run yet: the real 200/503 is F83."
+    },
+    {
+      "id": "F83",
+      "story": "HU-BE-E2",
+      "layer": "api",
+      "behavior": "The e2e suite proves /health against a real PostgreSQL (200 without a token, 503 within 3 s when the connection is gone, Cache-Control no-store asserted on both, other routes still 401) and public-routes.spec.ts expects exactly two public handlers, AuthController.login and HealthController.check; mutation checks recorded (AC2, AC3, AC4).",
+      "verification": "make db-up && npm run test:e2e -w api -- health && npm test -w api -- public-routes",
+      "state": "passing",
+      "depends_on": [
+        "F82"
+      ],
+      "evidence": "2026-11-27: verification passed — npm run test:e2e -w api -- health (5 e2e cases on a throwaway database: 200 {status:ok, db:up} without a token with no-store; a bad token is ignored; POST and DELETE give 404; GET /products still 401; after DROP DATABASE WITH (FORCE) the answer is 503 {status:error, db:down} with no-store in under 3 s, no database name or driver text in the body, one warning logged) and npm test -w api -- public-routes (exactly AuthController.login and HealthController.check public; that spec change landed with F82). Mutation checks, each reverted and each failed tests: remove @Public (3 e2e + 1 unit), always report up (1 e2e + 3 unit), add the error text to the body (1 e2e + 4 unit), drop the no-store header (2 e2e + 2 unit)."
+    },
+    {
+      "id": "F84",
+      "story": "HU-BE-E2",
+      "layer": "repo",
+      "behavior": "An API Dockerfile, a .dockerignore, an api service behind the app compose profile and make api-up: the service waits for a healthy db, takes DATABASE_URL from an override and the rest from .env, and uses GET /health as its healthcheck (10s, 3s, 5 retries, 20s start period); the compose file validates and the default flow still starts only the db (AC6).",
+      "verification": "docker compose --profile app config -q && grep -q '/health' docker-compose.yml && grep -q 'profiles' docker-compose.yml && grep -q 'service_healthy' docker-compose.yml && test -f api/Dockerfile && test -f .dockerignore && grep -q '^api-up:' Makefile",
+      "state": "passing",
+      "depends_on": [
+        "F82"
+      ],
+      "evidence": "2026-11-27: verification passed (docker compose --profile app config -q, the greps for /health, profiles, service_healthy, api/Dockerfile, the root .dockerignore, make api-up) and the live proof: API_PORT=3002 make api-up built the image and reached (healthy); /health answered {status:ok, db:up}; after docker compose stop db the container went (unhealthy) in about 50 s (interval 10 s x retries) and /health answered 503 {status:error, db:down} with no-store. The default docker compose up -d / make db-up start only the database (profile app). Added by the agent: API_PORT (default 3000) for the host port, because a host dev API already held 3000; Dockerfile installs with --ignore-scripts (the root prepare script runs husky); .dockerignore is at the repo root because the build context is the root."
+    },
+    {
+      "id": "F85",
+      "story": "HU-BE-E2",
+      "layer": "repo",
+      "behavior": "README, integrations, business rules (BR-HEALTH-001, BR-AUTH-001 with two public routes) and DECISIONS document the health endpoint, its responses, and the compose healthcheck (AC8).",
+      "verification": "grep -q 'GET /health' README.md && grep -q 'BR-HEALTH-001' docs/business-rules.md && grep -qi 'health' docs/integrations.md && grep -qi 'HU-BE-E2' DECISIONS.md && make check",
+      "state": "passing",
+      "depends_on": [
+        "F83",
+        "F84"
+      ],
+      "evidence": "2026-11-27: verification passed — the greps hold (README has GET /health, business-rules has BR-HEALTH-001, integrations mentions health, DECISIONS has HU-BE-E2) and make check OK (doctor, spec-check, lint, typecheck, 194 Jest tests). README has a Health check section (the two answers, the 2 s limit, the api container, make api-up, API_PORT, the manual migrate/load prerequisite, what unhealthy looks like); BR-AUTH-001 now says exactly two public routes; BR-HEALTH-001 added; DECISIONS records Q-1 to Q-5 including the no-split line."
     }
   ]
 }

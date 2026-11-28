@@ -4,6 +4,12 @@
 > out of `feature_list.json` (see AGENTS.md → "Archival policy"). Newest at
 > the top. Never rewrite an existing entry.
 
+## 2026-11-27 — HU-BE-E2 — Health monitoring: GET /health and the API container (F82–F85)
+- Spec: `specs/HU-BE-E2.md` (done). Features: F82, F83, F84, F85 → passing.
+- Verification: F82 `make check-api` + `npm test -w api -- health` (10 new unit tests, 194 in all); F83 `npm run test:e2e -w api -- health` (5 cases on a throwaway database, 503 after the database is dropped) + `public-routes`; F84 `docker compose --profile app config -q` + greps, and the live proof (`make api-up` reaches healthy; `docker compose stop db` turns it unhealthy in about 50 s); F85 README/docs greps + `make check`.
+- Commits: 49283c1 (F82), 49c1439 (F83), 72a0b3f (F84), plus the spec intake and the docs close-out, on `feature/HU-BE-E2-health` (not merged, not pushed).
+- Notes: all five questions were answered by the developer (Q-1 public with a `{status, db}` body, Q-2 api service behind the `app` profile, Q-3 hand-rolled `SELECT 1` with driver-level limits, Q-4 one endpoint, Q-5 `no-store` on both statuses). Mutation checks, each reverted and each failed tests: remove `@Public()`, always report up, leak the error text, drop `no-store`. The public-routes spec change moved from F83 into F82, because adding the public route would otherwise break `make check-api` at that commit. Added: `API_PORT` for the host port (a dev API already held 3000), `--ignore-scripts` in the Dockerfile (husky), the `.dockerignore` at the repo root. A side effect of the 2 s `connectionTimeoutMillis`: API requests also fail after 2 s without a connection instead of waiting indefinitely. Compose does not restart an unhealthy container; the status is the signal.
+
 ## 2026-11-27 — HU-BE-E1 — Automated unit tests with Jest (F50–F54)
 - Spec: `specs/HU-BE-E1.md` (done). Features: F50, F51, F52, F53, F54 → passing.
 - Verification: F50 `make check-api` + `make check-web` (161 unit tests on Jest, offline); F51 `npm run test:e2e -w api` (8 files, 159 tests, same as the F80 baseline); F52 `npm test -w api -- products.service` (16 new tests); F53 `npm test -w api -- public-routes` (6 new tests); F54 README/docs greps + `make check`. 183 unit tests now. Mutation checks, each reverted and each failed a Jest test: the UPC 409 translation, the SubCategory/Category match, the server-set `addedBy`, description trimming, the 12-digit UPC rule, the unknown-user login message, `@Roles('admin')` on PATCH, `@Public()` on a read and on a controller class.

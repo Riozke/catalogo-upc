@@ -18,6 +18,9 @@ setup: env ## Install dependencies (npm workspaces: api + web) and git hooks
 db-up: ## Start PostgreSQL 16 (Docker) and wait until it is healthy
 	docker compose up -d --wait db
 
+api-up: ## Build and start the API container behind the "app" profile and wait until /health is healthy
+	docker compose --profile app up -d --wait api
+
 db-down: ## Stop PostgreSQL (data volume is kept)
 	docker compose down
 
@@ -106,7 +109,7 @@ check-web: ## Frontend gate for a web task: lint + typecheck + test + build (web
 check: doctor spec-check lint typecheck test ## Full verification (done gate)
 	@echo "✔ check OK"
 
-.PHONY: help env setup db-up db-down db-reset migrate load migration-generate \
+.PHONY: help env setup db-up api-up db-down db-reset migrate load migration-generate \
         migration-revert dev-api dev-web dev build lint \
         typecheck test check-api check-web harness-selftest branch spec-new spec-check spec-intake \
         doctor check
