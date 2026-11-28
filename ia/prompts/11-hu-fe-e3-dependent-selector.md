@@ -98,3 +98,7 @@ by the paste in places; they are kept as received.
 ## Prompt 14
 
 > yes, go on with F87 and the close-out
+
+## Prompt 15
+
+> https://github.com/Riozke/catalogo-upc/pull/13 — Soluciona los conflicts en este pr

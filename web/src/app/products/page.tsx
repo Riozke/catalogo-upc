@@ -14,6 +14,15 @@ import { useSession } from "../../lib/use-session";
 import { filterProducts, nextSort, sortProducts } from "../../lib/product-table";
 import type { Sort, SortKey } from "../../lib/product-table";
 
+/**
+ * The actions column stays pinned to the right edge while the other columns
+ * scroll on narrow screens; the shadow hints that there is more to the left.
+ */
+const ACTIONS_CELL = "sticky right-0 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.35)] lg:shadow-none";
+
+/** At least 44 px tall on touch-sized screens; compact again from `sm` up. */
+const TOUCH_TARGET = "inline-flex min-h-11 items-center sm:min-h-0";
+
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "upcDescription", label: "UpcDescription" },
   { key: "upcCode", label: "UpcCode" },
@@ -116,7 +125,11 @@ function ProductsTable() {
                       </button>
                     </th>
                   ))}
-                  {showWrite && <th scope="col" className="px-3 py-2 font-medium" />}
+                  {showWrite && (
+                    <th scope="col" className={`px-3 py-2 font-medium ${ACTIONS_CELL}`}>
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -133,15 +146,18 @@ function ProductsTable() {
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.dateAdded)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatUtc(product.updatedDate)}</td>
                     {showWrite && (
-                      <td className="px-3 py-2">
+                      <td className={`px-3 py-2 ${ACTIONS_CELL}`}>
                         <div className="flex gap-3">
-                          <Link href={`/products/${product.id}/edit`} className="underline-offset-4 hover:underline">
+                          <Link
+                            href={`/products/${product.id}/edit`}
+                            className={`underline-offset-4 hover:underline ${TOUCH_TARGET}`}
+                          >
                             Edit
                           </Link>
                           <button
                             type="button"
                             onClick={() => setToDelete(product)}
-                            className="text-red-600 underline-offset-4 hover:underline"
+                            className={`text-red-600 underline-offset-4 hover:underline ${TOUCH_TARGET}`}
                           >
                             Delete
                           </button>
