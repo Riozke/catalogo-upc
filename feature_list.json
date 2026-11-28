@@ -524,9 +524,9 @@
       "layer": "api",
       "behavior": "GET /health is a public endpoint that runs SELECT 1 with a 2 s timeout and answers 200 {status, db} when the database is up and 503 with the same shape when it is down or too slow, with Cache-Control no-store on both statuses and no error text in the body; unit tests mock the DataSource (AC1, AC2, AC3, AC5, AC7).",
       "verification": "make check-api && npm test -w api -- health",
-      "state": "not_started",
+      "state": "passing",
       "depends_on": [],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (194 unit tests, 21 suites) and npm test -w api -- health (10 new tests: service up, SET LOCAL statement_timeout before SELECT 1, timer cleared on success and failure, runner always released, rollback on error, connection failure, never-resolving query gives down after 2000 ms with fake timers, failure logged but never returned; controller 200 and 503 each with Cache-Control no-store set on the response). New src/health module (HealthService probe in a transaction, HealthController with @Res passthrough, HealthModule) imported in AppModule; DatabaseModule runtime factory sets connectionTimeoutMillis 2000 (shared buildTypeOrmOptions untouched). public-routes.spec.ts now expects exactly AuthController.login and HealthController.check (moved here from F83 because adding the public route would otherwise break make check-api). No database run yet: the real 200/503 is F83."
     },
     {
       "id": "F83",

@@ -6,10 +6,17 @@ import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { UNEXPECTED_ERROR_FILTER } from './common/unexpected-error.filter.js';
 import { DatabaseModule } from './db/database.module.js';
+import { HealthModule } from './health/health.module.js';
 import { ProductsModule } from './products/products.module.js';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, CategoriesModule, ProductsModule],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    CategoriesModule,
+    HealthModule,
+    ProductsModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,
