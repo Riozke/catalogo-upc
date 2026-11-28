@@ -464,7 +464,7 @@
       "layer": "api",
       "behavior": "Jest replaces Vitest as the API unit runner: jest.config.ts, ts-jest ESM, scripts, dependencies and tsconfig types are in place, the four files that used vi use jest, and every existing unit test still passes offline (at least 161) (AC1, AC2, AC3).",
       "verification": "make check-api && ! grep -rEn \"vitest|vi\\.(fn|spyOn|restoreAllMocks)\" api/src && grep -q '\"jest\"' api/package.json && test ! -e api/vitest.config.ts && make check-web",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [],
       "evidence": null
     },
