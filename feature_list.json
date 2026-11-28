@@ -486,11 +486,11 @@
       "layer": "api",
       "behavior": "ProductsService write rules are unit-tested without a database: 23505 on the UPC index gives a 409 naming the UPC on create and update, other errors are rethrown, unknown category, unknown SubCategory, and a SubCategory of another Category give a 400 and never write, audit fields come from the server and the token, the description is trimmed (AC5, AC6, AC7, AC10).",
       "verification": "make check-api && npm test -w api -- products.service",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F50"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — make check-api OK (177 Jest tests, was 161: 16 new in products.service.spec.ts, 20 in the file) and npm test -w api -- products.service passes offline. Mutation checks (each applied, one Jest test failed, then reverted): UPC - the 409 translation disabled failed 2 tests (create and update); SubCategory - the category match skipped failed 3; audit - addedBy no longer from the username failed 1; trimming removed failed 2; required fields - the 12-digit upcCode rule dropped failed the DTO upcCode cases; login - a distinct message for an unknown user failed the generic 401 test; roles - @Roles('admin') removed from PATCH failed 2 role tests."
     },
     {
       "id": "F53",
@@ -498,7 +498,7 @@
       "layer": "api",
       "behavior": "A unit test fails when any handler other than AuthController.login is public (AC9, AC10).",
       "verification": "make check-api && npm test -w api -- public-routes",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F50"
       ],
