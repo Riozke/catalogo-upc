@@ -16,7 +16,7 @@
 - Nothing.
 
 ## Next steps
-0. TD-3 (F88) fixed on `fix/TD-3-web-vitest-notes`: the docs no longer present a web move to Jest as pending (HU-FE-E1 dropped). Pending: pull request and merge.
+0. TD-3 (F88) and TD-4 (F89) fixed on `chore/docs-and-responsive-polish`: the docs no longer present a web move to Jest as pending (HU-FE-E1 dropped), and the products table and header work on phones and tablets (sticky Edit/Delete, 44 px touch targets, one-line Log out). Pending: pull request and merge.
 1. Harness: `make spec-new` fails on macOS (`sed -i -e` is GNU-only) and needs a TD card.
 2. Not exercised in a browser: the UI text for a 403 on a real write and a stale `admin` token after a demotion (both low risk, `describeError` is unit tested).
 3. Harness: `feature_list.json` is well past the ~15 archival threshold; archive the passing features nobody depends on into `JOURNAL.md`.

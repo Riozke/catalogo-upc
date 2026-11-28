@@ -605,9 +605,9 @@
       "layer": "web",
       "behavior": "The web app works on a 375 px phone and a 768 px tablet: the session header keeps 'Log out' on one line and truncates a long username instead of wrapping; in the products table the admin's Edit and Delete stay visible while the other columns scroll horizontally (actions column sticky on the right, with an edge shadow), and both are touch targets at least 44 px tall below the sm breakpoint; no page scrolls horizontally.",
       "verification": "make check-web, plus a browser run at 375x812, 768x1024 and 1440x900 (admin and manager) recorded as evidence: no page-level horizontal scroll, Log out on one line, Edit and Delete inside the viewport without scrolling the table, their height >= 44 px at 375 px.",
-      "state": "active",
+      "state": "passing",
       "depends_on": [],
-      "evidence": ""
+      "evidence": "2026-11-27: verification passed — make check-web steps OK (eslint clean, tsc clean, Vitest 51 tests, next build). Browser run (Chromium, API :3000, web :3001, loaded catalog) at 375x812, 768x1024 and 1440x900 for admin and manager: no page-level horizontal scroll anywhere; Log out on one line in every size (it wrapped at 375 before); admin's Edit and Delete inside the viewport on the first row without scrolling the table (they were off-screen at 375 and cut at 768 before), 44 px tall at 375 and 20 px from sm up; manager sees no actions column. Screenshots checked at 375 and 768."
     }
   ]
 }
