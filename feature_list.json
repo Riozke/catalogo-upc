@@ -571,7 +571,7 @@
       "layer": "web",
       "behavior": "The Category change clears the SubCategory and ignores stale SubCategory answers, with the rule and the ordering guard unit tested (AC1 to AC6).",
       "verification": "make check-web && grep -q 'createLatestGuard' web/src/components/product-form.tsx && test -f web/src/lib/category-cascade.test.ts",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F20"
       ],
