@@ -474,11 +474,11 @@
       "layer": "api",
       "behavior": "The e2e suite runs under Jest with the same fixed environment, the Vitest e2e config and the remaining Vitest dependencies are gone, and the 159 e2e tests of the F80 baseline pass (AC2, AC3).",
       "verification": "make db-up && npm run test:e2e -w api && test ! -e api/vitest.config.e2e.ts && ! grep -Eq 'vitest|\"vite\"' api/package.json && ! grep -rEn \"vitest|vi\\.\" api/test",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F50"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — npm run test:e2e -w api: 8 files, 159 tests on Jest (same count as the F80 baseline), vitest.config.e2e.ts gone, no vitest or \"vite\" in api/package.json, no vitest or vi. in api/test; make check-api and make check-web OK. Root cause found on the way: Jest sandboxes process, so process.loadEnvFile in src/config.ts does not reach the env the tests read and the e2e fell back to port 5432; test/e2e-env.js now loads the root .env (util.parseEnv, real env wins) and sets the fixed JWT_SECRET, JWT_EXPIRES_IN and WEB_ORIGINS. No src/ change. web/ still resolves its own vitest."
     },
     {
       "id": "F52",
@@ -486,7 +486,7 @@
       "layer": "api",
       "behavior": "ProductsService write rules are unit-tested without a database: 23505 on the UPC index gives a 409 naming the UPC on create and update, other errors are rethrown, unknown category, unknown SubCategory, and a SubCategory of another Category give a 400 and never write, audit fields come from the server and the token, the description is trimmed (AC5, AC6, AC7, AC10).",
       "verification": "make check-api && npm test -w api -- products.service",
-      "state": "not_started",
+      "state": "active",
       "depends_on": [
         "F50"
       ],
