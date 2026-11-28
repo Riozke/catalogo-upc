@@ -1,6 +1,6 @@
 {
   "project": "catalogo-upc",
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-11-28",
   "goal": "A NestJS + Next.js + PostgreSQL app that loads the UPC product CSV and lets authenticated users browse and manage products by role, with every capability proven by an executable check.",
   "rules": {
     "wip_limit": 1,
@@ -457,6 +457,66 @@
       "state": "passing",
       "depends_on": [],
       "evidence": "2026-11-27: verification passed — the three greps match; make check OK (doctor, spec-check, lint, typecheck, 161 api unit tests). From an empty database with .env copied from .env.example unchanged: make migrate + make load created 5 categories, 17 subcategories, 107 products and 2 users, and POST /auth/login answered 200 for admin@prueba.local / Admin123! and manager@prueba.local / Manager123! (before the fix both answered 401)."
+    },
+    {
+      "id": "F50",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "Jest replaces Vitest as the API unit runner: jest.config.ts, ts-jest ESM, scripts, dependencies and tsconfig types are in place, the four files that used vi use jest, and every existing unit test still passes offline (at least 161) (AC1, AC2, AC3).",
+      "verification": "make check-api && ! grep -rEn \"vitest|vi\\.(fn|spyOn|restoreAllMocks)\" api/src && grep -q '\"jest\"' api/package.json && test ! -e api/vitest.config.ts && make check-web",
+      "state": "not_started",
+      "depends_on": [],
+      "evidence": null
+    },
+    {
+      "id": "F51",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "The e2e suite runs under Jest with the same fixed environment, the Vitest e2e config and the remaining Vitest dependencies are gone, and the 159 e2e tests of the F80 baseline pass (AC2, AC3).",
+      "verification": "make db-up && npm run test:e2e -w api && test ! -e api/vitest.config.e2e.ts && ! grep -Eq 'vitest|\"vite\"' api/package.json && ! grep -rEn \"vitest|vi\\.\" api/test",
+      "state": "not_started",
+      "depends_on": [
+        "F50"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F52",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "ProductsService write rules are unit-tested without a database: 23505 on the UPC index gives a 409 naming the UPC on create and update, other errors are rethrown, unknown category, unknown SubCategory, and a SubCategory of another Category give a 400 and never write, audit fields come from the server and the token, the description is trimmed (AC5, AC6, AC7, AC10).",
+      "verification": "make check-api && npm test -w api -- products.service",
+      "state": "not_started",
+      "depends_on": [
+        "F50"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F53",
+      "story": "HU-BE-E1",
+      "layer": "api",
+      "behavior": "A unit test fails when any handler other than AuthController.login is public (AC9, AC10).",
+      "verification": "make check-api && npm test -w api -- public-routes",
+      "state": "not_started",
+      "depends_on": [
+        "F50"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F54",
+      "story": "HU-BE-E1",
+      "layer": "repo",
+      "behavior": "The README documents the single Jest command, the e2e and coverage commands, which runner each workspace uses, and the map from required fields, UPC uniqueness, login, and role permissions to their tests; engineering standards, architecture, the Makefile help, business rules, and DECISIONS no longer describe the API as Vitest (AC11).",
+      "verification": "grep -q 'npm test' README.md && grep -qi 'jest' README.md && ! grep -qi 'API tests use Vitest' README.md && ! grep -qi 'Vitest is the runner in' docs/engineering-standards.md && ! grep -qi 'ESM, Vitest' docs/architecture.md && grep -q 'products.service.spec' docs/business-rules.md && make check",
+      "state": "not_started",
+      "depends_on": [
+        "F51",
+        "F52",
+        "F53"
+      ],
+      "evidence": null
     }
   ]
 }
