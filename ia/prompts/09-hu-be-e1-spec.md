@@ -82,3 +82,7 @@ Story text pasted with it (verbatim, now in `specs/HU-BE-E1.md` under "Card (raw
 ## Prompt 13
 
 > A, as proposed
+
+## Prompt 14
+
+> I've accepted the spec file, start working on it
