@@ -154,7 +154,7 @@ healthy or unhealthy. There is no UI, so the card has no frontend sibling.
     "story": "HU-BE-E2",
     "layer": "repo",
     "behavior": "An API Dockerfile, a .dockerignore, an api service behind the app compose profile and make api-up: the service waits for a healthy db, takes DATABASE_URL from an override and the rest from .env, and uses GET /health as its healthcheck (10s, 3s, 5 retries, 20s start period); the compose file validates and the default flow still starts only the db (AC6).",
-    "verification": "docker compose --profile app config -q && grep -q '/health' docker-compose.yml && grep -q 'profiles' docker-compose.yml && grep -q 'service_healthy' docker-compose.yml && test -f api/Dockerfile && test -f api/.dockerignore && grep -q '^api-up:' Makefile",
+    "verification": "docker compose --profile app config -q && grep -q '/health' docker-compose.yml && grep -q 'profiles' docker-compose.yml && grep -q 'service_healthy' docker-compose.yml && test -f api/Dockerfile && test -f .dockerignore && grep -q '^api-up:' Makefile",
     "depends_on": [
       "F82"
     ]

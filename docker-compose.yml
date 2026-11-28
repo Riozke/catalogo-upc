@@ -22,6 +22,38 @@ services:
       timeout: 3s
       retries: 10
 
+  # The API in a container. Behind the "app" profile so that `docker compose up`
+  # and `make db-up` start only the database and never collide with
+  # `npm run dev` on port 3000. Start it with `make api-up` (needs .env, and
+  # `make migrate` + `make load` run from the host first).
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: prueba-upc-api
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Inside the compose network the database host is "db", port 5432.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Fails on a non-2xx answer or a network error. Alpine has no curl.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
   # Optional: web client to inspect the database.
   # Start it with: docker compose --profile tools up -d
   adminer:
