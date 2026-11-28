@@ -510,13 +510,13 @@
       "layer": "repo",
       "behavior": "The README documents the single Jest command, the e2e and coverage commands, which runner each workspace uses, and the map from required fields, UPC uniqueness, login, and role permissions to their tests; engineering standards, architecture, the Makefile help, business rules, and DECISIONS no longer describe the API as Vitest (AC11).",
       "verification": "grep -q 'npm test' README.md && grep -qi 'jest' README.md && ! grep -qi 'API tests use Vitest' README.md && ! grep -qi 'Vitest is the runner in' docs/engineering-standards.md && ! grep -qi 'ESM, Vitest' docs/architecture.md && grep -q 'products.service.spec' docs/business-rules.md && make check",
-      "state": "active",
+      "state": "passing",
       "depends_on": [
         "F51",
         "F52",
         "F53"
       ],
-      "evidence": null
+      "evidence": "2026-11-27: verification passed — the five greps hold (README has npm test and Jest and no API-tests-use-Vitest line; engineering-standards, architecture and the Makefile help no longer call the API Vitest; business-rules points to products.service.spec) and make check OK (doctor, spec-check, lint, typecheck, 183 Jest tests). README has a new Automated tests section: the single command, e2e, coverage and watch commands, that web keeps Vitest until HU-FE-E1, and a table mapping required fields, UPC uniqueness, login and role permissions to their unit and e2e tests. DECISIONS has the new entry and marks the Vitest one superseded."
     }
   ]
 }

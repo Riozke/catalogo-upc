@@ -4,7 +4,7 @@
 
 # SPEC HU-BE-E1 — Automated unit tests (Jest)
 
-Status: in-progress
+Status: done
 Story: HU-BE-E1
 Layer: api
 Sibling: HU-FE-E1
