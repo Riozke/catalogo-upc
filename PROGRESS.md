@@ -16,8 +16,8 @@
 - Nothing.
 
 ## Next steps
-0. HU-FE-E1 (move `web/` to Jest, HU-BE-E1 Q-2) has no spec yet: draft it with `Sibling: HU-BE-E1`; its web tasks depend on the backend card's tasks. Harness: `make spec-new` fails on macOS (`sed -i -e` is GNU-only) and needs a TD card.
-1. TD-2 (F81) fixed on `fix/TD-2-setup-credentials`: `.env.example` ships the assessment's test credentials and the README setup path without `make` runs the migrations and the load. Pending: pull request and merge.
+0. TD-3 (F88) fixed on `fix/TD-3-web-vitest-notes`: the docs no longer present a web move to Jest as pending (HU-FE-E1 dropped). Pending: pull request and merge.
+1. Harness: `make spec-new` fails on macOS (`sed -i -e` is GNU-only) and needs a TD card.
 2. Not exercised in a browser: the UI text for a 403 on a real write and a stale `admin` token after a demotion (both low risk, `describeError` is unit tested).
 3. Harness: `feature_list.json` is well past the ~15 archival threshold; archive the passing features nobody depends on into `JOURNAL.md`.
-4. Extras HU-E1 to HU-E3 are all done (HU-FE-E1, the web move to Jest, still has no spec).
+4. Extras HU-E1 to HU-E3 are all done.

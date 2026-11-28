@@ -3,6 +3,11 @@
 > Newest on top. Each entry has a **Decision** and a **Why**, so the next
 > session (and the defense session) does not undo something deliberate.
 
+## 2026-11-27 — HU-FE-E1 dropped: web/ keeps Vitest (TD-3)
+
+- **Decision:** the planned HU-FE-E1 card (move `web/` from Vitest to Jest, HU-BE-E1 Q-2) is not built. `web/` keeps Vitest for its UI helpers, and the docs no longer present the move as pending.
+- **Why:** HU-E1 asks for automated tests of the product business rules and of authentication; both live in the API, whose unit and e2e suites already run on Jest. Moving the web helpers' tests adds risk before the deadline without covering any rule the story names.
+
 ## 2026-11-27 — Public GET /health, one endpoint, API container behind a profile (HU-BE-E2)
 
 - **Decision:** `GET /health` is `@Public()` and answers 200 `{ status: "ok", db: "up" }` or 503 `{ status: "error", db: "down" }` with `Cache-Control: no-store`, statuses only (no version, host, uptime, error text; the detail goes to the API log). The database check is a hand-rolled `SELECT 1` in a transaction with `SET LOCAL statement_timeout = 2000`, raced against a 2 s timer; the Nest runtime pool also sets `connectionTimeoutMillis: 2000` (not the shared options, so `make load` and `make migrate` are unchanged). BR-AUTH-001 and `public-routes.spec.ts` now allow exactly two public handlers, `POST /auth/login` and `GET /health`, and still fail on a third. There is one endpoint, no `/health/live` or `/health/ready`. `docker-compose.yml` gets an `api` service behind the `app` profile (`make api-up`), built from `api/Dockerfile` with the repository root as context, reading `.env` with `DATABASE_URL` overridden to host `db`, healthchecked on `/health`; migrations and the load stay manual from the host. No `@nestjs/terminus`.

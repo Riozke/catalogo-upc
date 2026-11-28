@@ -401,8 +401,9 @@ npm test            # same as: make test
 | `npm run test:cov -w api` | Unit tests with V8 coverage (no threshold) |
 | `npm run test:watch -w api` | Unit tests in watch mode |
 
-`web/` keeps its own Vitest suite (`npm test -w web`, part of `make check-web`)
-until the HU-FE-E1 card moves it to Jest.
+`web/` keeps its own Vitest suite for its UI helpers (`npm test -w web`, part
+of `make check-web`). HU-E1 asks for tests of the product business rules and of
+authentication, which live in the API, so the Jest suites above cover it.
 
 Where each area of the HU-E1 story is tested:
 
@@ -452,4 +453,4 @@ See `DECISIONS.md` for the full list with rationale. Highlights:
 
 - Monorepo with npm workspaces (no Nx/Turborepo) for a simple setup.
 - `.npmrc` sets `legacy-peer-deps=true` so `npm install` works across workspaces.
-- API tests use Jest (the HU-E1 story asks for it); `web/` still uses Vitest until HU-FE-E1.
+- API tests use Jest (the HU-E1 story asks for it); `web/` keeps Vitest for its UI helpers.
