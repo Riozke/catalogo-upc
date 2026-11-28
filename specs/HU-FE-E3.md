@@ -4,7 +4,7 @@
 
 # SPEC HU-FE-E3 — Dependent Category → SubCategory selection (frontend)
 
-Status: draft
+Status: in-progress
 Story: HU-FE-E3
 Layer: web
 Sibling: HU-BE-02

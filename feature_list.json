@@ -564,6 +564,30 @@
         "F84"
       ],
       "evidence": "2026-11-27: verification passed — the greps hold (README has GET /health, business-rules has BR-HEALTH-001, integrations mentions health, DECISIONS has HU-BE-E2) and make check OK (doctor, spec-check, lint, typecheck, 194 Jest tests). README has a Health check section (the two answers, the 2 s limit, the api container, make api-up, API_PORT, the manual migrate/load prerequisite, what unhealthy looks like); BR-AUTH-001 now says exactly two public routes; BR-HEALTH-001 added; DECISIONS records Q-1 to Q-5 including the no-split line."
+    },
+    {
+      "id": "F86",
+      "story": "HU-FE-E3",
+      "layer": "web",
+      "behavior": "The Category change clears the SubCategory and ignores stale SubCategory answers, with the rule and the ordering guard unit tested (AC1 to AC6).",
+      "verification": "make check-web && grep -q 'createLatestGuard' web/src/components/product-form.tsx && test -f web/src/lib/category-cascade.test.ts",
+      "state": "not_started",
+      "depends_on": [
+        "F20"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "F87",
+      "story": "HU-FE-E3",
+      "layer": "repo",
+      "behavior": "README and DECISIONS document the dependent selector and the browser run that proved it (AC7, Q-1, Q-2).",
+      "verification": "grep -qi 'HU-FE-E3' DECISIONS.md && grep -qi 'subcategor' README.md && make check",
+      "state": "not_started",
+      "depends_on": [
+        "F86"
+      ],
+      "evidence": null
     }
   ]
 }
